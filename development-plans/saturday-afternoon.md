@@ -176,6 +176,12 @@ Enter should hit the okay button.
 
 # padding.ts
 
+**Answered (2026-11-29), and moved to the ComponentBase rename in [release-1.0.md](release-1.0.md):**
+
+- **Why it crashed:** `InParallelComponent.addFixed({ padding })` makes a Padding with `new`, and Padding `extends` InParallelComponent. Both are values, so `import type` can't break the cycle. In separate files, whichever loads first sees the other half loaded, and `extends` ran before the class existed.
+- **Is it breaking?** Only if the old import stops working. affine-transforms imports `PaddingComponent` from `…/in-parallel`, so that path has to keep re-exporting it. But that re-export is itself an import, and brings the cycle back.
+- **The way out** needs the base class in a file that never imports Padding, with `in-parallel.ts` left as a hub that re-exports both. That's the same file move as the planned `ComponentBase` rename, so it's done there, once.
+
 Currently `export class PaddingComponent extends InParallelComponent` is in in-parallel.ts.
 I tried to put it into its own file, padding.ts, but I ran into a circular reference.
 Each file tried to reference the other and that caused the code to crash at compile time.

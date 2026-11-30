@@ -102,9 +102,15 @@ Collect them here before release. So far:
   It's the base of every component, `InSeriesComponent` included, so "in parallel" is just its default, and "In Series extends In Parallel" reads wrong.
   - **Why not `Component`:** "create a component" would sound like `new Component()`, which is almost never what's meant.
     You usually create a particular kind, like a Fourier or an In Series. `ComponentBase` says it's what they're built on.
-  - Rename the file too: `src/slide-components/in-parallel.ts` → `component-base.ts`, and maybe move `PaddingComponent` into its own `padding.ts`.
+  - Rename the file too: `src/slide-components/in-parallel.ts` → `component-base.ts`, and move `PaddingComponent` into its own `padding.ts` (the user asked, 2026-11-13).
     That changes the deep-import paths, which is fine in this release.
+  - **The import cycle (looked at 2026-11-29):** `addFixed({ padding })` makes a Padding with `new`, and Padding `extends` the base class. Both are values, so `import type` can't break the cycle.
+    Whichever file loads first sees the other half loaded. Usually that's the base, and then `extends` runs before the class exists, which is the crash the user hit.
+    The way out: the base file never imports `padding.ts`. Padding hands the base a factory when it loads, and the files people import (`lib/index.ts`, and `in-parallel.ts` kept as a hub that re-exports both under the old names) load `padding.ts`.
+    `addFixed({ padding })` without it loaded asserts, with a message saying what to import.
+  - **Keep the old path working until 1.0:** affine-transforms imports `InParallelComponent` and `PaddingComponent` from `…/in-parallel`. The hub keeps that compiling, with `@deprecated` aliases.
   - `ParallelChildInfo` and `ShowChildInfo` follow: `ChildInfo`, `ShowChildInfo`.
+- **Remove the deprecated `Keyframe` alias** (added 2026-11-29). `TimedKeyframe` is the name now; `Keyframe` clashed with the DOM's own `Keyframe` type, so a missing import gave a confusing error and VS Code wouldn't offer the import.
   - Save files don't change: they store `registryKey`, and nothing registers a plain In Parallel.
     The generated TypeScript in the diff files (`properties/*.txt`) uses class names, so it says `ComponentBase` from the next sync on.
   - Users: 18 lines in the library, `affine-transforms.ts`, and the showcase.
