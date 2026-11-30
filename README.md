@@ -207,9 +207,15 @@ For a new project, take the next number and add it here.
   The Save dialog checks every local file before it starts, so a long recording can't stop halfway to ask.
   In your own code, read media with `fetchMedia()`, which understands `local:` URLs.
 - **Save the editor's state into your project, so it's in git.** The editor always saves inside the browser (IndexedDB), which git can't see.
-  Make a `properties/` folder, and point **💾 Save As**, the **Save defaults** checkbox, and **Save Diffs** at it.
+  Make a `properties/` folder. In **💾 Files**, check **Sync to file**, **Sync defaults to file** and **Sync diffs to file**, and point each one there.
+  If the video has sound, **Sync transcripts to file** adds every word-by-word transcript.
   The browser remembers each choice, so after the first time they keep saving there.
-  Add a `properties/README.md` explaining the three files; copy [riemann-surfaces-3d's](https://github.com/TradeIdeasPhilip/riemann-surfaces-3d/blob/master/properties/README.md).
+  The 💾 Files button turns orange while a change waits to be written, and red when one needs a click.
+  Add a `properties/README.md` explaining the files; copy [riemann-surfaces-3d's](https://github.com/TradeIdeasPhilip/riemann-surfaces-3d/blob/master/properties/README.md).
+- **Saved changes are matched to your code by name, starting at the root.**
+  Rename the root, or wrap it in a new container, and the saved state no longer matches anything.
+  The editor ignores it without a warning, and the next save replaces it.
+  So keep the root's `description`. If you have to change it, change the name in the synced JSON file by hand to match, and load that file with **📂 Import** (in 💾 Files).
 - **Register your own components** with `componentRegistry.set(key, { create })`.
   Then the Visual Editor can add, save and load them, and "TypeScript defaults" can rebuild them.
 - **A mistake in the Visual Editor is a state, not an error.** Your components should treat it that way:
