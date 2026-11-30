@@ -1390,6 +1390,41 @@ export type FullBBox = { x: Required<MinMax>; y: Required<MinMax> };
 export class PathShape {
   static readonly EMPTY = new this([]);
   /**
+   * An ellipse, or a circle, like SVG's `<ellipse>` and `<circle>`.
+   * It starts at the bottom, (cx, cy + ry), and goes clockwise on the screen.
+   *
+   * An options object, because more are likely:  a starting angle, the direction, a rotation.
+   * @param options The center is `cx`, `cy`, 0 by default.  The size is `r` for a circle, or
+   * `rx` and `ry`, each 1 by default.
+   * @throws If given `r` and also `rx` or `ry`.
+   */
+  static ellipse(
+    options: {
+      cx?: number;
+      cy?: number;
+      r?: number;
+      rx?: number;
+      ry?: number;
+    } = {},
+  ): PathShape {
+    const { cx = 0, cy = 0, r } = options;
+    if (
+      r !== undefined &&
+      (options.rx !== undefined || options.ry !== undefined)
+    ) {
+      throw new Error("PathShape.ellipse():  give r, or rx and ry, not both.");
+    }
+    const rx = r ?? options.rx ?? 1;
+    const ry = r ?? options.ry ?? 1;
+    PathShape.#unitCircle ??= PathBuilder.M(0, 1).circle(0, 0).pathShape;
+    // DOMMatrix applies the last call first:  scale at the origin, then move to the center.
+    return PathShape.#unitCircle.transform(
+      new DOMMatrix().translateSelf(cx, cy).scaleSelf(rx, ry),
+    );
+  }
+  /** Made the first time it's needed. */
+  static #unitCircle: PathShape | undefined;
+  /**
    * @returns A tight bounding box for this shape.
    *
    * The format is based on the underlying tools.
