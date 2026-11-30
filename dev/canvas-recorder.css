@@ -331,6 +331,20 @@ body {
   margin: 0;
 }
 
+/* A text schedule's table, whose text box takes the spare width.  See growValue in
+   canvas-recorder.ts.  Its Value column asks for all the width, which squeezes the other
+   columns to their narrowest.  With room to spare, the headers stay on one line, so the
+   other columns keep their natural widths.  Only a narrow panel wraps them. */
+.grow-value {
+  container-type: inline-size;
+}
+
+@container (min-width: 30em) {
+  .grow-value th {
+    white-space: nowrap;
+  }
+}
+
 /* ── Misc retained rules ─────────────────────────────────────────────── */
 
 #limitsRow {

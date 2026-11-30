@@ -214,6 +214,8 @@ So you can type immediately.
 
 # String Schedule Editor
 
+**Done (2026-11-29):** a text schedule's table fills the panel, and its text box takes the spare width: 415 px instead of 182 for the showcase's Term Groups. The other columns keep their natural widths. Their headers only wrap when the table is narrower than 30em, through a container query (`.grow-value` in canvas-recorder.css). The box is still only resizable in height, since it already has all the width.
+
 A string schedule in the Visual Editor uses a `<textarea>` instead of an `<input>`.
 The user can drag the corner to make the field taller, like normal for a `<textarea>`.
 However, the user cannot change the width of the field.

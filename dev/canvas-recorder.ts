@@ -5302,6 +5302,15 @@ function buildScheduleSection(
   const durationLabel = info.timeAxisLabel
     ? `Δ ${info.timeAxisLabel}`
     : "Duration (ms)";
+  /**
+   * A text box takes any spare width.  The table fills the panel, and its Value column asks
+   * for all of it.  That alone would squeeze the other columns to their narrowest, wrapping
+   * "Go To", so `.grow-value` in canvas-recorder.css keeps the headers on one line until the
+   * panel is really too narrow.
+   */
+  const growValue =
+    info.type === "string" && !info.useDialog && !info.choices?.length;
+  if (growValue) table.style.width = "100%";
   for (const h of [
     showDurations ? durationLabel : timeLabel,
     ...valueHeaders,
@@ -5311,6 +5320,7 @@ function buildScheduleSection(
   ]) {
     const th = document.createElement("th");
     th.textContent = h;
+    if (growValue && h === "Value") th.style.width = "100%";
     headerRow.append(th);
   }
 
@@ -5574,6 +5584,8 @@ function buildScheduleSection(
         input.value = strKf.value;
         input.style.cssText =
           "width:100%;box-sizing:border-box;resize:vertical";
+        // See growValue.
+        cell.style.width = "100%";
         input.addEventListener("input", () => {
           strKf.value = input.value;
         });
@@ -5955,7 +5967,14 @@ function buildScheduleSection(
   refreshRippled();
 
   table.append(tbody);
-  section.append(table);
+  if (growValue) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "grow-value";
+    wrapper.append(table);
+    section.append(wrapper);
+  } else {
+    section.append(table);
+  }
   section.addEventListener("input", () => {
     activeRootComponentEditor?.update(selectable, info);
   });
