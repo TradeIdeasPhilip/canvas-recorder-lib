@@ -5,6 +5,12 @@ _Proposal, 10/14/2026. Not scheduled. Sized to finish in an afternoon._
 _Updated 10/14/2026: YouTube changed, and the priorities shifted. The requirements didn't.
 See [What changed](#what-changed)._
 
+_Updated 2026-11-29: the Transcript Editor is built, and so is a subtitle track inside the saved MP4.
+See "Transcript Editor" in [saturday-afternoon.md](../saturday-afternoon.md#transcript-editor).
+Two differences from the design below: fixes are stored in the transcript itself, not on each sound clip, and the
+subtitles show the line before above the current one, as cues, with no styling.
+Not built: the `.ytt` export, still the only known way to get word-by-word captions on YouTube._
+
 ## What changed
 
 **YouTube now shows its automatic captions in blocks, edited or not.** So the original

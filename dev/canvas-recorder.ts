@@ -19,6 +19,7 @@ import {
   Mp4OutputFormat,
   AudioBufferSource,
   QUALITY_HIGH,
+  TextSubtitleSource,
 } from "mediabunny";
 import {
   EditorPanel,
@@ -63,7 +64,7 @@ import {
 } from "../src/snapshot.ts";
 import { downloadBlob, philDebug } from "../src/utility.ts";
 import { debugLog, getNewDebugLogEntries } from "../src/debug-log.ts";
-import { SAMPLE_RATE, Soundtrack } from "./soundtrack.ts";
+import { collectSoundClips, SAMPLE_RATE, Soundtrack } from "./soundtrack.ts";
 import { openVoicePanel, type VoicePanel } from "./voice/voice-panel.ts";
 import type { RecordedClip, VoiceRecorder } from "./voice/voice-recorder.ts";
 import { openColorPickerDialog } from "./color-picker.ts";
@@ -93,13 +94,18 @@ import {
   tidyMs,
 } from "./sound-clips.ts";
 import { askHowToSplit, askHowToSplitSound } from "./split-dialog.ts";
-import { SyncedFile, type SyncedFileOptions } from "./synced-file.ts";
+import {
+  onSyncStatusChange,
+  SyncedFile,
+  type SyncedFileOptions,
+} from "./synced-file.ts";
 import {
   TimelineDisplay,
   type TimelineBlock,
   type TimelineWord,
 } from "./timeline-display.ts";
 import {
+  editTranscript,
   forgetTranscriptFailures,
   forgetTranscripts,
   makeTranscript,
@@ -111,8 +117,16 @@ import {
   transcriptsEnabled,
   transcriptStatus,
   transcriptsSummary,
+  transcriptVersion,
 } from "./transcripts.ts";
-import { transcriptFileName, transcriptJson } from "./transcript-export.ts";
+import {
+  transcriptFileName,
+  transcriptJson,
+  transcriptsFileText,
+  type VideoTranscript,
+} from "./transcript-export.ts";
+import { openTranscriptEditor } from "./transcript-editor.ts";
+import { subtitleWords, webVtt } from "./subtitles.ts";
 import { wordFlag } from "./transcript-align.ts";
 import type { Device } from "./transcribe-core.ts";
 import { canvasRecorder, type VideoSize } from "../lib/main-control.ts";
@@ -1329,12 +1343,14 @@ function escapeHtml(text: string): string {
  * Save dialog can change it, just for this file.  Nothing else sees the change:  the picture
  * is still drawn in canvasRecorder's units, and simply stretched to this size.
  * @param pixelHeight The saved file's height.  See `pixelWidth`.
+ * @param subtitles Add a subtitle track, made from the transcripts.  See dev/subtitles.ts.
  */
 async function startRecording(
   saveStartMs = 0,
   saveEndMs = toShow.duration,
   pixelWidth = canvasRecorder.pixelWidth,
   pixelHeight = canvasRecorder.pixelHeight,
+  subtitles = false,
 ) {
   stopAudio();
   startRecordingButton.disabled = true;
@@ -1421,6 +1437,23 @@ async function startRecording(
     });
     output.addAudioTrack(audioSource);
 
+    // The words, from the transcripts as they are now.  The cues are added at the end, like
+    // the sound, when it's known how much was recorded.  A track with no cues isn't written.
+    const spokenWords = subtitles
+      ? subtitleWords(
+          collectSoundClips(toShow),
+          (source) => readyTranscript(source)?.words,
+        )
+      : [];
+    let subtitleSource: TextSubtitleSource | undefined;
+    if (spokenWords.length) {
+      subtitleSource = new TextSubtitleSource("webvtt");
+      output.addSubtitleTrack(subtitleSource, {
+        languageCode: "eng",
+        name: "Subtitles",
+      });
+    }
+
     const startTime = performance.now();
 
     await output.start();
@@ -1494,6 +1527,15 @@ async function startRecording(
         );
       }
       await audioSource.add(trimmedAudio);
+    }
+
+    if (subtitleSource) {
+      const text = webVtt(
+        spokenWords,
+        audioStartMs,
+        audioStartMs + actualAudioMs,
+      );
+      if (text) await subtitleSource.add(text);
     }
 
     infoDiv.innerHTML = "Frames complete.  Finalizing video.";
@@ -1682,6 +1724,29 @@ function updateSaveDialogInfo(): void {
   saveInfoFrames.textContent = framesBetween(startMs, endMs).toLocaleString();
   saveInfoFrames.style.color = invalid ? "red" : "";
   updateSaveSizeNote();
+  updateSaveSubtitlesNote(startMs, endMs);
+}
+
+const saveSubtitlesCheckbox = getById("saveSubtitles", HTMLInputElement);
+const saveSubtitlesNote = getById("saveSubtitlesNote", HTMLSpanElement);
+
+/** How many words the subtitles will have, and which sound files have no transcript yet. */
+function updateSaveSubtitlesNote(startMs: number, endMs: number): void {
+  const placed = collectSoundClips(toShow);
+  const missing = new Set(
+    placed
+      .map((clip) => clip.source)
+      .filter((source) => !readyTranscript(source)),
+  ).size;
+  const count = subtitleWords(
+    placed,
+    (source) => readyTranscript(source)?.words,
+  ).filter((word) => word.startMs >= startMs && word.startMs < endMs).length;
+  const words = `${count.toLocaleString()} ${count === 1 ? "word" : "words"}`;
+  saveSubtitlesNote.textContent = missing
+    ? `${words}.  ${missing} sound ${missing === 1 ? "file has" : "files have"} no transcript yet, so ${missing === 1 ? "it isn't" : "they aren't"} included.`
+    : words;
+  saveSubtitlesNote.style.color = missing ? "#a06000" : "#555";
 }
 
 function setSaveRange(startMs: number, endMs: number): void {
@@ -1784,7 +1849,7 @@ saveOkBtn.addEventListener("click", async () => {
   // Quick:  no prompts, just IndexedDB.  The click still counts for the file picker afterward.
   if (!(await saveDialogLocalFilesReady())) return;
   saveDialog.close();
-  startRecording(startMs, endMs, width, height);
+  startRecording(startMs, endMs, width, height, saveSubtitlesCheckbox.checked);
 });
 
 startRecordingButton.addEventListener("click", () => {
@@ -2608,6 +2673,7 @@ transcriptsCheckbox.addEventListener("change", () => {
 onTranscriptsChange(() => {
   transcriptsStatusSpan.textContent = transcriptsSummary();
   timelineDisplay.redraw();
+  requestTranscriptsSync();
 });
 
 // The transcript as text.  It rebuilds itself when the clips or transcripts
@@ -2862,7 +2928,7 @@ function timelineWords(
   clipStart: number,
 ): { words: readonly TimelineWord[]; snaps: readonly number[] } {
   const fromMs = clip.startMsIntoClip ?? 0;
-  const key = `${clipStart}|${fromMs}|${soundClipLengthMs(clip)}|${transcript.madeAt}`;
+  const key = `${clipStart}|${fromMs}|${soundClipLengthMs(clip)}|${transcriptVersion(transcript)}`;
   const memo = timelineWordsMemo.get(clip);
   if (memo?.key === key) return memo;
   // File time to chapter time.
@@ -3560,6 +3626,121 @@ const diffSync = new SyncedFile({
   // The old Save Diffs button asked every time; its record is only a suggestion.
   ...keyedSyncStorage(`__diff-save__|${toShowKey}`, false),
 });
+
+/**
+ * Every transcript the video uses, mirrored to a JSON file, so they can be read and checked
+ * outside the editor:  by you, by grep, or by Claude.  It's only a copy.  The transcripts
+ * themselves, with the Transcript Editor's changes, live in IndexedDB.
+ */
+const transcriptsSync = new SyncedFile({
+  checkbox: getById("transcriptsSyncCheckbox", HTMLInputElement),
+  status: getById("transcriptsSyncStatus", HTMLSpanElement),
+  picker: {
+    id: "transcripts-save",
+    types: JSON_FILE_TYPES,
+    defaultName: () => `${toShowKey || "video"}-transcripts.json`,
+  },
+  render: () => transcriptsFileText(toShowKey, videoTranscripts()),
+  ...keyedSyncStorage(`__transcripts-save__|${toShowKey}`, false),
+});
+
+/**
+ * Each sound file the whole video uses, once, in order of first use.  Asking about a file
+ * starts its transcript, so this only runs while the transcripts file is being synced.
+ */
+function videoTranscripts(): VideoTranscript[] {
+  const usesBySource = new Map<string, VideoTranscript["uses"][number][]>();
+  const placed = collectSoundClips(toShow).sort(
+    (a, b) => a.startMs - b.startMs,
+  );
+  for (const clip of placed) {
+    let uses = usesBySource.get(clip.source);
+    if (!uses) usesBySource.set(clip.source, (uses = []));
+    uses.push({
+      startsInVideoMs: clip.startMs,
+      playsFileFromMs: clip.trimMs,
+      playsFileToMs: Number.isFinite(clip.lengthMs)
+        ? clip.trimMs + clip.lengthMs
+        : null,
+    });
+  }
+  return [...usesBySource].map(([source, uses]) => {
+    const status = transcriptStatus(source);
+    return {
+      source,
+      transcript: status?.kind === "ready" ? status.transcript : undefined,
+      status: !status
+        ? "transcripts are off"
+        : (statusText(status) ?? status.kind),
+      uses,
+    };
+  });
+}
+
+/** What the transcripts file was last asked to show.  See {@link requestTranscriptsSync}. */
+let transcriptsSyncSignature = "";
+
+/**
+ * Bring the transcripts file up to date, if anything in it could have changed:  a transcript,
+ * or which part of which file the video plays.  Cheap when nothing did, so call it often.
+ */
+function requestTranscriptsSync(): void {
+  if (!transcriptsSync.handle) return;
+  const placed = collectSoundClips(toShow);
+  const signature = JSON.stringify(
+    placed.map((clip) => {
+      const transcript = readyTranscript(clip.source);
+      return [
+        clip.source,
+        clip.startMs,
+        clip.trimMs,
+        clip.lengthMs,
+        transcript ? transcriptVersion(transcript) : 0,
+      ];
+    }),
+  );
+  if (signature === transcriptsSyncSignature) return;
+  transcriptsSyncSignature = signature;
+  transcriptsSync.request();
+}
+
+// MARK: 💾 Files
+
+const filesBtn = getById("filesBtn", HTMLButtonElement);
+const filesDialog = getById("filesDialog", HTMLDialogElement);
+filesBtn.addEventListener("click", () => filesDialog.showModal());
+getById("filesDialogCloseBtn", HTMLButtonElement).addEventListener(
+  "click",
+  () => filesDialog.close(),
+);
+
+/**
+ * The button stands for every synced file:  red when one needs a click, orange while one is
+ * waiting for the next save.  Its tooltip lists them.
+ */
+function drawFilesButton(): void {
+  const syncs = [
+    ["Sync to file", jsonSync],
+    ["Sync defaults", defaultsSync],
+    ["Sync diffs", diffSync],
+    ["Sync transcripts", transcriptsSync],
+  ] as const;
+  const summaries = syncs.map(([, sync]) => sync.summary);
+  const action = summaries.includes("action");
+  const pending = summaries.includes("pending");
+  filesBtn.textContent = `💾 Files${action ? " ⚠" : pending ? " *" : ""}`;
+  filesBtn.style.background = action ? "#e53935" : pending ? "#ffb74d" : "";
+  filesBtn.style.color = action ? "white" : "";
+  filesBtn.title = [
+    action
+      ? "Something needs a click.  Open this to see what."
+      : "Import, Save Copy As, and the files on disk that follow your work.",
+    "",
+    ...syncs.map(([name, sync]) => `${name}:  ${sync.statusText}`),
+  ].join("\n");
+}
+onSyncStatusChange(drawFilesButton);
+drawFilesButton();
 
 /** The code-defined starting point, in the same format as {@link buildJsonSnapshot}. */
 function buildDefaultsSnapshot(): VideoSnapshot {
@@ -4287,6 +4468,7 @@ async function saveVideoState(force = false): Promise<void> {
   } finally {
     jsonSync.request();
     diffSync.request();
+    requestTranscriptsSync();
   }
 }
 
@@ -6312,6 +6494,48 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
       );
     });
 
+    const editTranscriptBtn = document.createElement("button");
+    editTranscriptBtn.type = "button";
+    editTranscriptBtn.textContent = "✎";
+    editTranscriptBtn.title =
+      "Edit Transcript…  Fix this file's words and their times, for the timeline, 📖 Text and the subtitles.";
+    editTranscriptBtn.addEventListener("click", () => {
+      if (!readyTranscript(clip.source)) {
+        alert(
+          transcriptsEnabled()
+            ? "This clip's transcript isn't ready yet.  Its progress shows on the timeline."
+            : "Transcripts are off.  Turn on 🗣 Transcripts above the timeline.",
+        );
+        return;
+      }
+      const fromMs = clip.startMsIntoClip ?? 0;
+      const playheadInFile = playheadInOwner() - clip.startMsIntoScene + fromMs;
+      const lengthMs = soundClipLengthMs(clip) ?? Infinity;
+      openTranscriptEditor({
+        source: clip.source,
+        words: () => readyTranscript(clip.source)?.words,
+        setWords: (words) => editTranscript(clip.source, words),
+        audio: () => soundtrack.getDecodedBuffer(clip.source),
+        // Every clip in the video that plays this file, not just this one.
+        used: collectSoundClips(toShow)
+          .filter((placed) => placed.source === clip.source)
+          .map((placed) => ({
+            fromMs: placed.trimMs,
+            toMs: placed.trimMs + placed.lengthMs,
+          })),
+        // The playhead, if it's in this clip, or else the clip's start.
+        startAtMs:
+          playheadInFile >= fromMs && playheadInFile < fromMs + lengthMs
+            ? playheadInFile
+            : fromMs,
+        pausePlayer() {
+          playCheckBox.checked = false;
+          stopAudio();
+        },
+        closed: () => timelineDisplay.redraw(),
+      });
+    });
+
     const splitBtn = document.createElement("button");
     splitBtn.type = "button";
     splitBtn.textContent = "✂";
@@ -6359,6 +6583,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
       notesInput,
       fromTranscriptBtn,
       saveTranscriptBtn,
+      editTranscriptBtn,
       splitBtn,
       upBtn,
       downBtn,
@@ -7967,6 +8192,7 @@ function applyMarkerDrag(localX: number, localY: number, shiftKey = false) {
     jsonSync.request();
     diffSync.request();
     defaultsSync.request();
+    requestTranscriptsSync();
   });
 
   // Sanity-check DB for timestamps in the future (clock skew, corrupted data).

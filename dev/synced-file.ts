@@ -55,6 +55,22 @@ export type SyncedFileOptions = {
   readonly showPending?: boolean;
 };
 
+/**
+ * A synced file's state in one word, for a button that stands for several files.
+ * * `off`:  the checkbox is off.
+ * * `ok`:  the file matches, or will in a moment with nothing for anyone to do.
+ * * `pending`:  memory is ahead of the file, waiting for the next save.
+ * * `action`:  someone has to click something:  permission, a conflict or an error.
+ */
+export type SyncSummary = "off" | "ok" | "pending" | "action";
+
+const summaryListeners = new Set<() => void>();
+
+/** Called whenever any synced file's status is redrawn.  See {@link SyncedFile.summary}. */
+export function onSyncStatusChange(listener: () => void): void {
+  summaryListeners.add(listener);
+}
+
 type State =
   | { kind: "starting" }
   | { kind: "off" }
@@ -73,6 +89,7 @@ export class SyncedFile {
   #again = false;
   /** The next sync may overwrite a file someone else changed:  the user said so. */
   #forceNext = false;
+  #summary: SyncSummary = "off";
 
   constructor(options: SyncedFileOptions) {
     this.#options = options;
@@ -133,6 +150,16 @@ export class SyncedFile {
         this.#running = false;
       }
     })();
+  }
+
+  /** The state in one word, as of the last redraw. */
+  get summary(): SyncSummary {
+    return this.#summary;
+  }
+
+  /** What the status shows, as plain text, for a tooltip. */
+  get statusText(): string {
+    return this.#options.status.textContent ?? "";
   }
 
   /** Redraw, e.g. to show or clear the pending " *" after an edit.  Cheap; does no I/O. */
@@ -288,14 +315,17 @@ export class SyncedFile {
       case "starting":
         text("…");
         status.style.color = "gray";
+        this.#summary = "ok";
         break;
       case "off":
         text("off");
         status.style.color = "gray";
+        this.#summary = "off";
         break;
       case "synced": {
         const pending =
           showPending && render() !== this.#record?.lastWrittenBody;
+        this.#summary = pending ? "pending" : "ok";
         text(`${name} ${pending ? "*" : "✓"}`);
         status.style.color = pending ? "darkorange" : "";
         status.title = pending
@@ -311,12 +341,14 @@ export class SyncedFile {
           "The browser needs your permission again to write this file. " +
           'Choosing "Allow on every visit" stops it asking.';
         status.onclick = () => void this.#allow();
+        this.#summary = "action";
         break;
       case "conflict":
         text(`${name} ⚠ changed on disk`);
         status.style.color = "darkorange";
         status.title =
           "Something else changed this file since it was last synced, so it hasn't been overwritten.";
+        this.#summary = "action";
         button("Overwrite", `Replace ${name} with the current state`, () =>
           this.request(true),
         );
@@ -334,8 +366,10 @@ export class SyncedFile {
         status.style.cursor = "pointer";
         status.title = this.#state.message;
         status.onclick = () => this.request();
+        this.#summary = "action";
         break;
     }
+    for (const listener of summaryListeners) listener();
   }
 }
 

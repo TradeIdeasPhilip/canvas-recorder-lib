@@ -21,10 +21,13 @@ export type TranscriptViewHooks = {
    * A file's transcript, a line saying how it's coming along, or undefined
    * when transcripts are off.
    */
-  transcript(
-    source: string,
-  ):
-    | { readonly words: readonly TranscriptWord[]; readonly madeAt: number }
+  transcript(source: string):
+    | {
+        readonly words: readonly TranscriptWord[];
+        readonly madeAt: number;
+        /** Set by the Transcript Editor. */
+        readonly editedAt?: number;
+      }
     | string
     | undefined;
   /** Why this clip's file can't be played, if it can't.  Shown above its words. */
@@ -324,7 +327,7 @@ export class TranscriptView {
           clip.startMsIntoClip ?? 0,
           lengthMs ?? null,
           clip.notes ?? "",
-          typeof t === "object" ? t.madeAt : (t ?? null),
+          typeof t === "object" ? (t.editedAt ?? t.madeAt) : (t ?? null),
           problems[i] ?? null,
         ];
       }),

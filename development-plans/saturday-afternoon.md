@@ -103,7 +103,7 @@ I'm not sure about the big groups.
 
 Related / alternative:
 Add a button to dump the underlying data to the console!
-Simple:  Just dump the array of Fourier terms that have already been computed.
+Simple: Just dump the array of Fourier terms that have already been computed.
 `console.table()` might help.
 
 Also, there should be a way to easily jump to the previous or next term.
@@ -153,13 +153,13 @@ It's a pain to scroll through all of this.
 Some of the other checks are smart enough to say "and 192 more."
 
 I see this huge panel a lot.
-This is typically caused by *inserting* a big block of numbers when I mean to *overwrite* a big block of numbers.
+This is typically caused by _inserting_ a big block of numbers when I mean to _overwrite_ a big block of numbers.
 For example, single, double or triple clicking to select the old items when I meant to hit command-A to select the entire field.
 
 This comes up a lot when I'm dealing with the symmetry examples.
 They are long because you can't say "10-1024", but instead "10-12 14-16 18-20 ... 1024".
 That exact example came from "scratch 21" in the vertical video in the 7-pointed-stars project.
-(That example is slightly contrived, only because I didn't think to copy the exact error messages on the *numerous* occasions when I saw something very similar for real.)
+(That example is slightly contrived, only because I didn't think to copy the exact error messages on the _numerous_ occasions when I saw something very similar for real.)
 
 # Color Picker Dialog
 
@@ -228,17 +228,19 @@ I'm mostly working on a portrait oriented 9×16 video.
 So I have a lot of room on the right side of the window, but I have tall thin inputs with unused extra space.
 
 Here's an example of a short but real value:
+
 ```
 0, 1, 2, 3, 4, 5, 6, 7 8, 9 10, 11 12, 13 14, 15-17, 18-21, 22-26, 27-34, 35-49, 50-93, 94-366, 367-1023
 ```
 
 And here's a more complicated example:
+
 ```
-2, , 4, , 5, , 9, ,  15, , 
-17 22 27 32-33 40 43-44 47 51 63 65-66 69 72 75-76 80 84 93 100-101 109 117-118 121 126 128-130 134-135 143 152-154 158 163 167-168 170 172 185 187 191 195-196 199-200 204 211 222 224 226 228 232 234-235 237 239 243-244 246 249 258 270 276 281 283 285-286 291 298-299 306 309 319 321 323 328 332 340-341 346 349 352 355-356 361 366 368 371 377 381 385 391-392 403 410 412-415 420 426 429 435-437 440-441 443 452 456 465 467 486 491-492 495 500-501 509 513 517 524 530 533 536-537 543 554 564 568 570 575 577-578 580 583-584 586 592 595 599 601 611 613 615 621-622 624 626 628 630 648-649 652 658 665 672-673 685-687 693-694 697 699 708 710 716 725-726 729 732 738 741-742 744 749 751 761 767 774 776 778 781-782 785-786 791 800 804 806 823 826-827 832 835 843 845 849 852-854 857 859 863 871 873 884 886-888 896-897 901 911 919 927 929 933 935 941-942 946 954-955 960-961 967 980 982-985 988 990 992-995 997 999 1003-1004 1012-1013 1020 1023, , 
-0-1, 
-3 6-7, 
-8 10-12, 
+2, , 4, , 5, , 9, ,  15, ,
+17 22 27 32-33 40 43-44 47 51 63 65-66 69 72 75-76 80 84 93 100-101 109 117-118 121 126 128-130 134-135 143 152-154 158 163 167-168 170 172 185 187 191 195-196 199-200 204 211 222 224 226 228 232 234-235 237 239 243-244 246 249 258 270 276 281 283 285-286 291 298-299 306 309 319 321 323 328 332 340-341 346 349 352 355-356 361 366 368 371 377 381 385 391-392 403 410 412-415 420 426 429 435-437 440-441 443 452 456 465 467 486 491-492 495 500-501 509 513 517 524 530 533 536-537 543 554 564 568 570 575 577-578 580 583-584 586 592 595 599 601 611 613 615 621-622 624 626 628 630 648-649 652 658 665 672-673 685-687 693-694 697 699 708 710 716 725-726 729 732 738 741-742 744 749 751 761 767 774 776 778 781-782 785-786 791 800 804 806 823 826-827 832 835 843 845 849 852-854 857 859 863 871 873 884 886-888 896-897 901 911 919 927 929 933 935 941-942 946 954-955 960-961 967 980 982-985 988 990 992-995 997 999 1003-1004 1012-1013 1020 1023, ,
+0-1,
+3 6-7,
+8 10-12,
 13-14, 16 18-19, 20-21 23-26 28, 29-31 34-39 41-42 45-46 48-50 52-54, 55-62 64 67-68 70-71 73-74 77-79 81-83 85-92 94-99 102-108 110-116 119-120 122-125 127 131-133 136-142 144-151 155-157 159-162 164-166 169 171 173-184 186 188-190 192-194 197-198 201-203 205-210 212-221 223 225 227 229-231 233 236 238 240-242 245 247-248 250-257 259-269 271-275 277-280 282 284 287-290 292-297 300-305 307-308 310-318 320 322 324-327 329-331 333-339 342-345 347-348 350-351 353-354 357-360 362-365 367 369-370 372-376 378-380 382-384 386-390 393-402 404-409 411 416-419 421-425 427-428 430-434 438-439 442 444-451 453-455 457-464 466 468-485 487-490 493-494 496-499 502-508 510-512 514-516 518-523 525-529 531-532 534-535 538-542 544-553 555-563 565-567 569 571-574 576 579 581-582 585 587-591 593-594 596-598 600 602-610 612 614 616-620 623 625 627 629 631-647 650-651 653-657 659-664 666-671 674-684 688-692 695-696 698 700-707 709 711-715 717-724 727-728 730-731 733-737 739-740 743 745-748 750 752-760 762-766 768-773 775 777 779-780 783-784 787-790 792-799 801-803 805 807-822 824-825 828-831 833-834 836-842 844 846-848 850-851 855-856 858 860-862 864-870 872 874-883 885 889-895 898-900 902-910 912-918 920-926 928 930-932 934 936-940 943-945 947-953 956-959 962-966 968-979 981 986-987 989 991 996 998 1000-1002 1005-1011 1014-1019 1021-1022
 ```
 
@@ -259,6 +261,14 @@ This property was never updated to match the GUI (and the picture in my head).
 If the gui is displaying the root as selected, then this property should return the root
 
 # Transcript Editor
+
+**Status (2026-11-29):** Built, all of it, as a first version. Not tried on a real video yet. The request below is unchanged.
+
+- **✎ on a sound clip** opens the editor ([transcript-editor.ts](../dev/transcript-editor.ts)). The fixes are saved with the transcript, in IndexedDB (`editTranscript()` in [transcripts.ts](../dev/transcripts.ts)).
+- **💾 Files** replaces everything after "units". Its new **Sync transcripts to file** writes every transcript the video uses, for Claude to check.
+- **The Save dialog's Subtitles checkbox** adds a WebVTT track to the MP4: one cue per word, with the line before above it ([subtitles.ts](../dev/subtitles.ts)).
+- **YouTube probably ignores a subtitle track inside the file.** [closed-captions.md](from-previous-project/closed-captions.md) found nothing saying it reads one. Getting these subtitles onto YouTube means uploading a caption file. That's the next step, if this works.
+- **The timing trouble every 30 seconds isn't fixed.** Whisper works in 30-second windows. The editor can fix the words at the seams.
 
 It would be trivial to add a subtitles track to the output.
 However, YouTube already does that.
@@ -314,4 +324,10 @@ Clicking the button will show more details but the button has an abbreviated ver
 Something simple.
 I like the orange save in progress light for multiple reasons, and anything that requires user action is required.
 We could probably accomplish this with a background color change.
-K.I.S.S. 
+K.I.S.S.
+
+## And make it live
+
+Once we have the editor we should go ahead and include the subtitle track in the file.
+Add a checkbox to the dialog box that use we for saving that will allow someone to disable that.
+It will be checked by default.

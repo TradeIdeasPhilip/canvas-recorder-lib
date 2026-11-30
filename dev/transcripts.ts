@@ -35,7 +35,14 @@ export type Transcript = {
   readonly device: string;
   readonly elapsedMs: number;
   readonly madeAt: number;
+  /** When someone last changed it in the Transcript Editor.  Undefined if nobody has. */
+  readonly editedAt?: number;
 };
+
+/** Changes whenever the words do:  when it's made, and on every edit.  For caches. */
+export function transcriptVersion(transcript: Transcript): number {
+  return transcript.editedAt ?? transcript.madeAt;
+}
 
 export type TranscriptStatus =
   | { readonly kind: "waiting" }
@@ -213,9 +220,9 @@ async function transcriptFor(
   url: string,
   onProgress: (progress: TranscribeProgress) => void,
 ): Promise<Transcript> {
-  let key: string;
+  let fingerprint: string;
   try {
-    key = await cacheKey(url);
+    fingerprint = await fileFingerprint(url);
   } catch (error) {
     const newest = await newestCached(url);
     if (!newest) throw error;
@@ -223,12 +230,21 @@ async function transcriptFor(
       "transcripts",
       `Using the last transcript of "${url}" without checking the file: ${String(error).replace(/^Error:\s*/, "")}`,
     );
+    cacheKeys.set(url, { key: newest.key, fingerprint: newest.fingerprint });
     return newest;
   }
+  const key = keyPrefix(url) + fingerprint;
+  cacheKeys.set(url, { key, fingerprint });
   const cached = await readCache(key);
   if (cached) return cached;
+  // A new pipeline makes a new transcript, but a person's edits win:  they were checked by ear.
+  const edited = await editedBefore(url, fingerprint);
+  if (edited) {
+    await writeCache(key, url, edited, fingerprint);
+    return edited;
+  }
   const transcript = await makeTranscript(url, onProgress);
-  await writeCache(key, url, transcript);
+  await writeCache(key, url, transcript, fingerprint);
   return transcript;
 }
 
@@ -248,6 +264,108 @@ export async function makeTranscript(
     device: reply.device,
     elapsedMs: reply.elapsedMs,
     madeAt: Date.now(),
+  };
+}
+
+// MARK: Editing
+
+/** Where each ready transcript is in IndexedDB, so an edit replaces that record. */
+const cacheKeys = new Map<
+  string,
+  { readonly key: string; readonly fingerprint: string | undefined }
+>();
+
+/** Edits not written to IndexedDB yet:  the newest version of each. */
+const unsaved = new Map<
+  string,
+  {
+    readonly key: string;
+    readonly fingerprint: string | undefined;
+    readonly transcript: Transcript;
+  }
+>();
+let saving = Promise.resolve();
+
+/**
+ * Replace the words of `url`'s transcript, as the Transcript Editor does.  Everything that
+ * shows the transcript follows at once.
+ *
+ * The edited transcript replaces the one in IndexedDB, under the same key, so it belongs to
+ * the file as it is now.  Re-recording the file starts over with a new transcript.  A new
+ * transcription pipeline keeps the edits:  see {@link editedBefore}.
+ * @returns False if the transcript isn't ready, so there's nothing to edit.
+ */
+export function editTranscript(
+  url: string,
+  words: readonly TranscriptWord[],
+): boolean {
+  const status = statuses.get(url);
+  const where = cacheKeys.get(url);
+  if (status?.kind !== "ready" || !where) return false;
+  const previous = status.transcript;
+  const transcript: Transcript = {
+    words,
+    device: previous.device,
+    elapsedMs: previous.elapsedMs,
+    madeAt: previous.madeAt,
+    // Always larger than last time, since caches compare it.
+    editedAt: Math.max(Date.now(), (previous.editedAt ?? 0) + 1),
+  };
+  setStatus(url, { kind: "ready", transcript });
+  unsaved.set(url, { ...where, transcript });
+  saving = saving.then(saveEdits);
+  return true;
+}
+
+/** Write the newest version of each edited transcript.  A burst of edits writes each once. */
+async function saveEdits(): Promise<void> {
+  for (const [url, { key, fingerprint, transcript }] of unsaved) {
+    unsaved.delete(url);
+    try {
+      await writeCache(key, url, transcript, fingerprint);
+    } catch (error) {
+      console.error(`Couldn't save the edits to "${url}":`, error);
+      debugLog(
+        "transcripts",
+        `Couldn't save the edits to "${url}": ${String(error)}`,
+      );
+    }
+  }
+}
+
+/**
+ * The newest edited transcript of this file, as it is now, made by any pipeline.  So a new
+ * pipeline version doesn't throw away what a person fixed.
+ */
+async function editedBefore(
+  url: string,
+  fingerprint: string,
+): Promise<Transcript | undefined> {
+  const db = await openDb();
+  const records = await new Promise<CacheRecord[]>((resolve, reject) => {
+    const request = db.transaction(STORE).objectStore(STORE).getAll();
+    request.onsuccess = () => resolve(request.result as CacheRecord[]);
+    request.onerror = () => reject(request.error);
+  });
+  const newest = records
+    .filter(
+      (r) =>
+        r.url === url &&
+        r.fingerprint === fingerprint &&
+        r.editedAt !== undefined,
+    )
+    .reduce<CacheRecord | undefined>(
+      (newest, r) => (newest && newest.editedAt! >= r.editedAt! ? newest : r),
+      undefined,
+    );
+  if (!newest) return undefined;
+  debugLog("transcripts", `Kept the edited transcript of "${url}".`);
+  return {
+    words: newest.words,
+    device: newest.device,
+    elapsedMs: newest.elapsedMs,
+    madeAt: newest.madeAt,
+    editedAt: newest.editedAt,
   };
 }
 
@@ -331,7 +449,12 @@ function runWorker(
 const DB_NAME = "canvas-recorder-transcripts";
 const STORE = "transcripts";
 
-type CacheRecord = Transcript & { readonly key: string; readonly url: string };
+type CacheRecord = Transcript & {
+  readonly key: string;
+  readonly url: string;
+  /** The file's part of the key.  Missing from records made before edits were possible. */
+  readonly fingerprint?: string;
+};
 
 /**
  * Which transcript belongs to this file, as it is now.
@@ -341,30 +464,27 @@ type CacheRecord = Transcript & { readonly key: string; readonly url: string };
  * would cost real time on every page load, and the page reloads on every
  * save.  Only a server that sends none of those headers gets its files hashed.
  */
-async function cacheKey(url: string): Promise<string> {
-  const prefix = keyPrefix(url);
+async function fileFingerprint(url: string): Promise<string> {
   // For a local file, fetchMedia() answers with its size and modification time.
   const head = await fetchMedia(url, { method: "HEAD", cache: "no-cache" });
   if (!head.ok) throw new Error(`${head.status} ${head.statusText}`);
   const etag = head.headers.get("etag");
   const modified = head.headers.get("last-modified");
   const length = head.headers.get("content-length");
-  if (etag) return prefix + etag;
-  if (modified && length) return `${prefix}${modified} ${length}`;
+  if (etag) return etag;
+  if (modified && length) return `${modified} ${length}`;
   const bytes = await (await fetchMedia(url)).arrayBuffer();
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-  return (
-    prefix + Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("")
-  );
+  return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Every {@link cacheKey} of this URL starts with this:  everything but the file's fingerprint. */
+/** Every cache key of this URL starts with this, and ends with the file's {@link fileFingerprint}. */
 function keyPrefix(url: string): string {
   return `${PIPELINE_VERSION}|${MODELS.whisper}|${new URL(url, location.href).href}|`;
 }
 
 /** The newest transcript of this URL, whatever the file's fingerprint was then. */
-async function newestCached(url: string): Promise<Transcript | undefined> {
+async function newestCached(url: string): Promise<CacheRecord | undefined> {
   const prefix = keyPrefix(url);
   const db = await openDb();
   const records = await new Promise<CacheRecord[]>((resolve, reject) => {
@@ -409,19 +529,23 @@ async function writeCache(
   key: string,
   url: string,
   transcript: Transcript,
+  fingerprint: string | undefined,
 ): Promise<void> {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE, "readwrite");
     transaction
       .objectStore(STORE)
-      .put({ ...transcript, key, url } satisfies CacheRecord);
+      .put({ ...transcript, key, url, fingerprint } satisfies CacheRecord);
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
   });
 }
 
-/** Throw away every saved transcript, so they're all made again.  For the console. */
+/**
+ * Throw away every saved transcript, so they're all made again.  For the console.
+ * This throws away the Transcript Editor's changes too.
+ */
 export async function forgetTranscripts(): Promise<void> {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
@@ -431,5 +555,6 @@ export async function forgetTranscripts(): Promise<void> {
     transaction.onerror = () => reject(transaction.error);
   });
   statuses.clear();
+  cacheKeys.clear();
   changed();
 }

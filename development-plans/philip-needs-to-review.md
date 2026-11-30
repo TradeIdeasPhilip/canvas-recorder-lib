@@ -1,0 +1,14 @@
+A short punch list of things Claude did that I haven't closely reviewed.
+
+## Transcript Editor (2026-11-29, not committed)
+
+- ✎ on a sound clip opens it: [transcript-editor.ts](../dev/transcript-editor.ts). Tested in headless Chrome with fake words, never on a real clip.
+- Space plays, except while you're typing a word. Space in the word box plays only while the word is still all selected.
+- Fixes live in IndexedDB, in the cached transcript (`editTranscript()`, [transcripts.ts](../dev/transcripts.ts)). They're not in the video's save, so Load and History can't undo them. Only the dialog's Revert can.
+- A new pipeline version keeps the fixes (`editedBefore()`). Re-recording the file throws them away.
+- New word timing `"edited"` ([transcript-align.ts](../dev/transcript-align.ts)): never flagged, always in the subtitles.
+- 💾 Files replaced the sync controls on the top row: orange while waiting to save, red when something needs a click. 🔓 Allow local files stayed on the top row.
+- Sync transcripts to file suggests `<video>-transcripts.json`. Put it in `properties/`. It's write-only: changes made in the file are overwritten, not read back.
+- The Subtitles checkbox is on by default. The MP4 gets a standard WebVTT track. ffprobe sees the track, but ffmpeg 7.1 can't decode this kind. Not yet seen in a real player.
+- Subtitle line rules are guesses ([subtitles.ts](../dev/subtitles.ts)): 42 characters, a 1 s pause or a sentence end starts a new line, and the last line stays 1.5 s.
+- Speech Whisper left out (the red `[bracketed]` words) isn't in the subtitles, unless you fix it or press ✓ OK.

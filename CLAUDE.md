@@ -23,7 +23,7 @@ npm run format  # Prettier, in place
 npm run check   # Prettier, imports and tsc, changing nothing.  Step 1 of a release.
 ```
 
-**Prettier:** VS Code formats on save (`.vscode/settings.json`), so format code as you write it: run `npx prettier --write` on each code file you change, before testing. Never reformat a file the user didn't ask to change.
+**Prettier:** VS Code formats on save (`.vscode/settings.json`), so format as you write: run `npx prettier --write` on each file you change, before testing. Running Prettier is always OK, on any file, even one you didn't otherwise change.
 HTML and the editor's `properties/` files are excluded (`.prettierignore` says why). Markdown is formatted too, so Prettier's one space after a period wins.
 
 The API docs publish themselves: `.github/workflows/docs.yml` runs TypeDoc on every push to master and deploys to https://tradeideasphilip.github.io/canvas-recorder-lib/.

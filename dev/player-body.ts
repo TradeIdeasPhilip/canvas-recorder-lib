@@ -39,40 +39,13 @@ export const playerBodyHtml = `
           >
             🔓 Allow local files
           </button>
-          <button type="button" id="loadJsonTestBtn">📂 Import</button>
-          <!-- Each status is outside its label:  clicking inside a label
-               toggles the checkbox, and a status can hold buttons. -->
-          <span style="white-space: nowrap">
-            <label
-              title="Your work is always saved inside the browser (see Load). When this is checked, every one of those saves is also written to a JSON file on disk, for git and your editor. Checking it asks where."
-              ><input type="checkbox" id="jsonSyncCheckbox" disabled /> Sync to
-              file:</label
-            >
-            <span id="jsonSyncStatus" style="font-size: 0.85em">…</span>
-          </span>
           <button
             type="button"
-            id="saveCopyAsJsonBtn"
-            title="Write the current state to a file of your choosing, once. Doesn't change which file is synced."
+            id="filesBtn"
+            title="Import, Save Copy As, and the files on disk that follow your work."
           >
-            📋 Save Copy As…
+            💾 Files
           </button>
-          <span style="white-space: nowrap">
-            <label
-              title="The TypeScript defaults, written to a JSON file whenever they change. Compare with the synced file to see what the Visual Editor changed."
-              ><input type="checkbox" id="defaultsSyncCheckbox" disabled /> Sync
-              defaults to file:</label
-            >
-            <span id="defaultsSyncStatus" style="font-size: 0.85em">…</span>
-          </span>
-          <span style="white-space: nowrap">
-            <label
-              title="A readable list of every difference from the TypeScript defaults, with code you can paste, rewritten whenever the synced file is."
-              ><input type="checkbox" id="diffSyncCheckbox" disabled /> Sync diffs
-              to file:</label
-            >
-            <span id="diffSyncStatus" style="font-size: 0.85em">…</span>
-          </span>
           <label hidden
             ><input
               type="radio"
@@ -355,6 +328,68 @@ export const playerBodyHtml = `
       </div>
     </dialog>
 
+    <dialog id="filesDialog" style="min-width: 32em; max-width: 50em">
+      <h2 style="margin-top: 0">Files</h2>
+      <p style="margin-top: 0; font-size: 0.85em; color: #555">
+        Your work is always saved inside the browser (see Load). The files
+        checked here are copies on disk, for git, your editor and Claude,
+        rewritten whenever your work is saved. The 💾 Files button turns orange
+        while a change is waiting to be written, and red when something here
+        needs a click.
+      </p>
+      <div style="margin-bottom: 0.8em">
+        <button type="button" id="loadJsonTestBtn">📂 Import</button>
+      </div>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.5em"
+      >
+        <!-- Each status is outside its label:  clicking inside a label
+             toggles the checkbox, and a status can hold buttons. -->
+        <span style="white-space: nowrap">
+          <label
+            title="Your work is always saved inside the browser (see Load). When this is checked, every one of those saves is also written to a JSON file on disk, for git and your editor. Checking it asks where."
+            ><input type="checkbox" id="jsonSyncCheckbox" disabled /> Sync to
+            file:</label
+          >
+          <span id="jsonSyncStatus" style="font-size: 0.85em">…</span>
+        </span>
+        <button
+          type="button"
+          id="saveCopyAsJsonBtn"
+          title="Write the current state to a file of your choosing, once. Doesn't change which file is synced."
+        >
+          📋 Save Copy As…
+        </button>
+        <span style="white-space: nowrap">
+          <label
+            title="The TypeScript defaults, written to a JSON file whenever they change. Compare with the synced file to see what the Visual Editor changed."
+            ><input type="checkbox" id="defaultsSyncCheckbox" disabled /> Sync
+            defaults to file:</label
+          >
+          <span id="defaultsSyncStatus" style="font-size: 0.85em">…</span>
+        </span>
+        <span style="white-space: nowrap">
+          <label
+            title="A readable list of every difference from the TypeScript defaults, with code you can paste, rewritten whenever the synced file is."
+            ><input type="checkbox" id="diffSyncCheckbox" disabled /> Sync diffs
+            to file:</label
+          >
+          <span id="diffSyncStatus" style="font-size: 0.85em">…</span>
+        </span>
+        <span style="white-space: nowrap">
+          <label
+            title="Every transcript this video uses, word by word, rewritten whenever one changes.  For a second pair of eyes, yours or Claude's, looking for words that are wrong.  Fix them with ✎ on a sound clip."
+            ><input type="checkbox" id="transcriptsSyncCheckbox" disabled />
+            Sync transcripts to file:</label
+          >
+          <span id="transcriptsSyncStatus" style="font-size: 0.85em">…</span>
+        </span>
+      </div>
+      <div style="margin-top: 1em">
+        <button type="button" id="filesDialogCloseBtn">Close</button>
+      </div>
+    </dialog>
+
     <dialog id="saveDialog" style="min-width: 28em">
       <h2 style="margin-top: 0">Save Video</h2>
       <div style="margin-bottom: 0.6em">
@@ -457,6 +492,16 @@ export const playerBodyHtml = `
           ></td>
         </tr>
       </table>
+      <div style="margin-bottom: 0.6em">
+        <label
+          title="Put the transcripts in the file as a subtitle track, one word at a time as each is spoken, with the line before above it.  Fix the words first with ✎ on a sound clip."
+          ><input type="checkbox" id="saveSubtitles" checked /> Subtitles</label
+        >
+        <span
+          id="saveSubtitlesNote"
+          style="font-size: 0.85em; color: #555; margin-left: 0.5em"
+        ></span>
+      </div>
       <div
         id="saveLocalFilesRow"
         hidden

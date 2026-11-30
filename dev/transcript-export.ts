@@ -123,3 +123,93 @@ export function transcriptFileName(source: string): string {
     decodeURIComponent(source.split("/").pop() ?? "sound") || "sound";
   return name.replace(/\.[^.]*$/, "") + ".transcript.json";
 }
+
+// MARK: Every transcript in the video
+
+/** One sound file the video uses, for {@link transcriptsFileText}. */
+export type VideoTranscript = {
+  readonly source: string;
+  /** Undefined until it's ready.  Then {@link status} says why. */
+  readonly transcript: Transcript | undefined;
+  /** "ready", or how it's coming along. */
+  readonly status: string;
+  /** Each place the video plays this file. */
+  readonly uses: readonly {
+    readonly startsInVideoMs: number;
+    readonly playsFileFromMs: number;
+    /** Null when it plays to the end of the file. */
+    readonly playsFileToMs: number | null;
+  }[];
+};
+
+/**
+ * Every transcript the video uses, for the "Sync transcripts to file" checkbox.  It's written
+ * for a second pair of eyes, a person or Claude, looking for words that are probably wrong.
+ * Each word is on its own line, so the file diffs and greps by word.
+ */
+export function transcriptsFileText(
+  videoName: string,
+  files: readonly VideoTranscript[],
+): string {
+  const wordLists: string[] = [];
+  const body = {
+    about: [
+      "Every word-by-word transcript the video uses, saved from the canvas-recorder Visual Editor.",
+      "Fix words in the editor:  select a sound clip, then ✎ (Edit Transcript).  This file is only a copy, and changes made here are overwritten.",
+      "Times are in milliseconds from the start of each FILE.  For video time:  startsInVideoMs + (time - playsFileFromMs).",
+      "timing:  'aligned' is Whisper's word, timed by a letter model (wav2vec2).  'whisper' kept Whisper's rougher times.  " +
+        "'letters' is speech Whisper LEFT OUT (repeats, false starts, ums), spelled by sound; it isn't in the subtitles.  " +
+        "'edited' was typed, timed or checked by a person.",
+      "heard:  what the letter model heard on its own, spelled by sound.  When it disagrees with text, or is empty, that's worth a listen.",
+      "confidence:  0 to 1, how well the audio matched the letters.",
+      "flag:  only on words worth a look.  See 'timing' and 'heard'.",
+    ],
+    video: videoName,
+    pipelineVersion: PIPELINE_VERSION,
+    models: MODELS,
+    files: files.map(({ source, transcript, status, uses }) => {
+      if (!transcript) return { file: source, status, usedInVideo: uses };
+      const placeholder = `@@WORDS${wordLists.length}@@`;
+      wordLists.push(wordList(transcript.words));
+      return {
+        file: source,
+        status,
+        madeAt: new Date(transcript.madeAt).toISOString(),
+        editedAt:
+          transcript.editedAt === undefined
+            ? null
+            : new Date(transcript.editedAt).toISOString(),
+        usedInVideo: uses.map((use) => ({
+          startsInVideoMs: ms(use.startsInVideoMs),
+          playsFileFromMs: ms(use.playsFileFromMs),
+          playsFileToMs:
+            use.playsFileToMs === null ? null : ms(use.playsFileToMs),
+        })),
+        text: asText(transcript.words),
+        words: placeholder,
+      };
+    }),
+  };
+  let text = JSON.stringify(body, null, 2);
+  wordLists.forEach((list, i) => {
+    text = text.replace(`"@@WORDS${i}@@"`, () => list);
+  });
+  return text + "\n";
+}
+
+/** One word per line, indented to sit inside a file's entry. */
+function wordList(words: readonly TranscriptWord[]): string {
+  if (words.length === 0) return "[]";
+  const lines = words.map((w) =>
+    JSON.stringify({
+      text: w.text,
+      startMs: ms(w.startMs),
+      endMs: ms(w.endMs),
+      timing: w.timing,
+      confidence: Math.round(w.confidence * 1000) / 1000,
+      heard: w.heard,
+      flag: wordFlag(w),
+    }),
+  );
+  return `[\n        ${lines.join(",\n        ")}\n      ]`;
+}

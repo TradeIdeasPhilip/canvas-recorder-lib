@@ -78,7 +78,7 @@ export type TimelineWord = {
 };
 
 /** Background colors for flagged words.  The 📖 Text view uses lighter versions of the same colors. */
-const WORD_FLAG_COLORS = {
+export const WORD_FLAG_COLORS = {
   "left out": "rgba(225, 30, 30, 0.9)",
   doubtful: "rgba(255, 140, 0, 0.8)",
 } as const;

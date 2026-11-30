@@ -41,8 +41,10 @@ export type TranscriptWord = {
    * * `letters`:  speech Whisper **left out**, such as a repeated word, a false
    *   start or an "um".  Whisper tidies what it hears; the letter model doesn't.
    *   See {@link recoverSkippedSpeech}.
+   * * `edited`:  a person typed, timed or checked this word in the Transcript
+   *   Editor.  Never flagged, and always in the subtitles.
    */
-  readonly timing: "aligned" | "whisper" | "letters";
+  readonly timing: "aligned" | "whisper" | "letters" | "edited";
   /**
    * How sure the letter model was, 0 to 1:  the average probability it gave
    * the letters it was made to hear.  Low in noise and mumbling.  Only
@@ -588,6 +590,7 @@ const squash = (s: string) => s.toLowerCase().replace(/[^a-z']/g, "");
 export function wordFlag(
   word: TranscriptWord,
 ): "left out" | "doubtful" | undefined {
+  if (word.timing === "edited") return undefined;
   if (word.timing === "letters") return "left out";
   const text = squash(word.text);
   // `heard` is missing from transcripts made before it existed.
