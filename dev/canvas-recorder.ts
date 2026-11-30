@@ -1142,6 +1142,29 @@ addEventListener("keydown", (event) => {
   }
 });
 
+// MARK: Wheel over a number
+
+/**
+ * Chrome changes a focused number field when the wheel, or a two finger scroll, passes over
+ * it.  Here that's nearly always an accident:  scrolling the properties to find the next
+ * one.  And Cmd+Z can't undo it.  So the field gives up the focus first, and the wheel
+ * scrolls as usual.  Typing and the field's arrows still work.
+ */
+document.addEventListener(
+  "wheel",
+  (event) => {
+    const target = event.target;
+    if (
+      target instanceof HTMLInputElement &&
+      target.type === "number" &&
+      target === document.activeElement
+    ) {
+      target.blur();
+    }
+  },
+  { passive: true, capture: true },
+);
+
 /**
  * This is the status of the save.  It has no purpose during live / realtime operation
  * so it initialize it to blank.
