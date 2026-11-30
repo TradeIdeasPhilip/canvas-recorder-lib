@@ -40,5 +40,6 @@ export * from "../src/slide-components/image.ts";
 export * from "../src/slide-components/multi-text.ts";
 export * from "../src/slide-components/traditional-text.ts";
 export * from "../src/slide-components/handwriting-effect.ts";
+export * from "../src/slide-components/text-effect.ts";
 export * from "../src/slide-components/video-clip.ts";
 export * from "../src/slide-components/fourier.ts";

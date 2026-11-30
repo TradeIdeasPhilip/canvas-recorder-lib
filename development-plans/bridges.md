@@ -115,6 +115,17 @@ That's part of what this code needs to do.
    - Locking only works when the components' durations are right, and in 7-pointed-star they often aren't. See [stretch-vs-extend.md](stretch-vs-extend.md) and [timeline-durations.md](timeline-durations.md).
    - The two ends have their own clocks. The Visual Editor's `startWithin()` already finds a component's start inside the chapter, and a bridge needs the same while drawing.
 
+## A child that follows the text (the user, 2026-11-29)
+
+"When the multi text resizes automatically, does that affect arbitrary children? That might actually be helpful if it does."
+Thinking out loud, with no use case yet: "some of the effects of a complicated component like multi text need to be applied to other components."
+
+- **Today, no.** A Multi Text draws its other children before the text, in its own coordinates, which are its parent's. Auto Size, Position and Rotation move only the text.
+  Only a text effect gets the placement, as `placed`, the `PlacedText` from `layoutAt()`.
+- **An option, not built:** a child could ask to be drawn inside the text's frame, with `placed`'s offset, scale and turn.
+  Then a shape drawn around a word would follow when the text grows, shrinks or turns.
+- That's an anchor (item 1 above) in its simplest form: the whole paragraph's transform, not one span's rectangle.
+
 ## Start inside one Multi Text (speculation, my recommendation)
 
 The user's first thought has two real flaws, and the Peano video needs neither fix: all ten rows are in one formatter.

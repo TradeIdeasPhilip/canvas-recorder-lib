@@ -1166,12 +1166,19 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     );
     const effects: TextEffect[] = [];
     this.children.forEach(({ child }) => {
+      if (
+        child instanceof TextSpanComponent ||
+        child instanceof TextFormatComponent
+      ) {
+        return;
+      }
+      // These work in our coordinates, which are our parent's.  So the editor
+      // draws their markers (an effect's Center, say) in the right place,
+      // even inside a moved or scaled Slide.
+      options.registerTransform?.(child, context.getTransform());
       if (isTextEffect(child)) {
         effects.push(child);
-      } else if (
-        !(child instanceof TextSpanComponent) &&
-        !(child instanceof TextFormatComponent)
-      ) {
+      } else {
         child.show(childOptions);
       }
     });
