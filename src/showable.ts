@@ -550,11 +550,33 @@ export type Showable = {
  */
 export const progressAxisLabel = "Progress (0 - 1)";
 
+/** A property's name in the Visual Editor:  its {@link ScheduleInfo.label}, or else its description. */
+export function propertyLabel(info: {
+  readonly description: string;
+  readonly label?: string;
+}): string {
+  return info.label ?? info.description;
+}
+
+/** What a menu shows for one of its choices:  its label, if it has one, or else the choice. */
+export function choiceLabel(
+  info: { readonly choiceLabels?: Readonly<Record<string, string>> },
+  choice: string,
+): string {
+  return info.choiceLabels?.[choice] ?? choice;
+}
+
 export type ScheduleInfo = {
   /**
-   * Visible on the GUI
+   * The name it's saved under, and matched by when a save loads.  So it (almost) never
+   * changes.  The Visual Editor shows {@link label} instead, when there is one.
    */
   readonly description: string;
+  /**
+   * The name the Visual Editor shows, if it isn't {@link description}.  A better name for the
+   * screen that doesn't change the save files.  See {@link propertyLabel}.
+   */
+  label?: string;
   /**
    * If true, the user edits the durations of the schedules.
    * If false, the default, the user edits the start times of the schedule.
@@ -594,6 +616,11 @@ export type ScheduleInfo = {
   | {
       readonly type: "select";
       readonly choices: readonly string[];
+      /**
+       * What the menu shows for each choice, if not the choice itself.  The choice is what's
+       * saved, so it (almost) never changes.  See {@link choiceLabel}.
+       */
+      choiceLabels?: Readonly<Record<string, string>>;
       readonly schedule: TimedKeyframe<string>[];
     }
   | {
@@ -624,12 +651,17 @@ export type ScheduleInfo = {
  * `value` is intentionally mutable so the Visual Editor can write to it.
  */
 export type ScalarInfo = {
+  /** The name it's saved under.  See {@link ScheduleInfo.description}. */
   readonly description: string;
+  /** The name the Visual Editor shows.  See {@link ScheduleInfo.label}. */
+  label?: string;
 } & (
   | { readonly type: "string"; value: string }
   | {
       readonly type: "select";
       readonly choices: readonly string[];
+      /** What the menu shows for each choice.  See {@link choiceLabel}. */
+      choiceLabels?: Readonly<Record<string, string>>;
       value: string;
     }
   | { readonly type: "color"; value: string }

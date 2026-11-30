@@ -36,6 +36,8 @@ Candidates seen on 2026-11-13, not checked yet:
 
 ## "Style Name", not "Name" and "Style"
 
+**Done (2026-11-29):** both show "Style Name", and save as "Name" and "Style". See "Changeable names" below.
+
 A Text Format's properties start with two called "Name": the component's own, which every component has, and the Text Format's name, which Text Spans use to pick it. A Text Span's matching property is called "Style". Call them both **Style Name**.
 
 - **Where:** `nameScalar = new StringScalarInfo("Name", "")` on `TextFormatComponent`, and `styleSchedule = new StringScheduleInfo("Style", "")` on `TextSpanComponent`, both in [src/slide-components/multi-text.ts](../src/slide-components/multi-text.ts).
@@ -126,6 +128,14 @@ It's not grayed out, it just doesn't work.
 
 # Changeable names
 
+**Done (2026-11-29):** saved names stay, and a visible name is optional.
+
+- **Properties:** `label` on any schedule or scalar. The editor shows it; the save file keeps `description`. `propertyLabel()` in showable.ts.
+- **Menus:** `choiceLabels` on a select, from saved choice to what the menu shows. `choiceLabel()`.
+- **Kinds of components:** `label` on a registry entry, shown in Insert New Child and Wrap Component, and searched with the key.
+- **First uses:** "Style Name" on the Text Format's Name and the Text Span's Style, and the Multi Text Direction arrows.
+- **Not yet:** a component's own default name, like "Text", still comes from its constructor. "Smarter default names" is the place for that.
+
 Currently we use the same names in the registry and on the screen.
 That makes it hard to change the name of a component or property.
 
@@ -140,6 +150,8 @@ But they can say something different.
 I've mentioned this elsewhere for properties names, but the same thing should apply to component names.
 
 # Multi Text Direction
+
+**Done (2026-11-29):** the Rotation menu shows → ↓ ← ↑, and saves the old names.
 
 Instead of saying "90° counter clockwise" and such, just use four arrows like ←,→,↑, and ↓.
 

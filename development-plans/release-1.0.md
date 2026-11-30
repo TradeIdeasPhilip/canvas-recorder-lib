@@ -122,8 +122,7 @@ Collect them here before release. So far:
   But an old save has no size, so once the localStorage key goes away, the old save would open at the program's default size instead of the size it was made at.
   Copy the size from localStorage into the state the first time an old save loads, and it isn't breaking. Without that copy step, it's breaking, and belongs in this release.
 
-- **"Style Name", with a saved name apart from the visible one** ([saturday-afternoon.md](saturday-afternoon.md#style-name-not-name-and-style)), added 2026-11-13.
-  Not breaking, but it looks odd, and 1.0 is when other people start looking. So it comes before 1.0.
+- ~~**"Style Name", with a saved name apart from the visible one**~~ ([saturday-afternoon.md](saturday-afternoon.md#style-name-not-name-and-style)), added 2026-11-13. **Done 2026-11-29.**
 
 - **Rename a saved backup in the Load dialog; named entries aren't auto-deleted** ([load-history.md](load-history.md#first-step-name-a-backup-before-10)), added 2026-11-14.
 - **A graphical transform editor** ([transform-editor.md](transform-editor.md)), added 2026-11-15. A first version is about a week. With each step as its own component it's not breaking, so the date is the user's preference, not a requirement.

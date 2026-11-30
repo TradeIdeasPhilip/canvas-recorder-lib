@@ -22,8 +22,10 @@ import {
   TextSubtitleSource,
 } from "mediabunny";
 import {
+  choiceLabel,
   EditorPanel,
   EditorPanelAPI,
+  propertyLabel,
   RootComponentEditor,
   SerializedScalar,
   SerializedSchedule,
@@ -5168,7 +5170,7 @@ function buildScheduleSection(
   }
 
   const legend = document.createElement("legend");
-  legend.textContent = info.description + " ";
+  legend.textContent = propertyLabel(info) + " ";
   const addBtn = document.createElement("button");
   addBtn.type = "button";
   addBtn.textContent = "+ Add";
@@ -5605,7 +5607,8 @@ function buildScheduleSection(
       const sel = addName(document.createElement("select"));
       for (const choice of info.choices) {
         const opt = document.createElement("option");
-        opt.value = opt.textContent = choice;
+        opt.value = choice;
+        opt.textContent = choiceLabel(info, choice);
         sel.append(opt);
       }
       sel.value = strKf.value;

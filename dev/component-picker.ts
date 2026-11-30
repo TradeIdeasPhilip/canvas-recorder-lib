@@ -85,9 +85,11 @@ export function pickComponent(options: {
 
   dialog.append(heading, hint, search, body, buttons);
 
+  /** The name shown:  the registry entry's label, or else its key. */
+  const labelOf = (key: string) => componentRegistry.get(key)?.label ?? key;
   const items = choices.map((key) => {
     const li = document.createElement("li");
-    li.textContent = key;
+    li.textContent = labelOf(key);
     li.style.cssText =
       "padding:0.35em 0.6em;cursor:pointer;border-bottom:1px solid #eee";
     list.append(li);
@@ -96,7 +98,7 @@ export function pickComponent(options: {
 
   /** What each choice is searched by:  its name and its description. */
   const searchText = choices.map((key) =>
-    `${key} ${componentRegistry.get(key)?.description ?? ""}`.toLowerCase(),
+    `${labelOf(key)} ${key} ${componentRegistry.get(key)?.description ?? ""}`.toLowerCase(),
   );
   /** The indices that match the search, in order. */
   let visible = choices.map((_, i) => i);
@@ -110,7 +112,7 @@ export function pickComponent(options: {
     const key = choices[index];
     const name = document.createElement("b");
     name.style.cssText = "font-style:italic;font-family:Bevan,Georgia,serif";
-    name.textContent = key;
+    name.textContent = labelOf(key);
     const text = document.createElement("p");
     text.style.margin = "0.4em 0 0 0";
     text.textContent =

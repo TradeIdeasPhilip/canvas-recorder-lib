@@ -621,6 +621,13 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     description: "Rotation",
     type: "select",
     choices: ROTATIONS,
+    // Which way the text reads.  Saved as the names in ROTATIONS.
+    choiceLabels: {
+      none: "→",
+      "90° clockwise": "↓",
+      "180°": "←",
+      "90° counterclockwise": "↑",
+    } satisfies Record<(typeof ROTATIONS)[number], string>,
     value: "none",
   };
   /** See {@link WIDTH_MODES}. */
@@ -1220,7 +1227,10 @@ export class TextSpanComponent implements Showable {
   readonly registryKey: string;
   public contentSchedule = new StringScheduleInfo("Content", "");
   // TODO do not allow easing in styleSchedule.
-  public styleSchedule = new StringScheduleInfo("Style", "");
+  /** Saved as "Style".  Shown as "Style Name", the same as the Text Format's. */
+  public styleSchedule = Object.assign(new StringScheduleInfo("Style", ""), {
+    label: "Style Name",
+  });
   readonly schedules = [this.contentSchedule, this.styleSchedule] as const;
   readonly description: string;
   readonly duration = 0;
@@ -1264,7 +1274,13 @@ type CachedFont = {
 
 export class TextFormatComponent implements Showable {
   readonly registryKey: string;
-  readonly nameScalar = new StringScalarInfo("Name", "");
+  /**
+   * The name Text Spans use to pick this format.  Saved as "Name", and shown as "Style Name",
+   * so it isn't confused with the component's own Name.
+   */
+  readonly nameScalar = Object.assign(new StringScalarInfo("Name", ""), {
+    label: "Style Name",
+  });
   readonly scalars = [this.nameScalar] as const;
   readonly colorSchedule: ColorScheduleInfo;
   /**

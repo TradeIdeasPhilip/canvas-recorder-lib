@@ -34,6 +34,11 @@ export type ComponentRegistryEntry = {
    */
   description?: string;
   /**
+   * The name the Visual Editor shows for this kind of component, if not its key.  The key is
+   * what save files store, so it (almost) never changes.  This can.
+   */
+  label?: string;
+  /**
    * Offer this in the Visual Editor's "Wrap Component" dialog.
    *
    * Wrapping replaces the selected component, in the same position in its parent, with a new

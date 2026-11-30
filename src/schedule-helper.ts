@@ -18,6 +18,8 @@ import { Lattice, LatticeValue } from "./lattice.ts";
 
 export class StringScheduleInfo {
   readonly type = "string";
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly schedule: TimedKeyframe<string>[];
   /**
    * When set, the Visual Editor renders each keyframe value as a combo box
@@ -81,6 +83,10 @@ export class StringScheduleInfo {
  */
 export class SelectScheduleInfo<T extends string, U extends T> {
   readonly type = "select";
+  /** What the menu shows for each choice, if not the choice.  See `choiceLabel()`. */
+  choiceLabels?: Readonly<Record<string, string>>;
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly choices: readonly T[];
   readonly schedule: TimedKeyframe<T>[];
   set(overwriteWith: T | readonly TimedKeyframe<T>[]) {
@@ -138,6 +144,8 @@ export class SelectScheduleInfo<T extends string, U extends T> {
 
 export class ColorScheduleInfo {
   readonly type = "color";
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly schedule: TimedKeyframe<string>[];
   at(timeInMs: number): string {
     return interpolateColors(timeInMs, this.schedule);
@@ -185,6 +193,8 @@ export class ColorScheduleInfo {
 
 export class NumberScheduleInfo {
   readonly type = "number";
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly schedule: TimedKeyframe<number>[];
   at(timeInMs: number): number {
     return interpolateNumbers(timeInMs, this.schedule);
@@ -221,6 +231,8 @@ export class NumberScheduleInfo {
 
 export class NumberDurationScheduleInfo {
   readonly type = "number";
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly editDurations = true;
   readonly schedule: TimedKeyframe<number>[];
   at(timeInMs: number) {
@@ -255,6 +267,8 @@ export class RectangleScheduleInfo {
     }
   }
   readonly type = "rectangle";
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly schedule: TimedKeyframe<ReadOnlyRect>[];
   at(timeInMs: number): ReadOnlyRect {
     return interpolateRects(timeInMs, this.schedule);
@@ -290,6 +304,8 @@ export class LatticeScheduleInfo {
     }
   }
   readonly type = "lattice";
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly schedule: TimedKeyframe<LatticeValue>[];
   at(timeInMs: number): LatticeValue {
     return interpolateLattices(timeInMs, this.schedule);
@@ -342,6 +358,8 @@ export function interpolateArrow(
 
 export class ArrowScheduleInfo {
   readonly type = "arrow" as const;
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly schedule: TimedKeyframe<ArrowValue>[];
   at(timeInMs: number): ArrowValue {
     return interpolateArrow(timeInMs, this.schedule);
@@ -368,6 +386,8 @@ export class ArrowScheduleInfo {
 
 export class PointScheduleInfo {
   readonly type = "point";
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   readonly schedule: TimedKeyframe<Point>[];
   at(timeInMs: number): Point {
     return interpolatePoints(timeInMs, this.schedule);
@@ -420,6 +440,8 @@ export class StringScalarInfo implements Scalar<"string"> {
     this.#value = newValue;
   }
   readonly type = "string" as const;
+  /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
+  label?: string;
   constructor(
     readonly description: string,
     initialValue: string,

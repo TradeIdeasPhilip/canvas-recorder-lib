@@ -1,7 +1,13 @@
 import { ease, easeIn, easeOut } from "../src/interpolate.ts";
 import { easeName } from "../src/snapshot.ts";
 import { LatticeValue } from "../src/lattice.ts";
-import { ScalarInfo, ScheduleInfo, Showable } from "../src/showable.ts";
+import {
+  choiceLabel,
+  propertyLabel,
+  ScalarInfo,
+  ScheduleInfo,
+  Showable,
+} from "../src/showable.ts";
 import { openColorPickerDialog } from "./color-picker.ts";
 import { setSwatchColor } from "./color-utils.ts";
 
@@ -252,7 +258,7 @@ export function buildScalarSection(
   const section = document.createElement("fieldset");
   section.style.cssText = "margin-bottom:0.4em";
   const legend = document.createElement("legend");
-  legend.textContent = info.description;
+  legend.textContent = propertyLabel(info);
   section.append(legend);
 
   if (info.type === "string") {
@@ -292,7 +298,8 @@ export function buildScalarSection(
     const sel = document.createElement("select");
     for (const choice of info.choices) {
       const opt = document.createElement("option");
-      opt.value = opt.textContent = choice;
+      opt.value = choice;
+      opt.textContent = choiceLabel(info, choice);
       if (choice === info.value) opt.selected = true;
       sel.append(opt);
     }

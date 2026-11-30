@@ -43,3 +43,9 @@ Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in
   - **The base class sets `registryKey` without declaring it.** Declaring it would make every subclass with its own key need `override` under `noImplicitOverride`, which all five projects use. That would have broken 7ps.
   - **Your old `if (false)` check in registry.ts** now passes for all 21 classes Save Diffs constructs, with no `@ts-expect-error`. The comment says to add new classes to it.
   - **Checked:** 7ps and affine-transforms compile against this build, through a scratch tsconfig that pointed them at it. Every registry entry still makes a component with its own key.
+- **Changeable names** (saturday-afternoon "Changeable names"). The saved name never changes, and a visible name is optional.
+  - **Properties:** `label`, settable on any schedule or scalar class.
+  - **Menus:** `choiceLabels`.
+  - **Kinds of components:** `label` on a registry entry, shown and searched in Insert and Wrap.
+  - **First uses:** "Style Name" on the Text Format's Name and the Text Span's Style, and Rotation's menu shows → ↓ ← ↑. Labels aren't saved: serialization copies only description, type and value.
+  - **Not done:** a component's own default name, like "Text". That's for "Smarter default names".
