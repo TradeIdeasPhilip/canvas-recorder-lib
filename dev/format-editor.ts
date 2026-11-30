@@ -88,7 +88,9 @@ export class FormatEditor {
     const element = this.element;
     element.className = "format-editor";
     element.contentEditable = "true";
-    element.spellcheck = false;
+    // On, like the other text fields.  A suggestion arrives as ordinary input
+    // (insertReplacementText), which the editor reads back like typing.
+    element.spellcheck = true;
     element.addEventListener("beforeinput", (event) =>
       this.#onBeforeInput(event),
     );

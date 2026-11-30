@@ -51,6 +51,32 @@ export async function openMultiTextDialog(
   // Revert, and the History dialog, can then bring back exactly what's here now, animation and all.
   await hooks.saveNow();
 
+  /**
+   * Add a Text Format called `name`, after the other formats.  A copy of `source`, so nothing
+   * changes on screen until the new format is edited, or else a brand new one.
+   */
+  function addFormat(name: string, source?: TextFormatComponent): void {
+    const copy = source && hooks.copyComponent(source);
+    const format =
+      copy instanceof TextFormatComponent ? copy : new TextFormatComponent();
+    format.nameScalar.value = name;
+    // So the component list shows the name.  Spans find a format by its Name, not this.
+    (format as Showable).userEditableDescription = name;
+    const children = text.replaceableComponents!.get();
+    const lastFormat = children.findLastIndex(
+      (child) => child instanceof TextFormatComponent,
+    );
+    children.splice(lastFormat + 1, 0, format);
+    text.replaceableComponents!.replace(children);
+  }
+
+  // With no formats, every menu would offer only "(empty)", which draws nothing and shows an
+  // error.  Start with one, as New… would make it.  It stays after Revert.
+  if (text.formatNamesInScope().length === 0) {
+    addFormat("default");
+    hooks.changed();
+  }
+
   const originalChildren = text.replaceableComponents!.get();
   const copyKeyframes = <T>(keyframes: readonly T[]) =>
     keyframes.map((keyframe) => ({ ...keyframe }));
@@ -237,21 +263,8 @@ export async function openMultiTextDialog(
     if (name === undefined) return undefined;
     // A name that's already there just picks that format.
     if (!text.formatNamesInScope().includes(name)) {
-      // A copy, so nothing changes on screen until the new format is edited.  A brand new
-      // format would draw at its own defaults:  a different size and color.
-      const source = text.formatInScope(currentName);
-      const copy = source && hooks.copyComponent(source);
-      const format =
-        copy instanceof TextFormatComponent ? copy : new TextFormatComponent();
-      format.nameScalar.value = name;
-      // So the component list shows the name.  Spans find a format by its Name, not this.
-      (format as Showable).userEditableDescription = name;
-      const children = text.replaceableComponents!.get();
-      const lastFormat = children.findLastIndex(
-        (child) => child instanceof TextFormatComponent,
-      );
-      children.splice(lastFormat + 1, 0, format);
-      text.replaceableComponents!.replace(children);
+      // A brand new format would draw at its own defaults:  a different size and color.
+      addFormat(name, text.formatInScope(currentName));
       revertBtn.disabled = false;
       hooks.changed();
     }

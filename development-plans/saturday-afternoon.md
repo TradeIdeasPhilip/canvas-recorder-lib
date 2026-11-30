@@ -81,6 +81,8 @@ Moved to its own file on 2026-11-15, with a proposal: [easing-functions.md](easi
 
 # ✎ Edit Text: Multi Text Dialog
 
+**Done (2026-11-29):** with no formats, the dialog makes one called "default" as it opens, the way New… would. Revert keeps it.
+
 It starts with "empty" for the initial style.
 That's a mistake and it's useless.
 If you don't change it it leaves the user in a bad state with an error message.
@@ -142,6 +144,8 @@ I've mentioned this elsewhere for properties names, but the same thing should ap
 Instead of saying "90° counter clockwise" and such, just use four arrows like ←,→,↑, and ↓.
 
 # Multi Text Spell Check
+
+**Done (2026-11-29):** spell check is on. It was turned off when the editor was first written, with no reason given.
 
 The “✎ Edit Text: Multi Text” dialog does not have a spell checker!
 Most fields have spellchecking by default.
