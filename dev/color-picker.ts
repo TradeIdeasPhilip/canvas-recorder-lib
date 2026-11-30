@@ -400,6 +400,12 @@ async function openColorPickerDialog(
 
   function showTab(name: TabName) {
     tabContent.replaceChildren(TAB_BUILDERS[name]());
+    if (name === "String") {
+      // So you can type, or paste, a color right away.
+      const input = tabContent.querySelector("input");
+      input?.focus();
+      input?.select();
+    }
     tabBtns.forEach((btn, n) => {
       btn.style.fontWeight = n === name ? "bold" : "";
       btn.style.borderBottomColor = n === name ? "#333" : "transparent";
@@ -416,6 +422,13 @@ async function openColorPickerDialog(
     dialog.close();
   });
   cancelBtn.addEventListener("click", () => dialog.close());
+  // Enter is OK, as Escape is Cancel.  A focused button keeps its own Enter.
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    if (event.target instanceof HTMLButtonElement) return;
+    event.preventDefault();
+    okBtn.click();
+  });
 
   dialog.addEventListener("close", () => {
     addToRecentColors(colorRef.value);

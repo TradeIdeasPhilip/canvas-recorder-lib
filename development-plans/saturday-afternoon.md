@@ -163,6 +163,8 @@ That exact example came from "scratch 21" in the vertical video in the 7-pointed
 
 # Color Picker Dialog
 
+**Done (2026-11-29):** Enter presses OK, unless a button has the focus.
+
 Enter should hit the okay button.
 (Escape already hits the cancel button.)
 
@@ -194,6 +196,8 @@ We've had good luck with search in the font dialog box.
 Search the names **and** the descriptions.
 
 # Color Editor
+
+**Done (2026-11-29):** the String tab focuses its field, with the color selected, so typing replaces it.
 
 When you click on "String" to open the string tab
 (or you use tab and space to do the same thing)
