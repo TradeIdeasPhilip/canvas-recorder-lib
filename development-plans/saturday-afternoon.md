@@ -195,6 +195,8 @@ I really like the name Keyframe!
 
 # Add Search to Insert New Child
 
+**Done (2026-11-29):** a search box, focused when the dialog opens. Every word typed must appear in the name or the description, as in the font picker. ↑, ↓ and Enter work from the search box. Wrap Component uses the same dialog, so it has the search too.
+
 The Insert New Child dialog has a lot of items.
 It would be nice to type to search.
 The search box should get the focus as soon as the box is open.

@@ -24,7 +24,8 @@ function writeLastChoice(purpose: string, key: string): void {
  * Ask the user to choose a component from the registry.
  *
  * Shows a modal list of `choices` with the selected item's description beside it.
- * Arrow keys move the selection, Enter or a double-click accepts, Escape cancels.
+ * Typing searches the names and descriptions.  Arrow keys move the selection, Enter or a
+ * double-click accepts, Escape cancels.
  *
  * @param options.title The action, e.g. "Insert New Child".
  * @param options.subtitle What it applies to, e.g. `Inside "Scene List"`.
@@ -53,6 +54,11 @@ export function pickComponent(options: {
     "margin-bottom:0.6em;font-size:0.85em;color:#555;font-style:italic";
   hint.textContent = subtitle;
 
+  const search = document.createElement("input");
+  search.type = "text";
+  search.placeholder = "Search names and descriptions…";
+  search.style.cssText = "width:100%;box-sizing:border-box;margin-bottom:0.6em";
+
   const body = document.createElement("div");
   body.style.cssText = "display:flex;gap:0.8em;margin-bottom:1em";
 
@@ -77,7 +83,7 @@ export function pickComponent(options: {
   okBtn.textContent = "OK";
   buttons.append(cancelBtn, okBtn);
 
-  dialog.append(heading, hint, body, buttons);
+  dialog.append(heading, hint, search, body, buttons);
 
   const items = choices.map((key) => {
     const li = document.createElement("li");
@@ -88,9 +94,16 @@ export function pickComponent(options: {
     return li;
   });
 
+  /** What each choice is searched by:  its name and its description. */
+  const searchText = choices.map((key) =>
+    `${key} ${componentRegistry.get(key)?.description ?? ""}`.toLowerCase(),
+  );
+  /** The indices that match the search, in order. */
+  let visible = choices.map((_, i) => i);
+
   let selectedIndex = -1;
   function select(index: number) {
-    if (index < 0 || index >= choices.length) return;
+    if (!visible.includes(index)) return;
     selectedIndex = index;
     items.forEach((li, i) => li.classList.toggle("selected", i === index));
     items[index].scrollIntoView({ block: "nearest" });
@@ -106,9 +119,39 @@ export function pickComponent(options: {
   }
 
   function accept() {
-    if (selectedIndex < 0) return;
+    if (!visible.includes(selectedIndex)) return;
     dialog.close(choices[selectedIndex]);
   }
+
+  /** Move the selection `delta` places among the visible choices. */
+  function move(delta: 1 | -1) {
+    const at = visible.indexOf(selectedIndex);
+    select(visible[at + delta] ?? visible[at] ?? visible[0]);
+  }
+
+  /** Every word typed must appear, as in the font picker. */
+  function applySearch() {
+    const terms = search.value
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    visible = [];
+    items.forEach((li, i) => {
+      const match = terms.every((term) => searchText[i].includes(term));
+      li.hidden = !match;
+      if (match) visible.push(i);
+    });
+    okBtn.disabled = visible.length === 0;
+    if (visible.length === 0) {
+      selectedIndex = -1;
+      items.forEach((li) => li.classList.remove("selected"));
+      description.textContent = "Nothing matches.";
+    } else if (!visible.includes(selectedIndex)) {
+      select(visible[0]);
+    }
+  }
+  search.addEventListener("input", applySearch);
 
   items.forEach((li, i) => {
     li.addEventListener("click", () => select(i));
@@ -117,18 +160,21 @@ export function pickComponent(options: {
       accept();
     });
   });
-  list.addEventListener("keydown", (e) => {
+  // The same keys in the list and in the search box.
+  const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowDown") {
-      select(selectedIndex + 1);
+      move(1);
       e.preventDefault();
     } else if (e.key === "ArrowUp") {
-      select(selectedIndex - 1);
+      move(-1);
       e.preventDefault();
     } else if (e.key === "Enter") {
       accept();
       e.preventDefault();
     }
-  });
+  };
+  list.addEventListener("keydown", onKeyDown);
+  search.addEventListener("keydown", onKeyDown);
   okBtn.addEventListener("click", accept);
   cancelBtn.addEventListener("click", () => dialog.close(""));
   okBtn.disabled = choices.length === 0;
@@ -146,6 +192,7 @@ export function pickComponent(options: {
     });
     document.body.append(dialog);
     dialog.showModal();
-    list.focus();
+    // Ready to type.  The arrows and Enter work from here too.
+    search.focus();
   });
 }
