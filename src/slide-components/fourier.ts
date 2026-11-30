@@ -510,6 +510,7 @@ export class FourierComponent extends DurationAgnosticComponent {
   /**
    * Draw the curve:  fill, then stroke.  It's already in place, in canvas
    * coordinates, so the line width isn't affected by the curve's scale.
+   * A Line Width of 0 draws no line, and a transparent Fill Color no fill.
    *
    * Override this to draw it differently, e.g. stroked with strokeColors()
    * like the Sierpiński video.
@@ -524,9 +525,13 @@ export class FourierComponent extends DurationAgnosticComponent {
       // itself, the fill alternates instead of piling up.
       context.fill(path, "evenodd");
     }
+    const lineWidth = this.lineWidthSchedule.at(timeInMs);
+    // The canvas ignores a width of 0 or less, and would stroke at whatever
+    // width came before.  0 means no line.
+    if (!(lineWidth > 0)) return;
     context.lineCap = "round";
     context.lineJoin = "round";
-    context.lineWidth = this.lineWidthSchedule.at(timeInMs);
+    context.lineWidth = lineWidth;
     context.strokeStyle = this.strokeColorSchedule.at(timeInMs);
     context.stroke(path);
   }

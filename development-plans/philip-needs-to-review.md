@@ -18,3 +18,4 @@ A short punch list of things Claude did that I haven't closely reviewed.
 Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in 7-pointed-star's `development-plans/library-issues.md`.
 
 - **Boldness 0 hung the tab** (7ps #38). Boldness is now clamped to `MIN_BOLDNESS` (0.01) in Text Format and Simple Text, like Font Width, with no warning. The ring loop in `blackCircle()` also stops on a stroke width of 0.
+- **Fourier Line Width 0 drew a line anyway** (7ps #26). Now it draws none, so 0 turns the line off.
