@@ -37,7 +37,6 @@ import {
   Scalar,
 } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
-import { ShowChildInfo } from "./in-parallel.ts";
 import { showError } from "./show-error.ts";
 import {
   EffectLetter,
@@ -748,20 +747,6 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     if (initialValues.rotation !== undefined)
       this.rotationScalar.value = initialValues.rotation;
   }
-  protected override showChild(info: ShowChildInfo): void {
-    // We are not currently using this method.
-    console.warn("yes!");
-    if (info.child instanceof TextSpanComponent) {
-      // TODO we should display the result of each TextSpanComponent in this call.
-      // That way we can completely control the zIndex.
-      // For now the text is all displayed at the highest zIndex.
-    } else if (info.child instanceof TextFormatComponent) {
-      // Nothing to do.
-      // This is not a visible component.
-    } else {
-      super.showChild(info);
-    }
-  }
   /**
    * Our own {@link TextFormatComponent} children.
    * These name the styles that our {@link TextSpanComponent} children can ask for.
@@ -1160,6 +1145,8 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     const { context } = options;
     // Children that are neither spans nor formats draw normally, before the
     // text, and they can see our formatters.
+    // TODO:  draw the text in its children's place, so zIndex works.  For now
+    // it's always drawn last, above everything else.
     const childOptions = setTextFormatList(
       options,
       extractTextFormatList(options, this.#ownFormatters()),

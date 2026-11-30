@@ -28,3 +28,4 @@ Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in
 - **Repeated Fourier terms are one warning,** not one per term: the first six, a count of the rest, and where the first one is. The "Left out" list uses the same wording.
 - **`philDebug.VisualEditor.refreshGUI(howMuch = "properties")`** (7ps #28): the Visual Editor's own `refreshGUI()`, for console commands. "properties" and "structure" save; "sound" doesn't, the same as for panels.
 - **README, "Starting the editor":** saved state is matched by name from the root, so renaming or wrapping the root loses it (7ps #7). The `properties/` bullet now names the 💾 Files checkboxes, not the old Save As and Save Diffs buttons.
+- **Multi Text's unused `showChild()` is gone,** with its stray `console.warn("yes!")`. Its TODO, drawing the text in its children's place so zIndex works, moved into `show()`.
