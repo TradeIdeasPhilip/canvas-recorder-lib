@@ -47,6 +47,7 @@ import { multiTextRotation } from "./multi-text-rotation.ts";
 import { multiTextWidthMode } from "./multi-text-width-mode.ts";
 import { offsetPath } from "./offset-path.ts";
 import { outlineSlideTemplate } from "./outline-slide-template.ts";
+import { freakyDotPatterns } from "./freaky-dots.ts";
 import { dotsAndDashes } from "./path-splitter.ts";
 import { phiContinuedFraction } from "./phi-continued-fraction.ts";
 import { piContinuedFraction } from "./pi-continued-fraction.ts";
@@ -73,8 +74,7 @@ import { strokableFontList } from "./strokable-font-list.ts";
  * Each slide's maker, in the order they play.
  *
  * Not read-only:  a main program can push more slides before calling {@link makeShowcase}.
- *
- * Not on the list:  `freakyDotPatterns()` in freaky-dots.ts.  It's not ready.
+
  */
 export const showcaseSlides: (() => Showable)[] = [
   simpleTextAndLayout,
@@ -113,6 +113,7 @@ export const showcaseSlides: (() => Showable)[] = [
   rainbowColorSpacing,
   colorPairReadability,
   rule30,
+  freakyDotPatterns,
   latticeProperty,
   multiTextFrame,
   multiTextWidthMode,
