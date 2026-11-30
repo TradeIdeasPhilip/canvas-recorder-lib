@@ -594,9 +594,11 @@ export function getAnimationRules(
              */
             const safePartEnds = Math.min(1, endOfChange);
             if (safePartEnds <= 0) {
-              // There is no safe part!
+              // There is no safe part!  Draw a dot:  a line so short it's
+              // only its round caps.  Chrome skips a line of length 0, caps
+              // and all, so this one is a ten-thousandth of a unit long.
               return PathShape.fromRawString(
-                `M${startingPoint.x},${startingPoint.y} L${startingPoint.x},${startingPoint.y}`,
+                `M${startingPoint.x},${startingPoint.y} L${startingPoint.x + 1e-4},${startingPoint.y}`,
               );
             } else {
               const frugalSegmentCount = Math.ceil(

@@ -19,3 +19,4 @@ Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in
 
 - **Boldness 0 hung the tab** (7ps #38). Boldness is now clamped to `MIN_BOLDNESS` (0.01) in Text Format and Simple Text, like Font Width, with no warning. The ring loop in `blackCircle()` also stops on a stroke width of 0.
 - **Fourier Line Width 0 drew a line anyway** (7ps #26). Now it draws none, so 0 turns the line off.
+- **Step 0's dot never showed** (7ps #33). It's now a line 1e-4 units long, so its round caps draw the dot: one stroke, as before, rather than a separate filled circle. Star Circuit has its own copy of the old code and still needs the fix.
