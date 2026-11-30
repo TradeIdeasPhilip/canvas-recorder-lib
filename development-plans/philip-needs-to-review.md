@@ -1,6 +1,6 @@
 A short punch list of things Claude did that I haven't closely reviewed.
 
-## Transcript Editor (2026-11-29, not committed)
+## Transcript Editor (2026-11-29)
 
 - ✎ on a sound clip opens it: [transcript-editor.ts](../dev/transcript-editor.ts). Tested in headless Chrome with fake words, never on a real clip.
 - Space plays, except while you're typing a word. Space in the word box plays only while the word is still all selected.
@@ -12,3 +12,9 @@ A short punch list of things Claude did that I haven't closely reviewed.
 - The Subtitles checkbox is on by default. The MP4 gets a standard WebVTT track. ffprobe sees the track, but ffmpeg 7.1 can't decode this kind. Not yet seen in a real player.
 - Subtitle line rules are guesses ([subtitles.ts](../dev/subtitles.ts)): 42 characters, a 1 s pause or a sentence end starts a new line, and the last line stays 1.5 s.
 - Speech Whisper left out (the red `[bracketed]` words) isn't in the subtitles, unless you fix it or press ✓ OK.
+
+## Small fixes batch (started 2026-11-29, one commit each)
+
+Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in 7-pointed-star's `development-plans/library-issues.md`.
+
+- **Boldness 0 hung the tab** (7ps #38). Boldness is now clamped to `MIN_BOLDNESS` (0.01) in Text Format and Simple Text, like Font Width, with no warning. The ring loop in `blackCircle()` also stops on a stroke width of 0.

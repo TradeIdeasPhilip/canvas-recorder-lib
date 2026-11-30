@@ -156,6 +156,13 @@ export const MIN_FONT_WIDTH = 0.01;
  */
 export const MIN_FONT_SIZE = 1e-6;
 
+/**
+ * The thinnest `boldness` the text components draw.  A Boldness of 0 or less in
+ * the Visual Editor is drawn this thin instead.  Typing 0.8 over 1 passes
+ * through 0, and a stroke width of 0 used to hang the page (see blackCircle()).
+ */
+export const MIN_BOLDNESS = 0.01;
+
 /** {@link makeLineFont} with a {@link LineFontOptions}. */
 function makeLineFontFromOptions(options: LineFontOptions): Font {
   const { size, width = 1, obliqueness = 0 } = options;
@@ -2786,6 +2793,8 @@ export function makeLineFontMap(
   function blackCircle(cx: number, cy: number, outerRadius: number): PathShape {
     const sw = strokeWidth;
     const b = PathBuilder.M(cx, cy - sw / 2).circle(cx, cy, "cw");
+    // A stroke width of 0 or less would never reach outerRadius.
+    if (!(sw > 0)) return b.pathShape;
     for (let r = sw * 1.5; r <= outerRadius; r += sw) {
       b.M(cx, cy - r);
       b.circle(cx, cy, "cw");

@@ -3,7 +3,11 @@
 import { Point } from "bezier-js";
 import { ReadOnlyRect } from "phil-lib/misc";
 import { Font } from "../glib/letters-base.ts";
-import { MIN_FONT_SIZE, MIN_FONT_WIDTH } from "../glib/line-font.ts";
+import {
+  MIN_BOLDNESS,
+  MIN_FONT_SIZE,
+  MIN_FONT_WIDTH,
+} from "../glib/line-font.ts";
 import {
   checkCharacters,
   FONT_NAMES,
@@ -1353,7 +1357,11 @@ export class TextFormatComponent implements Showable {
       MIN_FONT_WIDTH,
       this.fontWidthSchedule.at(timeInMs) || 0,
     );
-    const boldness = this.boldnessSchedule.at(timeInMs);
+    // 0 or less would hang the font builder.  As thin as it goes is the closest thing.
+    const boldness = Math.max(
+      MIN_BOLDNESS,
+      this.boldnessSchedule.at(timeInMs) || 0,
+    );
     const obliqueness = this.obliquenessSchedule.at(timeInMs);
     const alpha = this.alphaSchedule.at(timeInMs);
     if (
