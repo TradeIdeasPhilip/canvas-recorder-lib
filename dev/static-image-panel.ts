@@ -1,5 +1,5 @@
 import { ReadOnlyRect } from "phil-lib/misc";
-import { Keyframe } from "../src/interpolate.ts";
+import { TimedKeyframe } from "../src/interpolate.ts";
 import { SingleImageComponent } from "../src/slide-components/image.ts";
 import {
   centeredOnCanvas,
@@ -24,9 +24,9 @@ export type StaticImagePanelHooks = {
   /** The URL was changed by a button here.  Save, and rebuild the schedule editor so the URL field shows it. */
   readonly urlChanged: () => void;
   /** A Dest Rect keyframe's value was replaced.  Sync its number fields and on-canvas handles, and save. */
-  readonly rectKeyframeChanged: (keyframe: Keyframe<ReadOnlyRect>) => void;
+  readonly rectKeyframeChanged: (keyframe: TimedKeyframe<ReadOnlyRect>) => void;
   /** The Dest Rect keyframe in ✎ edit mode, if there is one. */
-  readonly editingRectKeyframe: () => Keyframe<ReadOnlyRect> | null;
+  readonly editingRectKeyframe: () => TimedKeyframe<ReadOnlyRect> | null;
 };
 
 export type StaticImagePanel = {
@@ -216,7 +216,7 @@ export function buildStaticImagePanel(
   // MARK: Actions
 
   /** Which Dest Rect keyframe a button should change, or why it can't decide. */
-  function targetKeyframe(): Keyframe<ReadOnlyRect> | string {
+  function targetKeyframe(): TimedKeyframe<ReadOnlyRect> | string {
     const schedule = component.destRectSchedule.schedule;
     if (schedule.length === 1) return schedule[0];
     const editing = hooks.editingRectKeyframe();

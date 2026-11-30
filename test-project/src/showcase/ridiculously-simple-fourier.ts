@@ -10,7 +10,7 @@ import {
 } from "canvas-recorder-lib/src/glib/path-shape";
 import {
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import {
   MakeShowableInParallel,
@@ -92,7 +92,7 @@ export function ridiculouslySimpleFourier(): Showable {
 
   const SEGMENTS = 125;
   const SWEEP_MS = 21577.15;
-  const circleCountSchedule: Keyframe<number>[] = [
+  const circleCountSchedule: TimedKeyframe<number>[] = [
     { time: preRollMs, value: 1 },
     { time: preRollMs + SWEEP_MS / 3, value: 4 },
     { time: preRollMs + SWEEP_MS, value: 1 },

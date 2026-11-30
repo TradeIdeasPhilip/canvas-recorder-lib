@@ -1,4 +1,4 @@
-import { Keyframe } from "canvas-recorder-lib/src/interpolate";
+import { TimedKeyframe } from "canvas-recorder-lib/src/interpolate";
 import { Showable } from "canvas-recorder-lib/src/showable";
 
 import {
@@ -19,10 +19,12 @@ export function multiTextAutoSize(): Showable {
     "Auto sizing that runs on every single frame",
     "Auto sizing that runs on every single frame makes text breathe",
   ];
-  const contentKeyframes: Keyframe<string>[] = GROWING.map((value, index) => ({
-    time: index * 1_500,
-    value,
-  }));
+  const contentKeyframes: TimedKeyframe<string>[] = GROWING.map(
+    (value, index) => ({
+      time: index * 1_500,
+      value,
+    }),
+  );
   /**
    * What the live version settles on once the text reaches its longest.
    * Measured, not guessed:  run the component live at its worst case and

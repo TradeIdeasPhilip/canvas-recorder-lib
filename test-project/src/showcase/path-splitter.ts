@@ -5,7 +5,7 @@ import { PathShapeSplitter } from "canvas-recorder-lib/src/glib/path-shape-split
 import {
   ease,
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import {
   MakeShowableInParallel,
@@ -57,8 +57,8 @@ export function dotsAndDashes(): Showable {
       { draw: 1, gap: 1 }, // barely touching
       { draw: 1, gap: 0.5 }, // overlapping
     ];
-    const drawFactorSchedule: Keyframe<number>[] = [];
-    const gapFactorSchedule: Keyframe<number>[] = [];
+    const drawFactorSchedule: TimedKeyframe<number>[] = [];
+    const gapFactorSchedule: TimedKeyframe<number>[] = [];
     {
       let t = 0;
       patterns.forEach((p, i) => {
@@ -86,7 +86,7 @@ export function dotsAndDashes(): Showable {
     const PAUSE_MS = 500; // brief pause before and after each write
     const ANIM_MS = 4_000; // time to write "LOVE ♡" once
     const LOOP_MS = PAUSE_MS + ANIM_MS + PAUSE_MS;
-    const handwritingSchedule: Keyframe<number>[] = [];
+    const handwritingSchedule: TimedKeyframe<number>[] = [];
     for (let t = 0; t < TOTAL_DURATION; t += LOOP_MS) {
       handwritingSchedule.push({
         time: t + PAUSE_MS,

@@ -21,7 +21,7 @@ import {
 } from "../schedule-helper.ts";
 import { ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 import { Font } from "../glib/letters-base.ts";
 
 type CachedFont = {
@@ -71,14 +71,14 @@ export class TextComponent extends DurationAgnosticComponent {
     initialValues: {
       description?: string;
       minDuration?: number;
-      color?: string | readonly Keyframe<string>[];
-      rect?: ReadOnlyRect | readonly Keyframe<ReadOnlyRect>[];
-      text?: string | readonly Keyframe<string>[];
-      font?: FontName | readonly Keyframe<FontName>[];
-      size?: number | readonly Keyframe<number>[];
-      fontWidth?: number | readonly Keyframe<number>[];
-      boldness?: number | readonly Keyframe<number>[];
-      obliqueness?: number | readonly Keyframe<number>[];
+      color?: string | readonly TimedKeyframe<string>[];
+      rect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
+      text?: string | readonly TimedKeyframe<string>[];
+      font?: FontName | readonly TimedKeyframe<FontName>[];
+      size?: number | readonly TimedKeyframe<number>[];
+      fontWidth?: number | readonly TimedKeyframe<number>[];
+      boldness?: number | readonly TimedKeyframe<number>[];
+      obliqueness?: number | readonly TimedKeyframe<number>[];
       // I have mixed feelings on the complicated type definition.
       // It is exactly what it needs to be, and it avoids any duplicated code or namespace pollution.
       // But it is long and complicated.

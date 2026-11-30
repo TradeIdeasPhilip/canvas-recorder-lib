@@ -5,7 +5,7 @@ import { ParagraphLayout } from "canvas-recorder-lib/src/glib/paragraph-layout";
 import { PathShapeSplitter } from "canvas-recorder-lib/src/glib/path-shape-splitter";
 import {
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import {
   MakeShowableInParallel,
@@ -66,7 +66,7 @@ export function outlineSlideTemplate(): Showable {
   ];
 
   let startTime = 500;
-  const handwritingSchedule: Keyframe<number>[] = [];
+  const handwritingSchedule: TimedKeyframe<number>[] = [];
   bulletContent.forEach((content, index) => {
     handwritingSchedule.push({ time: startTime, value: index });
     const drawDuration = 750;

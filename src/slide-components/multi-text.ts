@@ -44,7 +44,7 @@ import {
   TextEffect,
   TEXT_EFFECT,
 } from "./text-effect.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 // Type-only: registry.ts imports this module, so a runtime import would be circular.
 import type { ComponentRegistryEntry } from "./registry.ts";
 
@@ -686,15 +686,15 @@ export class MultiTextComponent extends DurationAgnosticComponent {
   constructor(
     initialValues: {
       description?: string;
-      position?: Point | readonly Keyframe<Point>[];
+      position?: Point | readonly TimedKeyframe<Point>[];
       alignment?: Parameters<MultiTextComponent["alignmentSchedule"]["set"]>[0];
       anchorX?: Parameters<MultiTextComponent["anchorXSchedule"]["set"]>[0];
       textBaseline?: Parameters<
         MultiTextComponent["textBaselineSchedule"]["set"]
       >[0];
-      width?: number | readonly Keyframe<number>[];
-      height?: number | readonly Keyframe<number>[];
-      additionalLineHeight?: number | readonly Keyframe<number>[];
+      width?: number | readonly TimedKeyframe<number>[];
+      height?: number | readonly TimedKeyframe<number>[];
+      additionalLineHeight?: number | readonly TimedKeyframe<number>[];
       widthMode?: (typeof WIDTH_MODES)[number];
       heightMode?: (typeof HEIGHT_MODES)[number];
       mayGrow?: "shrink or grow" | "shrink only";
@@ -1223,8 +1223,8 @@ export class TextSpanComponent implements Showable {
   readonly duration = 0;
   constructor(
     initialValues: {
-      content?: string | readonly Keyframe<string>[];
-      style?: string | readonly Keyframe<string>[];
+      content?: string | readonly TimedKeyframe<string>[];
+      style?: string | readonly TimedKeyframe<string>[];
     } = {},
   ) {
     if (initialValues.content !== undefined)
@@ -1287,13 +1287,13 @@ export class TextFormatComponent implements Showable {
     initialValues: {
       description?: string;
       name?: string;
-      color?: string | readonly Keyframe<string>[] | ColorScheduleInfo;
-      font?: FontName | readonly Keyframe<FontName>[];
-      size?: number | readonly Keyframe<number>[];
-      fontWidth?: number | readonly Keyframe<number>[];
-      boldness?: number | readonly Keyframe<number>[];
-      obliqueness?: number | readonly Keyframe<number>[];
-      alpha?: number | readonly Keyframe<number>[];
+      color?: string | readonly TimedKeyframe<string>[] | ColorScheduleInfo;
+      font?: FontName | readonly TimedKeyframe<FontName>[];
+      size?: number | readonly TimedKeyframe<number>[];
+      fontWidth?: number | readonly TimedKeyframe<number>[];
+      boldness?: number | readonly TimedKeyframe<number>[];
+      obliqueness?: number | readonly TimedKeyframe<number>[];
+      alpha?: number | readonly TimedKeyframe<number>[];
     } = {},
   ) {
     this.description = initialValues.description ?? "Text Format";

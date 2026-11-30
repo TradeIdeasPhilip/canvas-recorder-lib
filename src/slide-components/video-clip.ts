@@ -16,7 +16,7 @@ import { ReadOnlyRect } from "phil-lib/misc";
 import { RectangleScheduleInfo } from "../schedule-helper.ts";
 import { Scalar, ShowOptions, SoundClip } from "../showable.ts";
 import { SlowImage } from "../slow-image-sources.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 import { debugLog } from "../debug-log.ts";
 import { readVideoInfo, VideoInfo } from "./video-info.ts";
 
@@ -592,7 +592,7 @@ export class VideoClipComponent extends ComponentWithLiveDuration {
       startMsIntoClip?: number;
       endMsIntoClip?: number;
       duration?: number;
-      destinationRect?: ReadOnlyRect | readonly Keyframe<ReadOnlyRect>[];
+      destinationRect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
     } = {},
   ) {
     super(

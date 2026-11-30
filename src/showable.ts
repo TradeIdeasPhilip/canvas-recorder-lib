@@ -1,5 +1,5 @@
 import { positiveModulo, ReadOnlyRect } from "phil-lib/misc";
-import { ease, easeIn, easeOut, Keyframe } from "./interpolate.ts";
+import { ease, easeIn, easeOut, TimedKeyframe } from "./interpolate.ts";
 import { Point } from "./glib/path-shape.ts";
 import { LatticeValue } from "./lattice.ts";
 // Type-only, so it is erased at runtime: registry.ts imports this module.
@@ -542,7 +542,7 @@ export type ScheduleInfo = {
       // Maybe schedule should actually be a BinaryInserter!!!
       // That might be helpful here and it might help in other places.
       // BinaryInserter isn't necessary here, but it might be useful.
-      readonly schedule: Keyframe<string>[];
+      readonly schedule: TimedKeyframe<string>[];
       /**
        * When set, the Visual Editor renders each keyframe value as a combo box
        * (`<input list="…">`) instead of a plain textarea, offering these strings
@@ -563,19 +563,25 @@ export type ScheduleInfo = {
   | {
       readonly type: "select";
       readonly choices: readonly string[];
-      readonly schedule: Keyframe<string>[];
+      readonly schedule: TimedKeyframe<string>[];
     }
   | {
       readonly type: "color";
-      readonly schedule: Keyframe<string>[];
+      readonly schedule: TimedKeyframe<string>[];
     }
-  | { readonly type: "number"; readonly schedule: Keyframe<number>[] }
-  | { readonly type: "rectangle"; readonly schedule: Keyframe<ReadOnlyRect>[] }
-  | { readonly type: "lattice"; readonly schedule: Keyframe<LatticeValue>[] }
-  | { readonly type: "point"; readonly schedule: Keyframe<Point>[] }
+  | { readonly type: "number"; readonly schedule: TimedKeyframe<number>[] }
+  | {
+      readonly type: "rectangle";
+      readonly schedule: TimedKeyframe<ReadOnlyRect>[];
+    }
+  | {
+      readonly type: "lattice";
+      readonly schedule: TimedKeyframe<LatticeValue>[];
+    }
+  | { readonly type: "point"; readonly schedule: TimedKeyframe<Point>[] }
   | {
       readonly type: "arrow";
-      readonly schedule: Keyframe<{ flat: Point; pointy: Point }>[];
+      readonly schedule: TimedKeyframe<{ flat: Point; pointy: Point }>[];
     }
 );
 

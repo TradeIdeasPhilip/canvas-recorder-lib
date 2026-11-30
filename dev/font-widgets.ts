@@ -1,4 +1,4 @@
-import { Keyframe } from "../src/interpolate.ts";
+import { TimedKeyframe } from "../src/interpolate.ts";
 import { TraditionalTextComponent } from "../src/slide-components/traditional-text.ts";
 import {
   _fetchLocalFonts,
@@ -153,7 +153,7 @@ export function buildTraditionalTextPanel(
  * so the user can revert by clicking it.  There is no explicit cancel button.
  */
 export async function openFontPickerDialog(
-  strKf: Keyframe<string>,
+  strKf: TimedKeyframe<string>,
   choices: readonly string[],
   cell: HTMLElement,
 ): Promise<void> {

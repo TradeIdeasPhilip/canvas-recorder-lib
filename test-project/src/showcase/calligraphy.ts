@@ -6,7 +6,7 @@ import { applyTransform } from "canvas-recorder-lib/src/glib/transforms";
 import {
   ease,
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import { makePolygon } from "canvas-recorder-lib/src/peano-fourier/fourier-shared";
 import {
@@ -61,7 +61,7 @@ export function calligraphyEffect(): Showable {
 
   const DURATION = 12_000;
   // Eccentricity: 1 = circular pen, >1 = elliptical (calligraphic).
-  const eccentricitySchedule: Keyframe<number>[] = [
+  const eccentricitySchedule: TimedKeyframe<number>[] = [
     { time: 0, value: 1, easeAfter: ease },
     { time: 3_000, value: 3, easeAfter: ease },
     { time: 6_000, value: 1, easeAfter: ease },
@@ -69,7 +69,7 @@ export function calligraphyEffect(): Showable {
     { time: DURATION, value: 1 },
   ];
   // Angle in degrees: the orientation of the ellipse's major axis.
-  const angleSchedule: Keyframe<number>[] = [
+  const angleSchedule: TimedKeyframe<number>[] = [
     { time: 0, value: -45 },
     { time: DURATION, value: 45 },
   ];

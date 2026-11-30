@@ -7,7 +7,7 @@ import { myRainbow } from "canvas-recorder-lib/src/glib/my-rainbow";
 import { ParagraphLayout } from "canvas-recorder-lib/src/glib/paragraph-layout";
 import {
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import {
   MakeShowableInParallel,
@@ -142,7 +142,7 @@ export function fontSamples(): Showable {
     });
   }
 
-  const panSchedule: Keyframe<number>[] = [
+  const panSchedule: TimedKeyframe<number>[] = [
     { time: PAN_START_MS, value: 0 },
     { time: PAN_END_MS, value: 1 },
   ];

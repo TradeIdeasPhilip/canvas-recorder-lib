@@ -9,7 +9,7 @@ import {
   ease,
   interpolateColor,
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import {
   fixCorners,
@@ -99,7 +99,7 @@ What the hand, dare sieze the fire?`);
   const toColor = "red";
   const schedules = initializedArray(
     morphers.length,
-    (index): readonly Keyframe<number>[] => {
+    (index): readonly TimedKeyframe<number>[] => {
       const startTime = index * 800 + 500;
       const endTime = startTime + 4000;
       return [

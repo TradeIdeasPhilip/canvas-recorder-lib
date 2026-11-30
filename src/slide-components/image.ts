@@ -5,7 +5,7 @@ import {
 } from "../schedule-helper.ts";
 import { Showable, ShowOptions } from "../showable.ts";
 import { SingleImage, SlowImage } from "../slow-image-sources.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 
 /**
  * Standard registry component: draws a single image loaded from a URL.
@@ -32,8 +32,8 @@ export class SingleImageComponent implements Showable {
   #image: SingleImage | undefined;
   constructor(
     initialValues: {
-      url?: string | readonly Keyframe<string>[];
-      destRect?: ReadOnlyRect | readonly Keyframe<ReadOnlyRect>[];
+      url?: string | readonly TimedKeyframe<string>[];
+      destRect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
     } = {},
   ) {
     if (initialValues.url !== undefined) {

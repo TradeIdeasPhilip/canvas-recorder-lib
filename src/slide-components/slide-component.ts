@@ -4,7 +4,7 @@ import { ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
 import { ShowChildInfo } from "./in-parallel.ts";
 import { showError } from "./show-error.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 
 /**
  * Mathematical Bold Script capital letters A–J, used as placeholders in
@@ -69,17 +69,17 @@ export class SlideComponent extends DurationAgnosticComponent {
     initialValues: {
       description?: string;
       transformTemplate?: string;
-      alpha?: number | readonly Keyframe<number>[];
-      placeA?: number | readonly Keyframe<number>[];
-      placeB?: number | readonly Keyframe<number>[];
-      placeC?: number | readonly Keyframe<number>[];
-      placeD?: number | readonly Keyframe<number>[];
-      placeE?: number | readonly Keyframe<number>[];
-      placeF?: number | readonly Keyframe<number>[];
-      placeG?: number | readonly Keyframe<number>[];
-      placeH?: number | readonly Keyframe<number>[];
-      placeI?: number | readonly Keyframe<number>[];
-      placeJ?: number | readonly Keyframe<number>[];
+      alpha?: number | readonly TimedKeyframe<number>[];
+      placeA?: number | readonly TimedKeyframe<number>[];
+      placeB?: number | readonly TimedKeyframe<number>[];
+      placeC?: number | readonly TimedKeyframe<number>[];
+      placeD?: number | readonly TimedKeyframe<number>[];
+      placeE?: number | readonly TimedKeyframe<number>[];
+      placeF?: number | readonly TimedKeyframe<number>[];
+      placeG?: number | readonly TimedKeyframe<number>[];
+      placeH?: number | readonly TimedKeyframe<number>[];
+      placeI?: number | readonly TimedKeyframe<number>[];
+      placeJ?: number | readonly TimedKeyframe<number>[];
     } = {},
   ) {
     super(initialValues.description ?? "Slide");

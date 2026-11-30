@@ -4,7 +4,7 @@ import { ParagraphLayout } from "canvas-recorder-lib/src/glib/paragraph-layout";
 import {
   ease,
   interpolateColors,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import { Showable } from "canvas-recorder-lib/src/showable";
 
@@ -24,7 +24,7 @@ export function colorPairReadability(): Showable {
   const DURATION_MS = 12_000;
 
   // Background color schedule: black → white.
-  const bgSchedule: Keyframe<string>[] = [
+  const bgSchedule: TimedKeyframe<string>[] = [
     { time: 0, value: "#000000", easeAfter: ease },
     { time: DURATION_MS, value: "#ffffff" },
   ];

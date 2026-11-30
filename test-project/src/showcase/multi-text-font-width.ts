@@ -1,7 +1,7 @@
 import { makeLineFont } from "canvas-recorder-lib/src/glib/line-font";
 import { Font } from "canvas-recorder-lib/src/glib/letters-base";
 import { ParagraphLayout } from "canvas-recorder-lib/src/glib/paragraph-layout";
-import { Keyframe } from "canvas-recorder-lib/src/interpolate";
+import { TimedKeyframe } from "canvas-recorder-lib/src/interpolate";
 import { Showable, ShowOptions } from "canvas-recorder-lib/src/showable";
 
 import {
@@ -375,7 +375,7 @@ export function multiTextFontWidthInUse(): Showable {
 
   // MARK: Animated
   const RIGHT = 8.6;
-  const animated: Keyframe<number>[] = [
+  const animated: TimedKeyframe<number>[] = [
     { time: 500, value: 0.5 },
     { time: 4_500, value: 2 },
     { time: 9_000, value: 0.5 },

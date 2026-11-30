@@ -3,7 +3,7 @@ import { makeLineFont } from "canvas-recorder-lib/src/glib/line-font";
 import { ParagraphLayout } from "canvas-recorder-lib/src/glib/paragraph-layout";
 import {
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import { Showable } from "canvas-recorder-lib/src/showable";
 
@@ -147,7 +147,7 @@ export function fontStretch(): Showable {
   // MARK: Animated
   const cursive = groups[1];
   const baseline = lastBaseline + cursive.pitch;
-  const animated: Keyframe<number>[] = [
+  const animated: TimedKeyframe<number>[] = [
     { time: 500, value: 0.5 },
     { time: 4_500, value: 2 },
     { time: 9_000, value: 0.5 },

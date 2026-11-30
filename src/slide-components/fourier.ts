@@ -2,7 +2,7 @@ import { ReadOnlyRect, sum } from "phil-lib/misc";
 import { myRainbow } from "../glib/my-rainbow.ts";
 import { ParametricFunction, PathShape } from "../glib/path-shape.ts";
 import { panAndZoom } from "../glib/transforms.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 import {
   Complex,
   FourierTerm,
@@ -282,7 +282,7 @@ export function orderTerms(
  * Pure.
  */
 export function checkStepRange(
-  step: readonly Keyframe<number>[],
+  step: readonly TimedKeyframe<number>[],
   groupCount: number,
 ): string[] {
   const shown = step.map(({ value }) => value).filter((value) => value >= 0);
@@ -399,12 +399,12 @@ export class FourierComponent extends DurationAgnosticComponent {
     initialValues: {
       description?: string;
       source?: string;
-      termGroups?: string | Keyframe<string>[];
-      step?: number | Keyframe<number>[];
-      destRect?: ReadOnlyRect | Keyframe<ReadOnlyRect>[];
-      fillColor?: string | Keyframe<string>[];
-      strokeColor?: string | Keyframe<string>[];
-      lineWidth?: number | Keyframe<number>[];
+      termGroups?: string | TimedKeyframe<string>[];
+      step?: number | TimedKeyframe<number>[];
+      destRect?: ReadOnlyRect | TimedKeyframe<ReadOnlyRect>[];
+      fillColor?: string | TimedKeyframe<string>[];
+      strokeColor?: string | TimedKeyframe<string>[];
+      lineWidth?: number | TimedKeyframe<number>[];
       /** How long to ask the parent for.  The default covers the default Step schedule. */
       minDuration?: number;
     } = {},

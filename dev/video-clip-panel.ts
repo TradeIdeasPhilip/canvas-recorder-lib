@@ -1,5 +1,5 @@
 import { ReadOnlyRect } from "phil-lib/misc";
-import { Keyframe } from "../src/interpolate.ts";
+import { TimedKeyframe } from "../src/interpolate.ts";
 import { SoundClip } from "../src/showable.ts";
 import { canvasRecorder, type VideoSize } from "../lib/main-control.ts";
 import { VideoClipComponent } from "../src/slide-components/video-clip.ts";
@@ -47,9 +47,9 @@ export type VideoClipPanelHooks = {
    */
   readonly scalarsChanged: () => void;
   /** A Dest Rect keyframe's value was replaced.  Sync its number fields and on-canvas handles, and save. */
-  readonly rectKeyframeChanged: (keyframe: Keyframe<ReadOnlyRect>) => void;
+  readonly rectKeyframeChanged: (keyframe: TimedKeyframe<ReadOnlyRect>) => void;
   /** The Dest Rect keyframe in ✎ edit mode, if there is one. */
-  readonly editingRectKeyframe: () => Keyframe<ReadOnlyRect> | null;
+  readonly editingRectKeyframe: () => TimedKeyframe<ReadOnlyRect> | null;
   /** The clip's sound clips were replaced by a button here.  Rebuild the Sound Clips list. */
   readonly soundClipsChanged: () => void;
   /** Why ✂ Split… can't be used right now, or undefined when it can. */
@@ -608,7 +608,7 @@ export function buildVideoClipPanel(
   });
 
   /** Which Dest Rect keyframe a button should change, or why it can't decide. */
-  function targetKeyframe(): Keyframe<ReadOnlyRect> | string {
+  function targetKeyframe(): TimedKeyframe<ReadOnlyRect> | string {
     const schedule = clip.destinationRectSchedule.schedule;
     if (schedule.length === 1) return schedule[0];
     const editing = hooks.editingRectKeyframe();

@@ -5,7 +5,7 @@ import {
   HandwritingUnit,
   handwritingUnits,
 } from "../src/slide-components/handwriting-effect.ts";
-import { Keyframe } from "../src/interpolate.ts";
+import { TimedKeyframe } from "../src/interpolate.ts";
 import { MultiTextComponent } from "../src/slide-components/multi-text.ts";
 import { isTextEffect } from "../src/slide-components/text-effect.ts";
 import { Showable } from "../src/showable.ts";
@@ -237,7 +237,7 @@ let lastHoldMs = 1000;
  * {@link FillIn.lastEase} says what to give the existing last keyframe.
  */
 export function fillInKeyframes(
-  schedule: readonly Keyframe<number>[],
+  schedule: readonly TimedKeyframe<number>[],
   count: number,
   transitionMs: number,
   holdMs: number,
@@ -245,7 +245,7 @@ export function fillInKeyframes(
   const sorted = [...schedule].sort((a, b) => a.time - b.time);
   const last = sorted.at(-1)!;
   const beforeLast = sorted.at(-2);
-  let ease: Keyframe<number>["easeAfter"];
+  let ease: TimedKeyframe<number>["easeAfter"];
   for (let i = sorted.length - 2; i >= 0; i--) {
     if (sorted[i + 1].value > sorted[i].value) {
       ease = sorted[i].easeAfter;
@@ -257,11 +257,11 @@ export function fillInKeyframes(
     time: number,
     value: number,
     startsTransition: boolean,
-  ): Keyframe<number> =>
+  ): TimedKeyframe<number> =>
     startsTransition && ease
       ? { time, value, easeAfter: ease }
       : { time, value };
-  const added: Keyframe<number>[] = [];
+  const added: TimedKeyframe<number>[] = [];
   let time = last.time;
   let lastEase = ease;
   if (Number.isInteger(last.value) && beforeLast?.value !== last.value) {
@@ -281,9 +281,9 @@ export function fillInKeyframes(
 
 export type FillIn = {
   /** New keyframes, in order, all after the existing last one. */
-  readonly added: readonly Keyframe<number>[];
+  readonly added: readonly TimedKeyframe<number>[];
   /** The `easeAfter` the existing last keyframe should have. */
-  readonly lastEase: Keyframe<number>["easeAfter"];
+  readonly lastEase: TimedKeyframe<number>["easeAfter"];
 };
 
 /**

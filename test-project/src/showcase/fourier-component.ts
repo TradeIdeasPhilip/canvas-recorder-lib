@@ -2,7 +2,7 @@ import { makeLineFont } from "canvas-recorder-lib/src/glib/line-font";
 import { myRainbow } from "canvas-recorder-lib/src/glib/my-rainbow";
 import { ParagraphLayout } from "canvas-recorder-lib/src/glib/paragraph-layout";
 import { PathShape } from "canvas-recorder-lib/src/glib/path-shape";
-import { Keyframe } from "canvas-recorder-lib/src/interpolate";
+import { TimedKeyframe } from "canvas-recorder-lib/src/interpolate";
 import { Showable } from "canvas-recorder-lib/src/showable";
 
 import { ComponentWithFixedDuration } from "canvas-recorder-lib/src/slide-components/fixed-duration";
@@ -29,7 +29,7 @@ export function fourierComponent(): Showable {
    * It starts at step 1, not 0, because the first group is there from the
    * start rather than growing out of a dot.
    */
-  const step: Keyframe<number>[] = [
+  const step: TimedKeyframe<number>[] = [
     { time: 0, value: 1 },
     { time: 4_000, value: 2 },
     { time: 4_500, value: 2 },

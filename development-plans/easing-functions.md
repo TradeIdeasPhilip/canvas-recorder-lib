@@ -61,7 +61,7 @@ type EasingKind<P> = {
 
 `makeEasing("exponential", { rate: 2 })` returns an ordinary function, and notes its kind and parameters in a table (a `WeakMap`). `easingRecipe(fn)` reads them back.
 
-- **`Keyframe` doesn't change.** `easeAfter: ease` in code works as before, drawing costs the same, and nothing breaks.
+- **`TimedKeyframe` (once `Keyframe`) doesn't change.** `easeAfter: ease` in code works as before, drawing costs the same, and nothing breaks.
 - **Saving** asks for the recipe instead of comparing with `===`.
 - **A function with no recipe** is one somebody wrote in code. The editor should say "custom", and never turn it into a hold. What to save for it is an open question.
 

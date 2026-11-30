@@ -5,7 +5,7 @@ import { LCommand, PathShape } from "canvas-recorder-lib/src/glib/path-shape";
 import {
   ease,
   interpolateNumbers,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import {
   fixCorners,
@@ -134,7 +134,7 @@ export function piContinuedFraction(): Showable {
     const MORPH_START_MS = 900;
     const MORPH_MS = TOTAL_DURATION - 2 * MORPH_START_MS;
 
-    const morphSchedule: Keyframe<number>[] = [
+    const morphSchedule: TimedKeyframe<number>[] = [
       { time: MORPH_START_MS, value: 0, easeAfter: ease },
       { time: MORPH_START_MS + MORPH_MS, value: 1 },
     ];

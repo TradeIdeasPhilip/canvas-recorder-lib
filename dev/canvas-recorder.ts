@@ -39,7 +39,7 @@ import {
   interpolateNumbers,
   interpolatePoints,
   interpolateRects,
-  Keyframe,
+  TimedKeyframe,
 } from "../src/interpolate.ts";
 import { Lattice, LatticeValue } from "../src/lattice.ts";
 import { checkPanAndZoom } from "../src/glib/transforms.ts";
@@ -592,7 +592,7 @@ function showFrame(timeInMs: number, live: boolean) {
 // Two separate things, though they usually agree:
 //
 // * The **root**:  the component the Visual Editor works on, picked in the
-//   chapter <select>.  Keyframe times, the timeline at the bottom, and every
+//   chapter <select>.  TimedKeyframe times, the timeline at the bottom, and every
 //   "now" the editors show are measured from the root's start.  See
 //   rootStartMs and playheadInRootMs().
 // * The **play limits**:  where playback wraps or stops, and the ends of the
@@ -622,7 +622,7 @@ let sectionStartTime = 0;
 let sectionEndTime = 0;
 
 /**
- * When the Visual Editor's root starts, in video time.  Keyframe times, the
+ * When the Visual Editor's root starts, in video time.  TimedKeyframe times, the
  * timeline, and every "now" the editors show are measured from here.
  */
 let rootStartMs = 0;
@@ -2169,7 +2169,7 @@ const historyCancelBtn = getById("historyCancelBtn", HTMLButtonElement);
 const historyDialogHint = getById("historyDialogHint", HTMLElement);
 
 // MARK: Rect marker drag state
-type RectKf = Keyframe<ReadOnlyRect>;
+type RectKf = TimedKeyframe<ReadOnlyRect>;
 type RectHandle = "tl" | "tr" | "bl" | "br" | "center";
 
 /** The single rect keyframe currently in "edit" mode (drag handles shown on canvas). At most one at a time. */
@@ -2208,7 +2208,7 @@ const DEFAULT_LATTICE: LatticeValue = {
   cellHeight: 1,
 };
 
-type LatticeKf = Keyframe<LatticeValue>;
+type LatticeKf = TimedKeyframe<LatticeValue>;
 /** The rect handles, plus one more that drags the bottom-right corner of the top-left cell. */
 type LatticeHandle = RectHandle | "cell";
 
@@ -2230,7 +2230,7 @@ let draggingLattice: {
 } | null = null;
 
 // MARK: Point marker drag state
-type PointKf = Keyframe<{ x: number; y: number }>;
+type PointKf = TimedKeyframe<{ x: number; y: number }>;
 
 /** The single point keyframe currently in "edit" mode. At most one at a time. */
 let editingPointKf: PointKf | null = null;
@@ -2252,7 +2252,10 @@ let draggingPoint: PointKf | null = null;
  * something other than that input changes the value -- e.g. dragging a
  * Multi Text's frame changes its Width and Height.
  */
-const numberSyncCallbacks = new Map<Keyframe<number>, (n: number) => void>();
+const numberSyncCallbacks = new Map<
+  TimedKeyframe<number>,
+  (n: number) => void
+>();
 
 /**
  * 👁 / ✎ for each Multi Text's frame, remembered across rebuilds of the
@@ -2262,7 +2265,7 @@ const numberSyncCallbacks = new Map<Keyframe<number>, (n: number) => void>();
 const textFrameCanvasStates = new WeakMap<MultiTextComponent, CanvasState>();
 
 // MARK: Arrow marker drag state
-type ArrowKf = Keyframe<ArrowValue>;
+type ArrowKf = TimedKeyframe<ArrowValue>;
 type ArrowHandle = "flat" | "pointy" | "center";
 
 /** The single arrow keyframe currently in "edit" mode. */
@@ -5517,7 +5520,7 @@ function buildScheduleSection(
     }
 
     if (info.type === "color") {
-      const colorKf = kf as Keyframe<string>;
+      const colorKf = kf as TimedKeyframe<string>;
       const cell = row.insertCell();
       const swatchBtn = document.createElement("button");
       swatchBtn.type = "button";
@@ -5534,7 +5537,7 @@ function buildScheduleSection(
       });
       cell.append(swatchBtn);
     } else if (info.type === "number") {
-      const numKf = kf as Keyframe<number>;
+      const numKf = kf as TimedKeyframe<number>;
       const input = buildNumericInput(numKf.value, (n) => {
         numKf.value = n;
       });
@@ -5543,7 +5546,7 @@ function buildScheduleSection(
       });
       row.insertCell().append(input);
     } else if (info.type === "string") {
-      const strKf = kf as Keyframe<string>;
+      const strKf = kf as TimedKeyframe<string>;
       const cell = row.insertCell();
       if (info.useDialog) {
         // Font picker: read-only display + button that opens the dialog.
@@ -5597,7 +5600,7 @@ function buildScheduleSection(
         cell.append(input);
       }
     } else if (info.type === "select") {
-      const strKf = kf as Keyframe<string>;
+      const strKf = kf as TimedKeyframe<string>;
       const cell = row.insertCell();
       const sel = addName(document.createElement("select"));
       for (const choice of info.choices) {

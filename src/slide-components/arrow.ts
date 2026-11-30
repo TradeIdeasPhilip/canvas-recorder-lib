@@ -7,7 +7,7 @@ import {
 } from "../schedule-helper.ts";
 import { ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 
 /**
  * Standard registry component: a directed arrow with a rectangular shaft and
@@ -31,9 +31,9 @@ export class ArrowComponent extends DurationAgnosticComponent {
     initialValues: {
       registryKey?: string;
       description?: string;
-      arrow?: ArrowValue | readonly Keyframe<ArrowValue>[];
-      width?: number | readonly Keyframe<number>[];
-      color?: string | readonly Keyframe<string>[];
+      arrow?: ArrowValue | readonly TimedKeyframe<ArrowValue>[];
+      width?: number | readonly TimedKeyframe<number>[];
+      color?: string | readonly TimedKeyframe<string>[];
     } = {},
   ) {
     super(initialValues.description ?? "Arrow");

@@ -7,7 +7,7 @@ import {
   interpolateNumbers,
   interpolatePoints,
   interpolateRects,
-  Keyframe,
+  TimedKeyframe,
 } from "./interpolate.ts";
 import { ReadOnlyRect } from "phil-lib/misc";
 import { Point } from "./glib/path-shape.ts";
@@ -18,7 +18,7 @@ import { Lattice, LatticeValue } from "./lattice.ts";
 
 export class StringScheduleInfo {
   readonly type = "string";
-  readonly schedule: Keyframe<string>[];
+  readonly schedule: TimedKeyframe<string>[];
   /**
    * When set, the Visual Editor renders each keyframe value as a combo box
    * (`<input list="…">`) instead of a plain textarea, offering these strings as
@@ -37,7 +37,7 @@ export class StringScheduleInfo {
   at(timeInMs: number): string {
     return discreteKeyframes(timeInMs, this.schedule);
   }
-  set(overwriteWith: string | readonly Keyframe<string>[]) {
+  set(overwriteWith: string | readonly TimedKeyframe<string>[]) {
     this.schedule.length = 0;
     if (typeof overwriteWith === "string") {
       this.schedule.push({ time: 0, value: overwriteWith });
@@ -54,7 +54,7 @@ export class StringScheduleInfo {
    */
   constructor(
     readonly description: string,
-    schedule: Keyframe<string>[] | string,
+    schedule: TimedKeyframe<string>[] | string,
   ) {
     if (typeof schedule == "string") {
       this.schedule = [{ time: 0, value: schedule }];
@@ -82,8 +82,8 @@ export class StringScheduleInfo {
 export class SelectScheduleInfo<T extends string, U extends T> {
   readonly type = "select";
   readonly choices: readonly T[];
-  readonly schedule: Keyframe<T>[];
-  set(overwriteWith: T | readonly Keyframe<T>[]) {
+  readonly schedule: TimedKeyframe<T>[];
+  set(overwriteWith: T | readonly TimedKeyframe<T>[]) {
     this.schedule.length = 0;
     if (typeof overwriteWith === "string") {
       this.schedule.push({ time: 0, value: overwriteWith });
@@ -100,7 +100,7 @@ export class SelectScheduleInfo<T extends string, U extends T> {
    */
   constructor(
     readonly description: string,
-    schedule: Keyframe<U>[] | U,
+    schedule: TimedKeyframe<U>[] | U,
     choices: readonly T[],
   ) {
     this.choices = choices.slice();
@@ -138,11 +138,11 @@ export class SelectScheduleInfo<T extends string, U extends T> {
 
 export class ColorScheduleInfo {
   readonly type = "color";
-  readonly schedule: Keyframe<string>[];
+  readonly schedule: TimedKeyframe<string>[];
   at(timeInMs: number): string {
     return interpolateColors(timeInMs, this.schedule);
   }
-  set(overwriteWith: string | readonly Keyframe<string>[]) {
+  set(overwriteWith: string | readonly TimedKeyframe<string>[]) {
     this.schedule.length = 0;
     if (typeof overwriteWith === "string") {
       this.schedule.push({ time: 0, value: overwriteWith });
@@ -171,7 +171,7 @@ export class ColorScheduleInfo {
    */
   constructor(
     public description: string,
-    schedule: readonly Keyframe<string>[] | string | ColorScheduleInfo,
+    schedule: readonly TimedKeyframe<string>[] | string | ColorScheduleInfo,
   ) {
     if (typeof schedule === "string") {
       this.schedule = [{ time: 0, value: schedule }];
@@ -185,11 +185,11 @@ export class ColorScheduleInfo {
 
 export class NumberScheduleInfo {
   readonly type = "number";
-  readonly schedule: Keyframe<number>[];
+  readonly schedule: TimedKeyframe<number>[];
   at(timeInMs: number): number {
     return interpolateNumbers(timeInMs, this.schedule);
   }
-  set(overwriteWith: number | readonly Keyframe<number>[]) {
+  set(overwriteWith: number | readonly TimedKeyframe<number>[]) {
     this.schedule.length = 0;
     if (typeof overwriteWith === "number") {
       this.schedule.push({ time: 0, value: overwriteWith });
@@ -208,7 +208,7 @@ export class NumberScheduleInfo {
    */
   constructor(
     readonly description: string,
-    schedule: Keyframe<number>[] | number,
+    schedule: TimedKeyframe<number>[] | number,
     readonly timeAxisLabel?: string,
   ) {
     if (typeof schedule === "number") {
@@ -222,7 +222,7 @@ export class NumberScheduleInfo {
 export class NumberDurationScheduleInfo {
   readonly type = "number";
   readonly editDurations = true;
-  readonly schedule: Keyframe<number>[];
+  readonly schedule: TimedKeyframe<number>[];
   at(timeInMs: number) {
     return durationKeyframes(timeInMs, this.schedule);
   }
@@ -235,7 +235,7 @@ export class NumberDurationScheduleInfo {
    */
   constructor(
     readonly description: string,
-    schedule: Keyframe<number>[] | number,
+    schedule: TimedKeyframe<number>[] | number,
   ) {
     if (typeof schedule === "number") {
       this.schedule = [{ time: 0, value: schedule }];
@@ -246,7 +246,7 @@ export class NumberDurationScheduleInfo {
 }
 
 export class RectangleScheduleInfo {
-  set(overwriteWith: ReadOnlyRect | readonly Keyframe<ReadOnlyRect>[]) {
+  set(overwriteWith: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[]) {
     this.schedule.length = 0;
     if (overwriteWith instanceof Array) {
       this.schedule.push(...overwriteWith);
@@ -255,7 +255,7 @@ export class RectangleScheduleInfo {
     }
   }
   readonly type = "rectangle";
-  readonly schedule: Keyframe<ReadOnlyRect>[];
+  readonly schedule: TimedKeyframe<ReadOnlyRect>[];
   at(timeInMs: number): ReadOnlyRect {
     return interpolateRects(timeInMs, this.schedule);
   }
@@ -268,7 +268,7 @@ export class RectangleScheduleInfo {
    */
   constructor(
     readonly description: string,
-    schedule: readonly Keyframe<ReadOnlyRect>[] | ReadOnlyRect,
+    schedule: readonly TimedKeyframe<ReadOnlyRect>[] | ReadOnlyRect,
   ) {
     if (schedule instanceof Array) {
       this.schedule = schedule.slice();
@@ -281,7 +281,7 @@ export class RectangleScheduleInfo {
 // MARK: Lattice schedule
 
 export class LatticeScheduleInfo {
-  set(overwriteWith: LatticeValue | readonly Keyframe<LatticeValue>[]) {
+  set(overwriteWith: LatticeValue | readonly TimedKeyframe<LatticeValue>[]) {
     this.schedule.length = 0;
     if (overwriteWith instanceof Array) {
       this.schedule.push(...overwriteWith);
@@ -290,7 +290,7 @@ export class LatticeScheduleInfo {
     }
   }
   readonly type = "lattice";
-  readonly schedule: Keyframe<LatticeValue>[];
+  readonly schedule: TimedKeyframe<LatticeValue>[];
   at(timeInMs: number): LatticeValue {
     return interpolateLattices(timeInMs, this.schedule);
   }
@@ -310,7 +310,7 @@ export class LatticeScheduleInfo {
    */
   constructor(
     readonly description: string,
-    schedule: readonly Keyframe<LatticeValue>[] | LatticeValue,
+    schedule: readonly TimedKeyframe<LatticeValue>[] | LatticeValue,
   ) {
     if (schedule instanceof Array) {
       this.schedule = schedule.slice();
@@ -326,7 +326,7 @@ export type ArrowValue = { flat: Point; pointy: Point };
 
 export function interpolateArrow(
   timeInMs: number,
-  schedule: readonly Keyframe<ArrowValue>[],
+  schedule: readonly TimedKeyframe<ArrowValue>[],
 ): ArrowValue {
   return {
     flat: interpolatePoints(
@@ -342,11 +342,11 @@ export function interpolateArrow(
 
 export class ArrowScheduleInfo {
   readonly type = "arrow" as const;
-  readonly schedule: Keyframe<ArrowValue>[];
+  readonly schedule: TimedKeyframe<ArrowValue>[];
   at(timeInMs: number): ArrowValue {
     return interpolateArrow(timeInMs, this.schedule);
   }
-  set(overwriteWith: ArrowValue | readonly Keyframe<ArrowValue>[]) {
+  set(overwriteWith: ArrowValue | readonly TimedKeyframe<ArrowValue>[]) {
     this.schedule.length = 0;
     if (overwriteWith instanceof Array) {
       this.schedule.push(...overwriteWith);
@@ -356,7 +356,7 @@ export class ArrowScheduleInfo {
   }
   constructor(
     readonly description: string,
-    schedule: readonly Keyframe<ArrowValue>[] | ArrowValue,
+    schedule: readonly TimedKeyframe<ArrowValue>[] | ArrowValue,
   ) {
     if (schedule instanceof Array) {
       this.schedule = schedule.slice();
@@ -368,11 +368,11 @@ export class ArrowScheduleInfo {
 
 export class PointScheduleInfo {
   readonly type = "point";
-  readonly schedule: Keyframe<Point>[];
+  readonly schedule: TimedKeyframe<Point>[];
   at(timeInMs: number): Point {
     return interpolatePoints(timeInMs, this.schedule);
   }
-  set(overwriteWith: Point | readonly Keyframe<Point>[]) {
+  set(overwriteWith: Point | readonly TimedKeyframe<Point>[]) {
     this.schedule.length = 0;
     if (overwriteWith instanceof Array) {
       this.schedule.push(...overwriteWith);
@@ -391,7 +391,7 @@ export class PointScheduleInfo {
    */
   constructor(
     readonly description: string,
-    schedule: readonly Keyframe<Point>[] | Point,
+    schedule: readonly TimedKeyframe<Point>[] | Point,
   ) {
     if (schedule instanceof Array) {
       this.schedule = schedule.slice();

@@ -2,7 +2,7 @@ import { canvasRecorder } from "../../lib/main-control.ts";
 import { ColorScheduleInfo, NumberScheduleInfo } from "../schedule-helper.ts";
 import { Showable, ShowOptions } from "../showable.ts";
 import { InParallelComponent } from "./in-parallel.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 
 /** At 100% opacity the dot radius reaches this fraction of the half-cell width. */
 const HALFTONE_MAX_RADIUS_FACTOR = 0.9;
@@ -39,11 +39,11 @@ export class HalftoneShadowComponent extends InParallelComponent {
     initialValues: {
       base?: Showable;
       description?: string;
-      dotColor?: string | readonly Keyframe<string>[];
-      backgroundColor?: string | readonly Keyframe<string>[];
-      dx?: number | readonly Keyframe<number>[];
-      dy?: number | readonly Keyframe<number>[];
-      period?: number | readonly Keyframe<number>[];
+      dotColor?: string | readonly TimedKeyframe<string>[];
+      backgroundColor?: string | readonly TimedKeyframe<string>[];
+      dx?: number | readonly TimedKeyframe<number>[];
+      dy?: number | readonly TimedKeyframe<number>[];
+      period?: number | readonly TimedKeyframe<number>[];
     } = {},
   ) {
     const { base } = initialValues;

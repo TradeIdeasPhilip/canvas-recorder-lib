@@ -9,7 +9,7 @@ import {
 } from "../schedule-helper.ts";
 import { ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 
 /**
  * `document.fonts.check()`/`.load()` only know about `FontFace` objects that
@@ -214,17 +214,17 @@ export class TraditionalTextComponent extends DurationAgnosticComponent {
       registryKey?: string;
       description?: string;
       minDuration?: number;
-      text?: string | readonly Keyframe<string>[];
+      text?: string | readonly TimedKeyframe<string>[];
       position?: Point;
-      fillColor?: string | readonly Keyframe<string>[];
-      outlineColor?: string | readonly Keyframe<string>[];
-      outlineWidth?: number | readonly Keyframe<number>[];
-      fontSize?: number | readonly Keyframe<number>[];
+      fillColor?: string | readonly TimedKeyframe<string>[];
+      outlineColor?: string | readonly TimedKeyframe<string>[];
+      outlineWidth?: number | readonly TimedKeyframe<number>[];
+      fontSize?: number | readonly TimedKeyframe<number>[];
       fontStyle?: Parameters<
         TraditionalTextComponent["fontStyleSchedule"]["set"]
       >[0];
-      fontWeight?: number | readonly Keyframe<number>[];
-      fontFamily?: string | readonly Keyframe<string>[];
+      fontWeight?: number | readonly TimedKeyframe<number>[];
+      fontFamily?: string | readonly TimedKeyframe<string>[];
       textAlign?: Parameters<
         TraditionalTextComponent["textAlignSchedule"]["set"]
       >[0];

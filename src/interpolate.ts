@@ -69,10 +69,11 @@ function equalWeights<T>(
 }
 
 /**
- * Similar to the build in Keyframe from Element.animate(), but it only works on a single value.
+ * One value at one time, in a schedule.  Similar to the built in Keyframe from Element.animate(),
+ * but it only works on a single value.
  * If you need to animate multiple properties, do them each separately.
  */
-export type Keyframe<T> = {
+export type TimedKeyframe<T> = {
   /**
    * This can be any value, not necessarily between 0 and 1.
    */
@@ -92,6 +93,13 @@ export type Keyframe<T> = {
 };
 
 /**
+ * The old name for {@link TimedKeyframe}.
+ * @deprecated Use `TimedKeyframe`.  `Keyframe` clashes with the DOM's own `Keyframe` type, so a
+ * missing import gave a confusing error, and VS Code wouldn't offer the import.  Removed in 1.0.
+ */
+export type Keyframe<T> = TimedKeyframe<T>;
+
+/**
  *
  * @param time There is no fixed scale.  This fits into the values of time in the array.
  * @param keyframes Inputs should come in order.
@@ -103,7 +111,7 @@ export type Keyframe<T> = {
  */
 export function timedKeyframes<T>(
   time: number,
-  keyframes: readonly Keyframe<T>[],
+  keyframes: readonly TimedKeyframe<T>[],
 ):
   | { index: number; single: true; value: T }
   | { index: number; single: false; progress: number; from: T; to: T } {
@@ -178,7 +186,7 @@ export function discreteKeyframes<T>(
  */
 export function durationKeyframes<T>(
   time: number,
-  keyframes: readonly Keyframe<T>[],
+  keyframes: readonly TimedKeyframe<T>[],
 ) {
   let foundAt = -1;
   for (let i = 0; i < keyframes.length; i++) {
@@ -210,7 +218,7 @@ export function durationKeyframes<T>(
  * Common design pattern:
  * ```
  *  // Once in advance:
- *  const schedule: Keyframe<number>[] = [
+ *  const schedule: TimedKeyframe<number>[] = [
  *    { time: startTimeMS, value: 0 },
  *    { time: endTimeMS, value: 1 },
  *  ];
@@ -251,7 +259,7 @@ export function durationKeyframes<T>(
  */
 export function interpolateNumbers(
   time: number,
-  keyframes: readonly Keyframe<number>[],
+  keyframes: readonly TimedKeyframe<number>[],
 ): number {
   const relevant = timedKeyframes(time, keyframes);
   if (relevant.single) {
@@ -284,7 +292,7 @@ export function interpolateRectangle(
  */
 export function interpolateRects(
   time: number,
-  keyframes: readonly Keyframe<Rect>[],
+  keyframes: readonly TimedKeyframe<Rect>[],
 ): Rect {
   const relevant = timedKeyframes(time, keyframes);
   if (relevant.single) {
@@ -318,7 +326,7 @@ export function interpolateLattice(
  */
 export function interpolateLattices(
   time: number,
-  keyframes: readonly Keyframe<LatticeValue>[],
+  keyframes: readonly TimedKeyframe<LatticeValue>[],
 ): LatticeValue {
   const relevant = timedKeyframes(time, keyframes);
   if (relevant.single) {
@@ -348,7 +356,7 @@ export function interpolatePoint(
  */
 export function interpolatePoints(
   time: number,
-  keyframes: readonly Keyframe<Point>[],
+  keyframes: readonly TimedKeyframe<Point>[],
 ): Point {
   const relevant = timedKeyframes(time, keyframes);
   if (relevant.single) {
@@ -367,7 +375,7 @@ export function interpolatePoints(
  */
 export function interpolateColors(
   time: number,
-  keyframes: readonly Keyframe<string>[],
+  keyframes: readonly TimedKeyframe<string>[],
 ): string {
   const relevant = timedKeyframes(time, keyframes);
   if (relevant.single) {

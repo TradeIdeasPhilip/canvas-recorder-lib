@@ -2,7 +2,7 @@
 
 import { Command, PathShape } from "../glib/path-shape.ts";
 import { PathShapeSplitter } from "../glib/path-shape-splitter.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 import { NumberScheduleInfo } from "../schedule-helper.ts";
 import { Scalar, ShowOptions } from "../showable.ts";
 import { showError } from "./show-error.ts";
@@ -195,7 +195,7 @@ export class HandwritingEffectComponent implements TextEffect {
   constructor(
     initialValues: {
       divisions?: HandwritingDivision;
-      progress?: number | readonly Keyframe<number>[];
+      progress?: number | readonly TimedKeyframe<number>[];
     } = {},
   ) {
     if (initialValues.divisions !== undefined)

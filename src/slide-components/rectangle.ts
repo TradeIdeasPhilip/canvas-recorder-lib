@@ -1,5 +1,5 @@
 import { Showable, ShowOptions } from "../showable.ts";
-import { Keyframe } from "../interpolate.ts";
+import { TimedKeyframe } from "../interpolate.ts";
 import { ReadOnlyRect } from "phil-lib/misc";
 import {
   ColorScheduleInfo,
@@ -25,8 +25,8 @@ export class RectangleComponent implements Showable {
   constructor(
     initialValues: {
       description?: string;
-      color?: string | readonly Keyframe<string>[];
-      rect?: ReadOnlyRect | readonly Keyframe<ReadOnlyRect>[];
+      color?: string | readonly TimedKeyframe<string>[];
+      rect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
     } = {},
   ) {
     this.description = initialValues.description ?? "Rectangle";

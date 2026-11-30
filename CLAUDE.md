@@ -156,7 +156,7 @@ const relativeOffset = (timeInMs / DURATION_MS) * N;
 
 **`src/interpolate.ts`** — animation math:
 
-- `Keyframe<T>` / `timedKeyframes()` — time-based keyframe lookup with interpolation
+- `TimedKeyframe<T>` / `timedKeyframes()` — time-based keyframe lookup with interpolation. `Keyframe<T>` is its deprecated old name, removed in 1.0.
 - `interpolateNumbers/Colors/Points/Rects()` — typed interpolators
 - `ease`, `easeIn`, `easeOut`, `easeAndBack` — standard easing curves
 - `progress` conventionally means a `number` in `[0, 1]`

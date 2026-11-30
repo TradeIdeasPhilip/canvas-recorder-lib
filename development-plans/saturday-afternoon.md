@@ -192,6 +192,8 @@ Another package could have tried to import this from the old location.
 
 # Keyframe
 
+**Done (2026-11-29):** it's `TimedKeyframe` now, your pick, matching `timedKeyframes()`. `Keyframe` stays as a `@deprecated` alias until 1.0 ([release-1.0.md](release-1.0.md)), so nothing breaks yet.
+
 If I import my `Keyframe` type from the appropriate place everything works correctly.
 If I forget to import it then the error message is a bit confusing because TypeScript will think that I'm referring the the DOM's Keyframe type.
 VS Code will not help me do the import because it gets confusing.

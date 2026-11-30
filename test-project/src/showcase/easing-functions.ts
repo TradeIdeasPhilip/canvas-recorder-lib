@@ -9,7 +9,7 @@ import {
   easeOut,
   interpolateNumbers,
   interpolatePoints,
-  Keyframe,
+  TimedKeyframe,
 } from "canvas-recorder-lib/src/interpolate";
 import {
   MakeShowableInParallel,
@@ -48,13 +48,13 @@ export function easingFunctions(): Showable {
     const CYCLE_MS = HOLD_MS + RACE_MS + HOLD_MS;
 
     // 2-entry schedule: holds at 0 before t=HOLD_MS, linear to 1, holds at 1 after
-    const rawProgressSchedule: Keyframe<number>[] = [
+    const rawProgressSchedule: TimedKeyframe<number>[] = [
       { time: HOLD_MS, value: 0 },
       { time: HOLD_MS + RACE_MS, value: 1 },
     ];
 
     // interpolateNumbers() row uses its own schedule — overshoots and comes back
-    const customSchedule: Keyframe<number>[] = [
+    const customSchedule: TimedKeyframe<number>[] = [
       { time: HOLD_MS, value: 0 },
       { time: HOLD_MS + RACE_MS * 0.45, value: 1.35, easeAfter: easeOut },
       { time: HOLD_MS + RACE_MS * 0.7, value: 0.6, easeAfter: easeIn },
@@ -78,10 +78,10 @@ export function easingFunctions(): Showable {
     const MIN_TRACK_GAP = 1.0;
 
     // x is the editable track boundary; y is ignored
-    const trackLeftSchedule: Keyframe<Point>[] = [
+    const trackLeftSchedule: TimedKeyframe<Point>[] = [
       { time: 0, value: { x: 4.075, y: 4.5 } },
     ];
-    const trackRightSchedule: Keyframe<Point>[] = [
+    const trackRightSchedule: TimedKeyframe<Point>[] = [
       { time: 0, value: { x: 14.6, y: 4.5 } },
     ];
 
