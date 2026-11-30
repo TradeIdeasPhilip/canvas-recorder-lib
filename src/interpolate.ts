@@ -169,23 +169,6 @@ export function discreteKeyframes<T>(
   }
 }
 
-// I ended up using durationKeyframes() instead.
-// export function discreteWithProgress<T>(
-//   time: number,
-//   keyframes: DiscreteKeyframes<T>,
-// ): { value: T; progress: number; index: number } {
-//   const initial = timedKeyframes(time, keyframes);
-//   if (initial.single) {
-//     return { value: initial.value, index: initial.index, progress: 0 };
-//   } else {
-//     return {
-//       value: initial.from,
-//       index: initial.index,
-//       progress: initial.progress,
-//     };
-//   }
-// }
-
 /**
  *
  * @param time Look for the value at this time.

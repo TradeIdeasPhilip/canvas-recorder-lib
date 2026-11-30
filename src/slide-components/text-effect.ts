@@ -2,6 +2,7 @@
 
 import { PathShape } from "../glib/path-shape.ts";
 import { Showable, ShowOptions } from "../showable.ts";
+import type { PlacedText } from "./multi-text.ts";
 
 /**
  * A {@link MultiTextComponent} child with this key changes how the text is
@@ -77,6 +78,13 @@ export type TextEffect = Showable & {
    * @param letters Every letter, in reading order.
    * @param options The Multi Text's own options, so `timeInMs` is the Multi
    * Text's local time.
+   * @param placed Where the Multi Text put the paragraph:  scale, offset, turn
+   * and pivot.  The letters are in the paragraph's own coordinates, and an
+   * effect that wants to work in the Multi Text's coordinates, where Position
+   * and the Visual Editor's point markers live, needs this to convert.  The
+   * paragraph point `p` is drawn at the Multi Text's point `turn(offset + scale
+   * * p)`, as {@link PlacedText} describes.  Optional for the implementer:  an
+   * effect that doesn't need it can leave the parameter out.
    * @returns What to stroke, grouped by {@link EffectLetter.tag}.  This
    * replaces `laidOut.pathShapeByTag()`.  Each path is stroked by its tag's
    * format, in the order of this map, so later entries are drawn on top.  Leave
@@ -85,6 +93,7 @@ export type TextEffect = Showable & {
   [TEXT_EFFECT](
     letters: readonly EffectLetter[],
     options: ShowOptions,
+    placed: PlacedText,
   ): Map<unknown, PathShape>;
 };
 

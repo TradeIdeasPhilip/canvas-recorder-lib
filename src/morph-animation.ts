@@ -5,7 +5,7 @@ import { qCommandInterpolation } from "./interpolate.ts";
 /**
  * If the angle between two pieces is less than 1/2°, so we'll call it good enough.
  */
-export const ALMOST_STRAIGHT = radiansPerDegree / 2;
+export const ALMOST_STRAIGHT = radiansPerDegree / 2; // **Bad Math**
 /**
  * These are the commands the we inserted at a corner to help the rounding process.
  */

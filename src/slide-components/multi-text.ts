@@ -1181,6 +1181,7 @@ export class MultiTextComponent extends DurationAgnosticComponent {
         ? effects[0][TEXT_EFFECT](
             MultiTextComponent.effectLetters(placed),
             options,
+            placed,
           )
         : laidOut.pathShapeByTag();
     // The scale goes on the context rather than the path, so the stroke width

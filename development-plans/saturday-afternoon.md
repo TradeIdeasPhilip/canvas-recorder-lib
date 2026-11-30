@@ -78,3 +78,240 @@ A component with no name shows its type, so a scene ends up with four things cal
 
 Moved to its own file on 2026-11-15, with a proposal: [easing-functions.md](easing-functions.md).
 **Re-examine it next time there's room for something short and worthwhile** (the user, 2026-11-15). It isn't a one-commit job like the others here.
+
+# ✎ Edit Text: Multi Text Dialog
+
+It starts with "empty" for the initial style.
+That's a mistake and it's useless.
+If you don't change it it leaves the user in a bad state with an error message.
+
+If there are no styles, start with a new one named "default".
+It works just like if the user manually created a state in that dialog box.
+
+# Fourier Editor
+
+Some of these panels are used in multiple places.
+The 7 pointed stars project has some fourier related components which use that.
+I'd love to see the new changes in that project as soon as I upgrade to use the newest version of this library.
+
+There is a panel called "At the playhead".
+This would be a great place to add a little more information.
+It includes the line "Adding: 430-1023 (group 21, 100%)".
+I would also like to know the frequency of each term.
+When we are only adding a small number of terms, this is easy and would fit nicely.
+I'm not sure about the big groups.
+
+Related / alternative:
+Add a button to dump the underlying data to the console!
+Simple:  Just dump the array of Fourier terms that have already been computed.
+`console.table()` might help.
+
+Also, there should be a way to easily jump to the previous or next term.
+When I explicitly set the timing of each term in the step schedule, its easy to jump to a particular step.
+But most of the time I just have two entries in that schedule, start and stop.
+
+Of course in the general case that might be difficult, especially when we add more easing functions.
+It's okay if it only works with well known easing functions.
+Most of the time it would be enough to have to buttons, ← and →, which will jump forward or back to the next integer value of a step.
+Disable a button if we are already at or past the first/last step and there is nothing to do, updated each RAF.
+I can scrub the timeline to get close.
+I just want the button to go to the nearest boundary, or to iterate through the steps one at a time.
+
+## Bug
+
+"Make Step end at 24, not 11" This button is effectively disabled while the animation is running.
+It's not grayed out, it just doesn't work.
+
+# Changeable names
+
+Currently we use the same names in the registry and on the screen.
+That makes it hard to change the name of a component or property.
+
+The solution, as I've used at work many times, is to have two separate values.
+By default they are the same.
+The existing properties should always apply to the values that we use when serializing.
+The "user visible" / "on screen" versions should be optional.
+If undefined these will default to the serialized version.
+(That will be the common case by far.)
+But they can say something different.
+
+I've mentioned this elsewhere for properties names, but the same thing should apply to component names.
+
+# Multi Text Direction
+
+Instead of saying "90° counter clockwise" and such, just use four arrows like ←,→,↑, and ↓.
+
+# Multi Text Spell Check
+
+The “✎ Edit Text: Multi Text” dialog does not have a spell checker!
+Most fields have spellchecking by default.
+
+# Verbose Fourier Checks
+
+See [verbose-fourier-checks.txt](./verbose-fourier-checks.txt) for a very long error message.
+It's a pain to scroll through all of this.
+Some of the other checks are smart enough to say "and 192 more."
+
+I see this huge panel a lot.
+This is typically caused by *inserting* a big block of numbers when I mean to *overwrite* a big block of numbers.
+For example, single, double or triple clicking to select the old items when I meant to hit command-A to select the entire field.
+
+This comes up a lot when I'm dealing with the symmetry examples.
+They are long because you can't say "10-1024", but instead "10-12 14-16 18-20 ... 1024".
+That exact example came from "scratch 21" in the vertical video in the 7-pointed-stars project.
+(That example is slightly contrived, only because I didn't think to copy the exact error messages on the *numerous* occasions when I saw something very similar for real.)
+
+# Color Picker Dialog
+
+Enter should hit the okay button.
+(Escape already hits the cancel button.)
+
+# padding.ts
+
+Currently `export class PaddingComponent extends InParallelComponent` is in in-parallel.ts.
+I tried to put it into its own file, padding.ts, but I ran into a circular reference.
+Each file tried to reference the other and that caused the code to crash at compile time.
+Can I solve this by changing one or both to "import type"?
+
+Is this a breaking change?
+Another package could have tried to import this from the old location.
+
+# Keyframe
+
+If I import my `Keyframe` type from the appropriate place everything works correctly.
+If I forget to import it then the error message is a bit confusing because TypeScript will think that I'm referring the the DOM's Keyframe type.
+VS Code will not help me do the import because it gets confusing.
+
+Should I rename this type?
+I really like the name Keyframe!
+
+# Add Search to Insert New Child
+
+The Insert New Child dialog has a lot of items.
+It would be nice to type to search.
+The search box should get the focus as soon as the box is open.
+We've had good luck with search in the font dialog box.
+Search the names **and** the descriptions.
+
+# Color Editor
+
+When you click on "String" to open the string tab
+(or you use tab and space to do the same thing)
+the one `<input>` field should automatically get the focus.
+So you can type immediately.
+
+# String Schedule Editor
+
+A string schedule in the Visual Editor uses a `<textarea>` instead of an `<input>`.
+The user can drag the corner to make the field taller, like normal for a `<textarea>`.
+However, the user cannot change the width of the field.
+That seems to be disabled by our code.
+
+The problem is that the field is fixed at a narrow size.
+Sometimes I have a lot more room but it is all wasted space.
+
+Can we make the width of that field grow to fill the space available?
+The minimum width should stay the same.
+If there is no wasted space, the width of this field should not change.
+But if there is extra space, it should all be allocated to the table column containing the `<textarea>`.
+
+Be careful.
+We don't want to force the other fields to shrink.
+They will word wrap when they don't have enough space, and that's good when we really are short on space.
+But if we have enough space, those should not word wrap.
+
+## Test Case
+
+I've been working with a lot of StarCircuit components (a variation on Fourier decomposition) in th 7-pointed-star project.
+These each have a Term Groups schedule property which contains a long string.
+I'm mostly working on a portrait oriented 9×16 video.
+So I have a lot of room on the right side of the window, but I have tall thin inputs with unused extra space.
+
+Here's an example of a short but real value:
+```
+0, 1, 2, 3, 4, 5, 6, 7 8, 9 10, 11 12, 13 14, 15-17, 18-21, 22-26, 27-34, 35-49, 50-93, 94-366, 367-1023
+```
+
+And here's a more complicated example:
+```
+2, , 4, , 5, , 9, ,  15, , 
+17 22 27 32-33 40 43-44 47 51 63 65-66 69 72 75-76 80 84 93 100-101 109 117-118 121 126 128-130 134-135 143 152-154 158 163 167-168 170 172 185 187 191 195-196 199-200 204 211 222 224 226 228 232 234-235 237 239 243-244 246 249 258 270 276 281 283 285-286 291 298-299 306 309 319 321 323 328 332 340-341 346 349 352 355-356 361 366 368 371 377 381 385 391-392 403 410 412-415 420 426 429 435-437 440-441 443 452 456 465 467 486 491-492 495 500-501 509 513 517 524 530 533 536-537 543 554 564 568 570 575 577-578 580 583-584 586 592 595 599 601 611 613 615 621-622 624 626 628 630 648-649 652 658 665 672-673 685-687 693-694 697 699 708 710 716 725-726 729 732 738 741-742 744 749 751 761 767 774 776 778 781-782 785-786 791 800 804 806 823 826-827 832 835 843 845 849 852-854 857 859 863 871 873 884 886-888 896-897 901 911 919 927 929 933 935 941-942 946 954-955 960-961 967 980 982-985 988 990 992-995 997 999 1003-1004 1012-1013 1020 1023, , 
+0-1, 
+3 6-7, 
+8 10-12, 
+13-14, 16 18-19, 20-21 23-26 28, 29-31 34-39 41-42 45-46 48-50 52-54, 55-62 64 67-68 70-71 73-74 77-79 81-83 85-92 94-99 102-108 110-116 119-120 122-125 127 131-133 136-142 144-151 155-157 159-162 164-166 169 171 173-184 186 188-190 192-194 197-198 201-203 205-210 212-221 223 225 227 229-231 233 236 238 240-242 245 247-248 250-257 259-269 271-275 277-280 282 284 287-290 292-297 300-305 307-308 310-318 320 322 324-327 329-331 333-339 342-345 347-348 350-351 353-354 357-360 362-365 367 369-370 372-376 378-380 382-384 386-390 393-402 404-409 411 416-419 421-425 427-428 430-434 438-439 442 444-451 453-455 457-464 466 468-485 487-490 493-494 496-499 502-508 510-512 514-516 518-523 525-529 531-532 534-535 538-542 544-553 555-563 565-567 569 571-574 576 579 581-582 585 587-591 593-594 596-598 600 602-610 612 614 616-620 623 625 627 629 631-647 650-651 653-657 659-664 666-671 674-684 688-692 695-696 698 700-707 709 711-715 717-724 727-728 730-731 733-737 739-740 743 745-748 750 752-760 762-766 768-773 775 777 779-780 783-784 787-790 792-799 801-803 805 807-822 824-825 828-831 833-834 836-842 844 846-848 850-851 855-856 858 860-862 864-870 872 874-883 885 889-895 898-900 902-910 912-918 920-926 928 930-932 934 936-940 943-945 947-953 956-959 962-966 968-979 981 986-987 989 991 996 998 1000-1002 1005-1011 1014-1019 1021-1022
+```
+
+The latter is collecting every nth term to make the display show rotational symmetry as long as possible.
+That's why you can't compress the list with "n-m" as well as in the previous example.
+I added the newlines while I was manually adjusting the terms.
+All white space is interpreted the same by the program.
+
+# philDebug.VisualEditor.selectedComponent
+
+Why does `philDebug.VisualEditor.selectedComponent` sometimes return `null`?
+On the GUI the root is shown as selected.
+
+This was probably an oversight.
+Back when this property was first implemented we did not yet have a row displaying the root element, so nothing appeared selected.
+This property was never updated to match the GUI (and the picture in my head).
+
+If the gui is displaying the root as selected, then this property should return the root
+
+# Transcript Editor
+
+It would be trivial to add a subtitles track to the output.
+However, YouTube already does that.
+So until I have something better to offer there is no point.
+
+It would be nice to clean up the transcript, fix any errors.
+YouTube already gives me that, too.
+The only reason to add a transcript editor is if we can make it really easy to use.
+
+I want to publish the word for word timings.
+I like it when the subtitles appear as I'm talking, one word at a time.
+I like it when the previous line and the current line are both visible on the screen.
+YouTube has that initially, but if I edit any part of a transcript, then the whole thing changes for the worse.
+
+I'd probably edit one word at a time.
+Usually a mistake is only one or two words.
+
+There are issues of word boundaries.
+You might want to replace one word with two.
+You might want to replace two words with one.
+You might want to add or delete a word.
+
+We might need to clean up the timings.
+I'm not clear on that.
+We have multiple sources of timing data.
+I think we display the original that came out of the model and I think we do additional cleanup ourselves.
+Mostly I'm very impressed with the results from the model.
+But we seem to have issues every 30 seconds or something like that, Claude said it was a known problem.
+
+The current timeline does a good job showing words and the waveform diagram together.
+It is very helpful when I'm using the Visual Editor.
+Any time the user adjusts timings, including adding a new word, the GUI should look a lot like the timeline.
+The only problem with the current timeline is that some words are elided for space.
+Maybe a large dialog box will allow for text on multiple rows or something like that so you don't always have to zoom way in.
+
+Aside from that, I have no strong opinions on the GUI.
+Let Claude fill in the details.
+
+Does Claude already have access to the transcripts?
+They are stored in IndexedDB.
+I don't think they are shared as files.
+We should have the option to save and autosave these the same way that we do with the rest of what's in properties/.
+This can be useful for a number of reasons.
+Mostly it would be nice to have Claude do additional checking, warning me about anything that looks fishy.
+The automated stuff doesn't have as much context as Claude and often misses very simple and obvious stuff (even obvious if you have no access to the audio).
+Let's make it perfect!
+
+Of course, that top part with the list of files that we are saving is getting too big.
+Everything after the word "units" should be replaced by a single button to save space.
+Clicking the button will allow the user full access to what he has now.
+The button should have a way to show status, like an orange light when changes have not been saved to disk and are awaiting a time, or a red light when the user needs to click for permissions.
+Clicking the button will show more details but the button has an abbreviated version of the status.
+Something simple.
+I like the orange save in progress light for multiple reasons, and anything that requires user action is required.
+We could probably accomplish this with a background color change.
+K.I.S.S. 
