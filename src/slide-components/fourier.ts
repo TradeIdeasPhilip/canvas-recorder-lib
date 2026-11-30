@@ -84,6 +84,19 @@ export type TermGroups = {
 const MAX_RANGE = 10_000;
 
 /**
+ * "2", "2 and 3", "3, 5 and 7", "2, 3, 4, 5, 6, 7 and 4 more".
+ * Long lists are common here, from pasting over a selection instead of the
+ * whole field, so a warning names the first few and counts the rest.
+ */
+function listWithMore(items: readonly number[], shownMax = 6): string {
+  const shown = items.slice(0, shownMax).map(String);
+  const more = items.length - shown.length;
+  if (more > 0) shown.push(`${more} more`);
+  const last = shown.pop()!;
+  return shown.length ? `${shown.join(", ")} and ${last}` : last;
+}
+
+/**
  * Read the Term Groups format:  numbers separated by spaces, a comma between
  * groups.  `5-9` is short for `5 6 7 8 9`.  Each group is one step.
  *
@@ -100,6 +113,8 @@ export function parseTermGroups(text: string): TermGroups {
   const emptyGroups: number[] = [];
   /** Where each term was first added, to report repeats. */
   const firstGroup = new Map<number, number>();
+  /** Every term listed a second time, in order.  One warning covers them all. */
+  const repeats: { term: number; earlier: number; groupNumber: number }[] = [];
   const groups = text.split(",").map((piece, groupIndex) => {
     const groupNumber = groupIndex + 1;
     const group: number[] = [];
@@ -108,11 +123,7 @@ export function parseTermGroups(text: string): TermGroups {
       if (earlier === undefined) {
         firstGroup.set(term, groupNumber);
       } else {
-        warnings.push(
-          earlier === groupNumber
-            ? `Term ${term} is in group ${groupNumber} twice.`
-            : `Term ${term} is in group ${earlier} and again in group ${groupNumber}.  Terms are only ever added, so the second time does nothing.`,
-        );
+        repeats.push({ term, earlier, groupNumber });
       }
       group.push(term);
     };
@@ -141,13 +152,21 @@ export function parseTermGroups(text: string): TermGroups {
     }
     return group;
   });
+  if (repeats.length) {
+    const [{ term, earlier, groupNumber }] = repeats;
+    const where =
+      earlier === groupNumber
+        ? `is in group ${groupNumber} twice`
+        : `is in group ${earlier} and again in group ${groupNumber}`;
+    warnings.push(
+      repeats.length === 1
+        ? `Term ${term} ${where}.  Terms are only ever added, so the second time does nothing.`
+        : `Terms ${listWithMore(repeats.map((repeat) => repeat.term))} are each listed twice.  ` +
+            `Terms are only ever added, so the second time does nothing.  The first, ${term}, ${where}.`,
+    );
+  }
   if (emptyGroups.length) {
-    // "2", "2 and 3", "3, 5 and 7", "2, 3, 4, 5, 6, 7 and 4 more".
-    const shown = emptyGroups.slice(0, 6).map(String);
-    const more = emptyGroups.length - shown.length;
-    if (more > 0) shown.push(`${more} more`);
-    const last = shown.pop()!;
-    const list = shown.length ? `${shown.join(", ")} and ${last}` : last;
+    const list = listWithMore(emptyGroups);
     const one = emptyGroups.length === 1;
     warnings.push(
       `${one ? "Group" : "Groups"} ${list} ${one ? "is" : "are"} empty, so ${one ? "that step adds" : "those steps add"} nothing.`,
@@ -173,11 +192,9 @@ export function checkTermGroups(
   }
   if (missing.size) {
     const list = [...missing].sort((a, b) => a - b);
-    const shown =
-      list.length > 6 ? `${list.slice(0, 6).join(", ")}, …` : list.join(", ");
     warnings.push(
       `This source has ${terms.length} terms, numbered 0 to ${terms.length - 1}.  ` +
-        `Left out:  ${shown}.`,
+        `Left out:  ${listWithMore(list)}.`,
     );
   }
   // The frequency 0 term is the shape's center.  samplesToFourier() leaves it

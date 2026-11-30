@@ -152,6 +152,8 @@ Most fields have spellchecking by default.
 
 # Verbose Fourier Checks
 
+**Done (2026-11-29):** repeated terms are now one warning: "Terms 39, 42, 45, 48, 50, 53 and 192 more are each listed twice…", naming where the first one is. "Left out" terms use the same short list.
+
 See [verbose-fourier-checks.txt](./verbose-fourier-checks.txt) for a very long error message.
 It's a pain to scroll through all of this.
 Some of the other checks are smart enough to say "and 192 more."
