@@ -251,6 +251,8 @@ All white space is interpreted the same by the program.
 
 # philDebug.VisualEditor.selectedComponent
 
+**Done (2026-11-29):** it returns the root when nothing else is selected.
+
 Why does `philDebug.VisualEditor.selectedComponent` sometimes return `null`?
 On the GUI the root is shown as selected.
 

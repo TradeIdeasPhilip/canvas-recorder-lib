@@ -21,3 +21,4 @@ Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in
 - **Fourier Line Width 0 drew a line anyway** (7ps #26). Now it draws none, so 0 turns the line off.
 - **Step 0's dot never showed** (7ps #33). It's now a line 1e-4 units long, so its round caps draw the dot: one stroke, as before, rather than a separate filled circle. Star Circuit has its own copy of the old code and still needs the fix.
 - **The wheel changed a focused number** (7ps #37). Now a focused number field gives up the focus when the wheel passes over it, and the panel scrolls. It applies on the whole page, not just the properties, so dialogs' number fields too.
+- **Names:** the Paste buttons' tooltips used the component's own name, not the one in the tree (7ps #22). `philDebug.VisualEditor.selectedComponent` was null when the tree showed the root selected; now it's the root.

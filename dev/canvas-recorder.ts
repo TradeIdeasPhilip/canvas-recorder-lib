@@ -2132,8 +2132,9 @@ philDebug.VisualEditor = {
   get rootComponent(): Showable | undefined {
     return currentRoot();
   },
+  /** What the component list shows as selected:  the root, when no child is. */
   get selectedComponent(): Showable | null {
-    return selectedSlideChild;
+    return selectedSlideChild ?? currentRoot() ?? null;
   },
   /** Current time in ms relative to the start of the Visual Editor's root. */
   get localTimeMs(): number {
@@ -6140,7 +6141,7 @@ function updateComponentEditor(selectable: Showable) {
         const pasteIntoBtn = document.createElement("button");
         pasteIntoBtn.type = "button";
         pasteIntoBtn.textContent = "📋 → 🖥️";
-        pasteIntoBtn.title = `Paste into "${child.description}"`;
+        pasteIntoBtn.title = `Paste into "${child.userEditableDescription ?? child.description}"`;
         pasteIntoBtn.addEventListener("click", () =>
           pasteInto(child, selectable),
         );
@@ -6190,7 +6191,7 @@ function updateComponentEditor(selectable: Showable) {
   const rootPasteBtn = document.createElement("button");
   rootPasteBtn.type = "button";
   rootPasteBtn.textContent = "📋 → 🖥️";
-  rootPasteBtn.title = `Paste into "${selectable.description}"`;
+  rootPasteBtn.title = `Paste into "${selectable.userEditableDescription ?? selectable.description}"`;
   rootPasteBtn.addEventListener("click", () =>
     pasteInto(selectable as Showable, selectable),
   );
