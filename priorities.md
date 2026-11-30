@@ -37,7 +37,7 @@ The whole list. The recommended order is at the end. Each plan is in [developmen
 - Read and write the history in one transaction.
 - Reuse one IndexedDB connection instead of opening a new one each time.
 - Synced files re-read their saved record before each write.
-- Give the `sessionStorage` keys each video's own name.
+- ~~Give the `sessionStorage` keys each video's own name.~~ Done 2026-11-29.
 - Automated tests of save files. [automated-tests.md](development-plans/automated-tests.md) says to start there.
 
 **Features:**

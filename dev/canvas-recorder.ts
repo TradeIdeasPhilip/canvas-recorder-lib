@@ -3306,18 +3306,18 @@ function restorePlace(place: SavedPlace): void {
  */
 function saveState() {
   sessionStorage.setItem(
-    "place",
+    sessionKey("place"),
     JSON.stringify(placeToRestore ?? currentPlace()),
   );
   sessionStorage.setItem(
-    "playPositionLocal",
+    sessionKey("playPositionLocal"),
     playPositionLocal.checked ? "1" : "0",
   );
-  sessionStorage.setItem("zoomSelect", zoomSelect.value);
-  sessionStorage.setItem("panX", panX.toString());
-  sessionStorage.setItem("panY", panY.toString());
+  sessionStorage.setItem(sessionKey("zoomSelect"), zoomSelect.value);
+  sessionStorage.setItem(sessionKey("panX"), panX.toString());
+  sessionStorage.setItem(sessionKey("panY"), panY.toString());
   sessionStorage.setItem(
-    "quality",
+    sessionKey("quality"),
     querySelector('input[name="quality"]:checked', HTMLInputElement).value,
   );
 
@@ -3347,6 +3347,26 @@ type ScheduleInfo = NonNullable<Showable["schedules"]>[number];
 // MARK: Schedule persistence (IndexedDB)
 
 const toShowKey = startRequest.name;
+
+/**
+ * This video's own sessionStorage key for `name`.  Two videos opened in one tab don't share
+ * a place, a zoom or an unload backup.  The pane sizes are the window's layout, so they stay
+ * shared, under plain names.
+ */
+function sessionKey(name: (typeof PER_VIDEO_SESSION_KEYS)[number]): string {
+  return `${name}|${toShowKey}`;
+}
+
+/** Everything {@link sessionKey} names.  Before 0.8.4 they were plain names, shared by every video. */
+const PER_VIDEO_SESSION_KEYS = [
+  "place",
+  "playPositionLocal",
+  "zoomSelect",
+  "panX",
+  "panY",
+  "quality",
+  "pendingScheduleSave",
+] as const;
 
 /** Marker written when the user deliberately chooses TypeScript defaults. */
 type MarkerHistoryEntry = {
@@ -4459,7 +4479,7 @@ async function initFromDB(unloadBackup?: string | null): Promise<void> {
   _loadSource = source;
   _baselineTreeJson = currentTreeJson();
   // The unload backup is in the database now, or older than it.  See the end of "Load previous state".
-  sessionStorage.removeItem("pendingScheduleSave");
+  sessionStorage.removeItem(sessionKey("pendingScheduleSave"));
 
   canvas.style.visibility = "";
   canvasLoading.style.display = "none";
@@ -4611,7 +4631,10 @@ function saveOnUnload() {
     // preview, not the state being backed up.
     if (dirty && !previewing) void saveVideoState();
     try {
-      sessionStorage.setItem("pendingScheduleSave", JSON.stringify([backup]));
+      sessionStorage.setItem(
+        sessionKey("pendingScheduleSave"),
+        JSON.stringify([backup]),
+      );
     } catch (e) {
       // One whole tree can exceed the ~5MB sessionStorage quota on a big video.  The
       // IndexedDB write above already happened, so losing this backstop is survivable.
@@ -8193,8 +8216,11 @@ function applyMarkerDrag(localX: number, localY: number, shiftKey = false) {
 
 // MARK: Load previous state.
 {
-  // Read the unload backups BEFORE sessionStorage.clear() wipes them below.
-  const unloadBackup = sessionStorage.getItem("pendingScheduleSave");
+  // This video's unload backup, if the last session left one.  Before 0.8.4 it was under a
+  // plain name, for whichever video was open last.  initFromDB() checks that it's this one's.
+  const unloadBackup =
+    sessionStorage.getItem(sessionKey("pendingScheduleSave")) ??
+    sessionStorage.getItem("pendingScheduleSave");
   // Hide the canvas until DB restoration is complete to prevent the TypeScript-
   // default state from flashing briefly before the saved state is applied.
   canvas.style.visibility = "hidden";
@@ -8254,19 +8280,25 @@ function applyMarkerDrag(localX: number, localY: number, shiftKey = false) {
   // So when you configure the web page, and you hit refresh, or the page automatically
   // refreshes, you don't lose your settings.
   try {
-    if (sessionStorage.getItem("playPositionLocal") === "0") {
+    if (sessionStorage.getItem(sessionKey("playPositionLocal")) === "0") {
       const playheadMs = playheadInVideoMs();
       playPositionLocal.checked = false;
       loadPlayPositionSeconds(playheadMs);
     }
     // Applied when the saved tree is in:  see initFromDB() above.
-    placeToRestore = parseSavedPlace(sessionStorage.getItem("place"));
-    if (sessionStorage.getItem("quality") === "Low Power") {
+    placeToRestore = parseSavedPlace(
+      sessionStorage.getItem(sessionKey("place")),
+    );
+    if (sessionStorage.getItem(sessionKey("quality")) === "Low Power") {
       getById("lowPower", HTMLInputElement).checked = true;
     }
-    const savedZoom = sessionStorage.getItem("zoomSelect");
-    const savedPanX = parseFloatX(sessionStorage.getItem("panX") ?? "");
-    const savedPanY = parseFloatX(sessionStorage.getItem("panY") ?? "");
+    const savedZoom = sessionStorage.getItem(sessionKey("zoomSelect"));
+    const savedPanX = parseFloatX(
+      sessionStorage.getItem(sessionKey("panX")) ?? "",
+    );
+    const savedPanY = parseFloatX(
+      sessionStorage.getItem(sessionKey("panY")) ?? "",
+    );
     if (savedZoom !== null) {
       zoomSelect.value = savedZoom;
     }
@@ -8278,7 +8310,7 @@ function applyMarkerDrag(localX: number, localY: number, shiftKey = false) {
       zoomToFit();
     }
 
-    // Restore splitter positions (must read before sessionStorage.clear() below).
+    // Restore splitter positions.  Shared by every video:  they're the window's layout.
     // Values are stored as "XX.XX%" (new format) or a bare number in pixels (old).
     const topLeftH = sessionStorage.getItem("pane-height-top-left") ?? "";
     const topRightH = sessionStorage.getItem("pane-height-top-right") ?? "";
@@ -8298,12 +8330,24 @@ function applyMarkerDrag(localX: number, localY: number, shiftKey = false) {
     const fL = toFlex(leftColW);
     if (fL) getById("left-col", HTMLDivElement).style.flex = fL;
   } finally {
-    sessionStorage.clear();
-    // Keep the unload backup until initFromDB() has saved it.  If the page reloads before
-    // then, saveOnUnload() saves nothing, so this is the only copy.
-    if (unloadBackup !== null) {
+    // Each value is read once, at startup.  saveState() writes them again as the page goes.
+    // Only this video's:  another video in this tab keeps its own until it loads.
+    // The plain names are from before 0.8.4, when every video shared them.
+    for (const name of PER_VIDEO_SESSION_KEYS) {
+      sessionStorage.removeItem(name);
+      // Keep the unload backup until initFromDB() has saved it.  If the page reloads before
+      // then, saveOnUnload() saves nothing, so this is the only copy.
+      if (name !== "pendingScheduleSave") {
+        sessionStorage.removeItem(sessionKey(name));
+      }
+    }
+    if (
+      unloadBackup !== null &&
+      sessionStorage.getItem(sessionKey("pendingScheduleSave")) === null
+    ) {
+      // It was under the old plain name, removed just above.
       try {
-        sessionStorage.setItem("pendingScheduleSave", unloadBackup);
+        sessionStorage.setItem(sessionKey("pendingScheduleSave"), unloadBackup);
       } catch {
         // It fit a moment ago.
       }
