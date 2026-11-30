@@ -97,15 +97,29 @@ function listWithMore(items: readonly number[], shownMax = 6): string {
 }
 
 /**
+ * Where `8-` ends when the source isn't known:  the last term of a source made
+ * from the default 1024 samples.  Terms past a source's end are skipped.
+ */
+const OPEN_RANGE_DEFAULT_TERM_COUNT = 1024;
+
+/**
  * Read the Term Groups format:  numbers separated by spaces, a comma between
  * groups.  `5-9` is short for `5 6 7 8 9`.  Each group is one step.
+ * `8-` is every term from 8 to the end of the source, so one Term Groups can
+ * serve sources with different numbers of terms.
  *
- * For example, `0, 1, 2 3, 4-9` is four steps:  add term 0, then term 1, then
- * terms 2 and 3 together, then terms 4 through 9 together.
+ * For example, `0, 1, 2 3, 4-9, 10-` is five steps:  add term 0, then term 1,
+ * then terms 2 and 3 together, then terms 4 through 9 together, then the rest.
  *
  * Pure.
+ * @param termCount How many terms the source has, which is where `8-` ends.
+ * Without it, `8-` ends at 1023, and terms past the source's end are skipped
+ * later.
  */
-export function parseTermGroups(text: string): TermGroups {
+export function parseTermGroups(
+  text: string,
+  termCount = OPEN_RANGE_DEFAULT_TERM_COUNT,
+): TermGroups {
   const errors: string[] = [];
   const warnings: string[] = [];
   if (text.trim() === "") return { groups: [], errors, warnings };
@@ -134,8 +148,17 @@ export function parseTermGroups(text: string): TermGroups {
     for (const token of tokens) {
       const single = /^\d+$/.exec(token);
       const range = /^(\d+)-(\d+)$/.exec(token);
+      const openRange = /^(\d+)-$/.exec(token);
       if (single) {
         add(Number(token));
+      } else if (openRange) {
+        const from = Number(openRange[1]);
+        if (from >= termCount) {
+          warnings.push(
+            `"${token}" adds nothing:  this source's last term is ${termCount - 1}.`,
+          );
+        }
+        for (let term = from; term < termCount; term++) add(term);
       } else if (range) {
         const from = Number(range[1]);
         const to = Number(range[2]);
@@ -147,7 +170,9 @@ export function parseTermGroups(text: string): TermGroups {
           for (let term = from; term <= to; term++) add(term);
         }
       } else {
-        errors.push(`"${token}" isn't a term number or a range like 5-9.`);
+        errors.push(
+          `"${token}" isn't a term number or a range like 5-9 or 8-.`,
+        );
       }
     }
     return group;
@@ -482,7 +507,7 @@ export class FourierComponent extends DurationAgnosticComponent {
       return cached;
     const source = this.termsFor(name);
     if (typeof source === "string") return source;
-    const { groups } = parseTermGroups(termGroups);
+    const { groups } = parseTermGroups(termGroups, source.terms.length);
     const ordered = orderTerms(source.terms, groups);
     const rules =
       ordered.keyframes.length < 2

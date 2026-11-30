@@ -79,7 +79,7 @@ export type FourierPanel = {
 
 const HELP =
   "Term Groups says which terms each step adds.  Terms are numbered by size, 0 the largest.  " +
-  "Separate numbers with spaces and groups with commas; 5-9 means 5 6 7 8 9.  " +
+  "Separate numbers with spaces and groups with commas; 5-9 means 5 6 7 8 9, and 8- means 8 to the last term.  " +
   "Step 1 adds the first group, step 2 the second, and so on.  Terms are only ever added.  " +
   "Step:  0 is a single dot, the number of groups is the finished curve, fractions animate " +
   "between steps, and a negative value hides it.";
@@ -115,11 +115,15 @@ export function buildFourierPanel(component: FourierComponent): FourierPanel {
     for (const keyframe of keyframes) {
       // Each Term Groups keyframe is checked against the source in effect then.
       const prefix = keyframes.length > 1 ? `At ${keyframe.time} ms:  ` : "";
-      const parsed = parseTermGroups(keyframe.value);
-      groupCounts.add(parsed.groups.length);
       const source = component.termsFor(
         component.sourceSchedule.at(keyframe.time),
       );
+      // So 8- ends at this source's last term.
+      const parsed = parseTermGroups(
+        keyframe.value,
+        typeof source === "string" ? undefined : source.terms.length,
+      );
+      groupCounts.add(parsed.groups.length);
       const termCount = parsed.groups.reduce(
         (sum, group) => sum + group.length,
         0,
