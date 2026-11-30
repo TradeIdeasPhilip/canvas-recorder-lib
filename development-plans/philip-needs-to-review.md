@@ -26,3 +26,4 @@ Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in
 - **Color picker:** Enter presses OK, unless a button has the focus. The String tab focuses its field with the text selected, so typing replaces the color.
 - **✎ Edit Text:** spell check is on. With no formats, the dialog makes one called "default" as it opens, so the menus never start at "(empty)". Revert keeps it.
 - **Repeated Fourier terms are one warning,** not one per term: the first six, a count of the rest, and where the first one is. The "Left out" list uses the same wording.
+- **`philDebug.VisualEditor.refreshGUI(howMuch = "properties")`** (7ps #28): the Visual Editor's own `refreshGUI()`, for console commands. "properties" and "structure" save; "sound" doesn't, the same as for panels.

@@ -2140,6 +2140,16 @@ philDebug.VisualEditor = {
   get localTimeMs(): number {
     return playheadInRootMs();
   },
+  /**
+   * After changing components from the console:  show the changes.  The same as
+   * {@link VisualEditorAPI.refreshGUI}.
+   * @param howMuch "properties" (the default) after changing values, and "structure" after
+   * adding or removing components.  Both save.  "sound" rebuilds the sound from its clips, and
+   * doesn't save.
+   */
+  refreshGUI(howMuch: "sound" | "properties" | "structure" = "properties") {
+    visualEditorAPI.refreshGUI(howMuch);
+  },
 };
 
 const scheduleHistoryControls = getById("scheduleHistoryControls", HTMLElement);
