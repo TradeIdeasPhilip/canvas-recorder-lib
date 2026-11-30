@@ -4,7 +4,7 @@ import { Command, PathShape } from "../glib/path-shape.ts";
 import { PathShapeSplitter } from "../glib/path-shape-splitter.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 import { NumberScheduleInfo } from "../schedule-helper.ts";
-import { Scalar, ShowOptions } from "../showable.ts";
+import { ComponentOptions, Scalar, ShowOptions } from "../showable.ts";
 import { showError } from "./show-error.ts";
 import { EffectLetter, TEXT_EFFECT, TextEffect } from "./text-effect.ts";
 
@@ -172,7 +172,7 @@ export function handwritingPaths(
  * resize as it's written.
  */
 export class HandwritingEffectComponent implements TextEffect {
-  readonly registryKey = "Handwriting Effect";
+  readonly registryKey: string;
   /** What one step of Progress means.  See {@link HANDWRITING_DIVISIONS}. */
   readonly divisionsScalar: Scalar<"select"> = {
     description: "Divisions",
@@ -190,14 +190,16 @@ export class HandwritingEffectComponent implements TextEffect {
     { time: 3000, value: 1 },
   ]);
   readonly schedules = [this.progressSchedule] as const;
-  readonly description = "Handwriting Effect";
+  readonly description: string;
   readonly duration = 0;
   constructor(
     initialValues: {
       divisions?: HandwritingDivision;
       progress?: number | readonly TimedKeyframe<number>[];
-    } = {},
+    } & ComponentOptions = {},
   ) {
+    this.description = initialValues.description ?? "Handwriting Effect";
+    this.registryKey = initialValues.registryKey ?? "Handwriting Effect";
     if (initialValues.divisions !== undefined)
       this.divisionsScalar.value = initialValues.divisions;
     if (initialValues.progress !== undefined)

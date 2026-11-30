@@ -1,4 +1,4 @@
-import { Scalar } from "../showable.ts";
+import { ComponentOptions, readComponentOptions, Scalar } from "../showable.ts";
 import { Mutable } from "../utility.ts";
 import { InParallelComponent, ParallelChildInfo } from "./in-parallel.ts";
 
@@ -24,8 +24,9 @@ export class DurationAgnosticComponent extends InParallelComponent {
       this.minDurationScalar.value,
     );
   }
-  constructor(description: string) {
-    super(description);
+  /** @param options Its name, or {@link ComponentOptions}. */
+  constructor(options: string | ComponentOptions) {
+    super(readComponentOptions(options, "Duration Agnostic"));
     this.minDurationScalar = this.makeNotifyingScalar(
       "number",
       "Min Duration",

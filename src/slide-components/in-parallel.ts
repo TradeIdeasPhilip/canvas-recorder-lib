@@ -1,5 +1,7 @@
 import { BinaryInserter } from "../binary-search.ts";
 import {
+  ComponentOptions,
+  readComponentOptions,
   Scalar,
   ScalarInfo,
   ScheduleInfo,
@@ -151,7 +153,20 @@ export class InParallelComponent implements Showable, ShowableParent {
    * TextComponent and ArrowComponent both set this to `undefined` to make show() simpler.
    */
   readonly replaceableComponents: Showable["replaceableComponents"];
-  constructor(readonly description: string) {
+  readonly description: string;
+  /**
+   * @param options Its name, or {@link ComponentOptions}:  its name and its registry key.
+   */
+  constructor(options: string | ComponentOptions) {
+    const { description, registryKey } = readComponentOptions(
+      options,
+      "In Parallel",
+    );
+    this.description = description;
+    // Not a declared member:  then every subclass that has its own registryKey, in this library
+    // and in projects, would need `override` (noImplicitOverride).  A subclass's own field
+    // still wins, since fields are set after this constructor runs.
+    if (registryKey !== undefined) (this as Showable).registryKey = registryKey;
     const get = (): Showable[] => [...this.#replaceableChildren];
     const replace = (newItems: readonly Showable[]) => {
       this.#replaceableChildren.forEach((child) => {

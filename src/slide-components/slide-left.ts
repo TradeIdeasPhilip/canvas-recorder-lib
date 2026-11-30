@@ -12,10 +12,17 @@ export class SlideLeftTransition
   extends ComponentWithLiveDuration
   implements Transition
 {
-  constructor(options: { description?: string; duration?: number } = {}) {
+  constructor(
+    options: {
+      description?: string;
+      registryKey?: string;
+      duration?: number;
+    } = {},
+  ) {
     super(options.description ?? "Slide Left", options.duration ?? 1000);
+    this.registryKey = options.registryKey ?? "Slide Left Transition";
   }
-  readonly registryKey = "Slide Left Transition";
+  readonly registryKey: string;
   override show(options: ShowOptions): void {
     // Thoughts about the future:
     // For now I'm focused on using this in an InSeriesComponent.

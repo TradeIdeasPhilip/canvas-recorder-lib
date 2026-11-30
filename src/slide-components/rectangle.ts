@@ -11,7 +11,7 @@ import {
  * position/size schedule.
  */
 export class RectangleComponent implements Showable {
-  readonly registryKey = "Rectangle";
+  readonly registryKey: string;
   readonly colorSchedule = new ColorScheduleInfo("Color", "cyan");
   readonly rectSchedule = new RectangleScheduleInfo("Rect", {
     x: 2,
@@ -25,10 +25,12 @@ export class RectangleComponent implements Showable {
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
       color?: string | readonly TimedKeyframe<string>[];
       rect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
     } = {},
   ) {
+    this.registryKey = initialValues.registryKey ?? "Rectangle";
     this.description = initialValues.description ?? "Rectangle";
     if (initialValues.color !== undefined)
       this.colorSchedule.set(initialValues.color);

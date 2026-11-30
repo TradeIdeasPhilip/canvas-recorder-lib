@@ -488,7 +488,7 @@ export class VideoClipComponent extends ComponentWithLiveDuration {
    * clip in the series at once.
    */
   static readonly GET_READY_MS = 5_000;
-  readonly registryKey = "Video Clip";
+  readonly registryKey: string;
   readonly urlScalar: Scalar<"string"> = {
     description: "URL",
     type: "string",
@@ -588,6 +588,7 @@ export class VideoClipComponent extends ComponentWithLiveDuration {
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
       url?: string;
       startMsIntoClip?: number;
       endMsIntoClip?: number;
@@ -599,6 +600,7 @@ export class VideoClipComponent extends ComponentWithLiveDuration {
       initialValues.description ?? "Video Clip",
       initialValues.duration ?? 1_000,
     );
+    this.registryKey = initialValues.registryKey ?? "Video Clip";
     if (initialValues.url !== undefined) {
       this.urlScalar.value = initialValues.url;
     }

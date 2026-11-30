@@ -20,7 +20,7 @@ const HALFTONE_MAX_RADIUS_FACTOR = 0.9;
  * Showable in the constructor to add it as a fixed child.
  */
 export class HalftoneShadowComponent extends InParallelComponent {
-  readonly registryKey = "Halftone Shadow";
+  readonly registryKey: string;
   readonly dotColorSchedule = new ColorScheduleInfo("Dot Color", "#ccc");
   readonly backgroundColorSchedule = new ColorScheduleInfo(
     "Background Color",
@@ -39,6 +39,7 @@ export class HalftoneShadowComponent extends InParallelComponent {
     initialValues: {
       base?: Showable;
       description?: string;
+      registryKey?: string;
       dotColor?: string | readonly TimedKeyframe<string>[];
       backgroundColor?: string | readonly TimedKeyframe<string>[];
       dx?: number | readonly TimedKeyframe<number>[];
@@ -51,6 +52,7 @@ export class HalftoneShadowComponent extends InParallelComponent {
       initialValues.description ??
         (base ? `${base.description} » shadow` : "Halftone Shadow"),
     );
+    this.registryKey = initialValues.registryKey ?? "Halftone Shadow";
     this.schedules.push(
       this.dotColorSchedule,
       this.backgroundColorSchedule,

@@ -1,3 +1,4 @@
+import { ComponentOptions, readComponentOptions } from "../showable.ts";
 import { InParallelComponent, ParallelChildInfo } from "./in-parallel.ts";
 
 /**
@@ -24,8 +25,9 @@ export class ComponentWithLiveDuration extends InParallelComponent {
   protected override recomputeDuration(children: readonly ParallelChildInfo[]) {
     return this.#requestedDuration;
   }
-  constructor(description: string, duration: number) {
-    super(description);
+  /** @param options Its name, or {@link ComponentOptions}. */
+  constructor(options: string | ComponentOptions, duration: number) {
+    super(readComponentOptions(options, "Live Duration"));
     this.#requestedDuration = duration;
   }
 }

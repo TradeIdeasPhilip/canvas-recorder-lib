@@ -38,7 +38,7 @@ export const TRANSFORM_PLACEHOLDERS = [
  * Exported so dev/canvas-recorder.ts can use instanceof for the custom panel.
  */
 export class SlideComponent extends DurationAgnosticComponent {
-  readonly registryKey = "Slide";
+  readonly registryKey: string;
   readonly transformTemplate = new StringScalarInfo(
     "Transform Template",
     "scale(1)",
@@ -68,6 +68,7 @@ export class SlideComponent extends DurationAgnosticComponent {
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
       transformTemplate?: string;
       alpha?: number | readonly TimedKeyframe<number>[];
       placeA?: number | readonly TimedKeyframe<number>[];
@@ -83,6 +84,7 @@ export class SlideComponent extends DurationAgnosticComponent {
     } = {},
   ) {
     super(initialValues.description ?? "Slide");
+    this.registryKey = initialValues.registryKey ?? "Slide";
     this.scalars.push(this.transformTemplate);
     if (initialValues.transformTemplate !== undefined)
       this.transformTemplate.value = initialValues.transformTemplate;

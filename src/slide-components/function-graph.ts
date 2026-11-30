@@ -6,7 +6,7 @@ import {
   NumberScheduleInfo,
   ColorScheduleInfo,
 } from "../schedule-helper.ts";
-import { Showable, ShowOptions } from "../showable.ts";
+import { ComponentOptions, Showable, ShowOptions } from "../showable.ts";
 import { showError } from "./show-error.ts";
 
 export class FunctionGraphComponent implements Showable {
@@ -21,9 +21,13 @@ export class FunctionGraphComponent implements Showable {
    */
   static readonly functions = new Map<string, (x: number) => number>();
 
-  readonly registryKey = "Function Graph";
-  readonly description = "Function Graph";
+  readonly registryKey: string;
+  readonly description: string;
   readonly duration = 0;
+  constructor(options: ComponentOptions = {}) {
+    this.description = options.description ?? "Function Graph";
+    this.registryKey = options.registryKey ?? "Function Graph";
+  }
 
   readonly functionNameSchedule = new StringScheduleInfo(
     "Function Name",

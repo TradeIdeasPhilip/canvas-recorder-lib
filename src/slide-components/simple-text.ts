@@ -34,7 +34,7 @@ type CachedFont = {
 };
 
 export class TextComponent extends DurationAgnosticComponent {
-  readonly registryKey = "Text";
+  readonly registryKey: string;
   readonly colorSchedule = new ColorScheduleInfo("Color", "#888");
   readonly rectSchedule = new RectangleScheduleInfo("Rect", {
     x: 2,
@@ -70,6 +70,7 @@ export class TextComponent extends DurationAgnosticComponent {
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
       minDuration?: number;
       color?: string | readonly TimedKeyframe<string>[];
       rect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
@@ -90,6 +91,7 @@ export class TextComponent extends DurationAgnosticComponent {
     } = {},
   ) {
     super(initialValues.description ?? "Text");
+    this.registryKey = initialValues.registryKey ?? "Text";
     if (initialValues.minDuration !== undefined) {
       this.minDurationScalar.value = initialValues.minDuration;
     }

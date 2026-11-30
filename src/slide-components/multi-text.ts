@@ -30,6 +30,7 @@ import {
   ColorScheduleInfo,
 } from "../schedule-helper.ts";
 import {
+  ComponentOptions,
   ShowOptions,
   Showable,
   ShowableParent,
@@ -313,7 +314,7 @@ const ANCHOR_FRACTION = {
  * This includes Multi Text Components that are wrapped in other components.
  */
 export class MultiTextComponent extends DurationAgnosticComponent {
-  readonly registryKey = "Multi Text";
+  readonly registryKey: string;
   /**
    * Text Span and Text Format are what a Multi Text is made of, so offer them first.
    * Text Format and the text effects only work as direct children of a Multi Text, so
@@ -686,6 +687,7 @@ export class MultiTextComponent extends DurationAgnosticComponent {
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
       position?: Point | readonly TimedKeyframe<Point>[];
       alignment?: Parameters<MultiTextComponent["alignmentSchedule"]["set"]>[0];
       anchorX?: Parameters<MultiTextComponent["anchorXSchedule"]["set"]>[0];
@@ -704,6 +706,7 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     } = {},
   ) {
     super(initialValues.description ?? "Multi Text");
+    this.registryKey = initialValues.registryKey ?? "Multi Text";
     this.schedules.push(
       this.positionSchedule,
       this.alignmentSchedule,
@@ -1214,19 +1217,21 @@ export class MultiTextComponent extends DurationAgnosticComponent {
 // MARK: Text Span
 
 export class TextSpanComponent implements Showable {
-  readonly registryKey = "Text Span";
+  readonly registryKey: string;
   public contentSchedule = new StringScheduleInfo("Content", "");
   // TODO do not allow easing in styleSchedule.
   public styleSchedule = new StringScheduleInfo("Style", "");
   readonly schedules = [this.contentSchedule, this.styleSchedule] as const;
-  readonly description = "Text Span";
+  readonly description: string;
   readonly duration = 0;
   constructor(
     initialValues: {
       content?: string | readonly TimedKeyframe<string>[];
       style?: string | readonly TimedKeyframe<string>[];
-    } = {},
+    } & ComponentOptions = {},
   ) {
+    this.description = initialValues.description ?? "Text Span";
+    this.registryKey = initialValues.registryKey ?? "Text Span";
     if (initialValues.content !== undefined)
       this.contentSchedule.set(initialValues.content);
     if (initialValues.style !== undefined)
@@ -1258,7 +1263,7 @@ type CachedFont = {
 };
 
 export class TextFormatComponent implements Showable {
-  readonly registryKey = "Text Format";
+  readonly registryKey: string;
   readonly nameScalar = new StringScalarInfo("Name", "");
   readonly scalars = [this.nameScalar] as const;
   readonly colorSchedule: ColorScheduleInfo;
@@ -1286,6 +1291,7 @@ export class TextFormatComponent implements Showable {
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
       name?: string;
       color?: string | readonly TimedKeyframe<string>[] | ColorScheduleInfo;
       font?: FontName | readonly TimedKeyframe<FontName>[];
@@ -1296,6 +1302,7 @@ export class TextFormatComponent implements Showable {
       alpha?: number | readonly TimedKeyframe<number>[];
     } = {},
   ) {
+    this.registryKey = initialValues.registryKey ?? "Text Format";
     this.description = initialValues.description ?? "Text Format";
     if (initialValues.name !== undefined)
       this.nameScalar.value = initialValues.name;

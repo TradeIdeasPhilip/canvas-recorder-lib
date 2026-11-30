@@ -350,7 +350,7 @@ function boundsOf(samples: readonly Complex[]): ReadOnlyRect {
  * away and starts over, which is fine as long as it's rare.
  */
 export class FourierComponent extends DurationAgnosticComponent {
-  readonly registryKey = "Fourier";
+  readonly registryKey: string;
 
   /**
    * The curves the Source field can choose from, by name.
@@ -398,6 +398,7 @@ export class FourierComponent extends DurationAgnosticComponent {
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
       source?: string;
       termGroups?: string | TimedKeyframe<string>[];
       step?: number | TimedKeyframe<number>[];
@@ -410,6 +411,7 @@ export class FourierComponent extends DurationAgnosticComponent {
     } = {},
   ) {
     super(initialValues.description ?? "Fourier");
+    this.registryKey = initialValues.registryKey ?? "Fourier";
     const names = [...FourierComponent.sources.keys()];
     this.sourceSchedule = new SelectScheduleInfo(
       "Source",

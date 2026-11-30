@@ -15,10 +15,17 @@ export class HoldPreviousTransition
   extends ComponentWithLiveDuration
   implements Transition
 {
-  readonly registryKey = "Hold Previous";
+  readonly registryKey: string;
   override readonly replaceableComponents = undefined;
-  constructor(options: { description?: string; duration?: number } = {}) {
+  constructor(
+    options: {
+      description?: string;
+      registryKey?: string;
+      duration?: number;
+    } = {},
+  ) {
     super(options.description ?? "Hold Previous", options.duration ?? 1000);
+    this.registryKey = options.registryKey ?? "Hold Previous";
   }
   override show(options: ShowOptions): void {
     showError(
@@ -49,10 +56,17 @@ export class HoldNextTransition
   extends ComponentWithLiveDuration
   implements Transition
 {
-  readonly registryKey = "Hold Next";
+  readonly registryKey: string;
   override readonly replaceableComponents = undefined;
-  constructor(options: { description?: string; duration?: number } = {}) {
+  constructor(
+    options: {
+      description?: string;
+      registryKey?: string;
+      duration?: number;
+    } = {},
+  ) {
     super(options.description ?? "Hold Next", options.duration ?? 1000);
+    this.registryKey = options.registryKey ?? "Hold Next";
   }
   override show(options: ShowOptions): void {
     showError(

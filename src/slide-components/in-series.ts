@@ -38,13 +38,15 @@ import type { ComponentRegistryEntry } from "./registry.ts";
  */
 export class InSeriesComponent extends InParallelComponent {
   static readonly TRANSITION = Symbol("Transition");
-  readonly registryKey = "In Series";
+  readonly registryKey: string;
   constructor(
     initialValues: {
       description?: string;
+      registryKey?: string;
     } = {},
   ) {
     super(initialValues.description ?? "In Series");
+    this.registryKey = initialValues.registryKey ?? "In Series";
   }
   /**
    * Display the children one after another, sorted by zIndex.

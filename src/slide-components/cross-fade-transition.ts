@@ -19,9 +19,16 @@ export class CrossFadeTransition
   extends ComponentWithLiveDuration
   implements Transition
 {
-  readonly registryKey = "Cross Fade Transition";
-  constructor(options: { description?: string; duration?: number } = {}) {
+  readonly registryKey: string;
+  constructor(
+    options: {
+      description?: string;
+      registryKey?: string;
+      duration?: number;
+    } = {},
+  ) {
     super(options.description ?? "Cross Fade", options.duration ?? 1000);
+    this.registryKey = options.registryKey ?? "Cross Fade Transition";
   }
   override show(options: ShowOptions): void {
     showError(

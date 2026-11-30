@@ -218,6 +218,8 @@ For a new project, take the next number and add it here.
   So keep the root's `description`. If you have to change it, change the name in the synced JSON file by hand to match, and load that file with **📂 Import** (in 💾 Files).
 - **Register your own components** with `componentRegistry.set(key, { create })`.
   Then the Visual Editor can add, save and load them, and "TypeScript defaults" can rebuild them.
+  Every component takes `description` and `registryKey` in its options (`ComponentOptions`), and the base classes take them in place of a name.
+  So a subclass gives its own key by passing it up, like `super({ ...options, registryKey: "Star Circuit" })`.
 - **A mistake in the Visual Editor is a state, not an error.** Your components should treat it that way:
   - Show a warning, in the editor or on the canvas. Never throw, and never a dialog box.
   - Save it like any other state. Editing between two good states often passes through bad ones.

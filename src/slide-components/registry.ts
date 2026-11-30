@@ -361,34 +361,35 @@ export const componentRegistry = new Map<string, ComponentRegistryEntry>([
   ],
 ]);
 
+/**
+ * A check that runs at compile time, never at run time.  The code generator behind Save Diffs
+ * writes `new X({ description: … })` for every class with `howToGenerate`, so each one has to
+ * take its name, and its registry key, in its options.  A class added to the registry with
+ * `howToGenerate` belongs on this list.  See `ComponentOptions` in showable.ts.
+ */
 if (false) {
-  //test
-  // This is a work in progress.
-  // I want to make the inputs to the constructors of the components more similar,
-  // for the sake of the code generator in the "Save Diffs" button.
-  // In particular, Showable.description is read only and must be set in the constructor.
-  // This won't be difficult, but I'm still considering some design decision.
-  new PaddingComponent({ description: "test" });
-  new FrameCounter({ description: "test" });
-  new InSeriesComponent({ description: "test" });
-  new SlideLeftTransition({ description: "test" });
-  new CrossFadeTransition({ description: "test" });
-  new HoldPreviousTransition({ description: "test" });
-  new HoldNextTransition({ description: "test" });
-  new SlideComponent({ description: "test" });
-  new TextComponent({ description: "test" });
-  new TraditionalTextComponent({ description: "test" });
-  new RectangleComponent({ description: "test" });
-  new ArrowComponent({ description: "test" });
-  // @ts-expect-error: TODO make this work.
-  new FunctionGraphComponent({ description: "test" });
-  // @ts-expect-error: TODO make this work.
-  new SingleImageComponent({ description: "test" });
-  new MultiTextComponent({ description: "test" });
-  // @ts-expect-error: TODO make this work.
-  new TextSpanComponent({ description: "test" });
-  new TextFormatComponent({ description: "test" });
-  new HalftoneShadowComponent({ description: "test" });
+  const options = { description: "test", registryKey: "test" };
+  new PaddingComponent(options);
+  new FrameCounter(options);
+  new InSeriesComponent(options);
+  new SlideLeftTransition(options);
+  new CrossFadeTransition(options);
+  new HoldPreviousTransition(options);
+  new HoldNextTransition(options);
+  new SlideComponent(options);
+  new TextComponent(options);
+  new TraditionalTextComponent(options);
+  new RectangleComponent(options);
+  new ArrowComponent(options);
+  new FunctionGraphComponent(options);
+  new SingleImageComponent(options);
+  new VideoClipComponent(options);
+  new MultiTextComponent(options);
+  new TextSpanComponent(options);
+  new TextFormatComponent(options);
+  new HandwritingEffectComponent(options);
+  new FourierComponent(options);
+  new HalftoneShadowComponent(options);
 }
 
 /**

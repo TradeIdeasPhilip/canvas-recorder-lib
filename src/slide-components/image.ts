@@ -3,7 +3,7 @@ import {
   StringScheduleInfo,
   RectangleScheduleInfo,
 } from "../schedule-helper.ts";
-import { Showable, ShowOptions } from "../showable.ts";
+import { ComponentOptions, Showable, ShowOptions } from "../showable.ts";
 import { SingleImage, SlowImage } from "../slow-image-sources.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 
@@ -18,7 +18,7 @@ import { TimedKeyframe } from "../interpolate.ts";
  * load.  The dest-rect schedule is interpolated so you can animate placement.
  */
 export class SingleImageComponent implements Showable {
-  readonly registryKey = "Static Image";
+  readonly registryKey: string;
   readonly urlSchedule = new StringScheduleInfo("URL", "");
   readonly destRectSchedule = new RectangleScheduleInfo("Dest Rect", {
     x: 1,
@@ -27,15 +27,17 @@ export class SingleImageComponent implements Showable {
     height: 7,
   });
   readonly schedules = [this.urlSchedule, this.destRectSchedule] as const;
-  readonly description = "Static Image";
+  readonly description: string;
   readonly duration = 0;
   #image: SingleImage | undefined;
   constructor(
     initialValues: {
       url?: string | readonly TimedKeyframe<string>[];
       destRect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
-    } = {},
+    } & ComponentOptions = {},
   ) {
+    this.description = initialValues.description ?? "Static Image";
+    this.registryKey = initialValues.registryKey ?? "Static Image";
     if (initialValues.url !== undefined) {
       this.urlSchedule.set(initialValues.url);
     }

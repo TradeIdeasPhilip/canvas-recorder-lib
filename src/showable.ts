@@ -200,6 +200,37 @@ export type SoundClip = {
 };
 
 /**
+ * What every component's constructor takes, besides its own properties.  The library's
+ * components take these in their options object.  The base classes, like
+ * `InParallelComponent`, take them in place of a name.
+ */
+export type ComponentOptions = {
+  /** Its name.  Each kind of component has its own default, like "Fourier". */
+  readonly description?: string;
+  /**
+   * The name it's saved under, and its key in `componentRegistry`.  Each kind of component
+   * has its own default.  Give one for a subclass with its own entry in the registry.
+   */
+  readonly registryKey?: string;
+};
+
+/**
+ * `options` with `description` filled in.  A string is the description, the way the base
+ * classes have always taken it.
+ */
+export function readComponentOptions(
+  options: string | ComponentOptions | undefined,
+  defaultDescription: string,
+): { description: string; registryKey: string | undefined } {
+  const given =
+    typeof options === "string" ? { description: options } : options;
+  return {
+    description: given?.description ?? defaultDescription,
+    registryKey: given?.registryKey,
+  };
+}
+
+/**
  * This represents an animation.
  * This might be the entire animation we intend to display or record.
  * Or this might be a part of the animation that will be joined with other parts.
