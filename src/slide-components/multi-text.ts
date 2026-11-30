@@ -51,7 +51,8 @@ import type { ComponentRegistryEntry } from "./registry.ts";
 /**
  * This is needed as a default in some places but should never actually be used.
  */
-const baseFont = Font.cursive(1);
+/** Made the first time it's needed, so this module loads without a browser. */
+let baseFont: Font | undefined;
 
 const TEXT_FORMAT_LIST = Symbol("Text Format List");
 function getFormat(
@@ -797,7 +798,7 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     const { context, timeInMs } = options;
     const spanIndexOf = new Map<WordInPlace["wordInfo"], number>();
     const allFormatters = extractTextFormatList(options, this.#ownFormatters());
-    const paragraphLayout = new ParagraphLayout(baseFont);
+    const paragraphLayout = new ParagraphLayout((baseFont ??= Font.cursive(1)));
     const initializedFormatters = new Map<
       string,
       ReturnType<TextFormatComponent["freeze"]> | undefined

@@ -1,8 +1,10 @@
 import { canvasRecorder } from "../../lib/main-control.ts";
+import type { Font } from "../glib/letters-base.ts";
 import { makeLineFont } from "../glib/line-font.ts";
 import { ParagraphLayout } from "../glib/paragraph-layout.ts";
 
-const errorFont = makeLineFont(1);
+/** Made the first time it's needed, so this module loads without a browser. */
+let errorFont: Font | undefined;
 
 /**
  * Write text on the screen where it is big and easy to see, even without knowing what else is there.
@@ -11,7 +13,7 @@ const errorFont = makeLineFont(1);
  * Can include " " and "\n" for optional and forced line breaks.
  */
 export function showError(context: CanvasRenderingContext2D, text: string) {
-  const font = errorFont;
+  const font = (errorFont ??= makeLineFont(1));
   /** Space on the left and right. */
   const margin = 0.25;
   // Read the width every time:  it can change at any time.

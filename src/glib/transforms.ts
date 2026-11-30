@@ -138,9 +138,14 @@ export function panAndZoom(
 }
 
 /**
- * Test cases for panAndZoom
+ * Test cases for panAndZoom.
+ * @throws If one fails.
+ *
+ * It used to run as this module loaded.  That needs DOMMatrix, so the module couldn't load
+ * in Node, and nor could anything that imports it, like PathShape.  The Visual Editor runs it
+ * as it starts instead.
  */
-function runTests() {
+export function checkPanAndZoom() {
   // Test 1: Your original test case (meet, source square, destination wider)
   {
     const testFrom: Rect = { x: -1, y: -1, width: 2, height: 2 };
@@ -236,8 +241,6 @@ function runTests() {
 
   //console.log("All tests passed!");
 }
-// Run the tests
-runTests();
 
 export function applyTransform(
   context: CanvasRenderingContext2D,

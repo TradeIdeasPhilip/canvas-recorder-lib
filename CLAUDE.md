@@ -103,6 +103,7 @@ e.g. `canvas-recorder-lib/src/glib/path-shape` (the `"./*"` export maps to `dist
 - **A component's default values must never depend on the canvas size.** Save files leave out values equal to a fresh component's (`registryDefault()` in snapshot.ts), so a size-dependent default would load differently later. Set a size-dependent value explicitly, as the Insert button does for a new Video Clip.
 - **Media is read through `fetchMedia()`** (src/local-files.ts), not `fetch()`, so `local:` URLs work everywhere.
 - **Export names must be ASCII.** Rollup truncates names at the first character above U+00FF.
+- **Nothing touches the browser while a module loads:** no `DOMMatrix`, canvas, font building or self-test at the top level. Do it on first use (`??=`). Projects run PathShape and the Fourier math in Node scripts. `npm run build` checks it (`scripts/check-node.mjs`).
 
 ## Coordinate System
 

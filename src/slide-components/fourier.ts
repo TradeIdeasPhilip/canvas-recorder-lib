@@ -558,9 +558,17 @@ export class FourierComponent extends DurationAgnosticComponent {
 
 // Cheap to create:  nothing is computed until a component draws one.
 
-FourierComponent.sources.set("Star", {
-  path: makePolygon(5, 1, undefined, 0).transform(new DOMMatrix().rotate(-90)),
-});
+{
+  let star: PathShape | undefined;
+  FourierComponent.sources.set("Star", {
+    // A getter, so it's made on first use.  DOMMatrix doesn't exist in Node.
+    get path() {
+      return (star ??= makePolygon(5, 1, undefined, 0).transform(
+        new DOMMatrix().rotate(-90),
+      ));
+    },
+  });
+}
 FourierComponent.sources.set("Square", {
   path: "M -1,-1 L 1,-1 L 1,1 L -1,1 Z",
 });

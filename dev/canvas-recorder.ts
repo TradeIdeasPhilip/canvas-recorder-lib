@@ -42,6 +42,7 @@ import {
   Keyframe,
 } from "../src/interpolate.ts";
 import { Lattice, LatticeValue } from "../src/lattice.ts";
+import { checkPanAndZoom } from "../src/glib/transforms.ts";
 import { ArrowValue, interpolateArrow } from "../src/schedule-helper.ts";
 import {
   applyJsonEntry,
@@ -1141,6 +1142,10 @@ addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 });
+
+// The math's self-test, once per page load.  It used to run as transforms.ts loaded, which
+// kept PathShape and everything that uses it out of Node.
+checkPanAndZoom();
 
 // MARK: Wheel over a number
 
