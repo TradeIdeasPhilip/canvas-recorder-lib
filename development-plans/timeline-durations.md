@@ -30,7 +30,7 @@ Added 2026-11-15. Four plans are about time on the timeline, and they should be 
 - This one: how long a thing is, and whether the timeline shows it.
 - [placing-in-time.md](placing-in-time.md): where a thing starts. Required for 1.0, so it's the one to start with.
 - [stretch-vs-extend.md](stretch-vs-extend.md): what dragging an edge does to the keyframes inside.
-- [bridges.md](bridges.md): locking one thing's times to another's.
+- [seamless-transitions.md](seamless-transitions.md): locking one thing's times to another's.
 
 ## Notes
 

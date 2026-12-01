@@ -39,7 +39,7 @@ The user's two ideas: "A simple tex interpreter might have helped there. Or mayb
 
 1. **This isn't a still equation.** Typesetting a matrix again on every frame would be slow, and the widths would jump as the numbers change.
    It needs a layout made once, with **slots** that are filled while drawing: a cell of a fixed size, and a number put in it each frame.
-2. **A slot is a named part of a formula, with a position.** That's the same thing the morph needs (below), and the same as an anchor in [bridges.md](bridges.md). So it's the piece to get right, whichever way the layout is made.
+2. **A slot is a named part of a formula, with a position.** That's the same thing the morph needs (below), and the same as an anchor in [seamless-transitions.md](seamless-transitions.md). So it's the piece to get right, whichever way the layout is made.
 3. **Color and weight for one part** (one matrix, one row) need named parts too.
 
 **The two ideas may be one project (speculation):**

@@ -150,4 +150,4 @@ Allow plus or minus half again. The least certain part is how new handles fit in
 - **Names.** "Move" or "Translate"? The user's words were Translate, Scale and Skew.
 - **Handle clutter,** with several steps on one thing: show only the selected step's handles.
 - **What the Slide's own Transform Info panel becomes,** when the same Slide could also contain steps.
-- **A Fit rectangle whose rectangles are looked up, not typed,** is most of a bridge from one component to another. See [bridges.md](bridges.md).
+- **A Fit rectangle whose rectangles are looked up, not typed,** is most of a seamless transition from one component to another. See [seamless-transitions.md](seamless-transitions.md).

@@ -72,7 +72,7 @@ Then the user reported that the strip works once it's built, and that the job is
 
 - **Drag a block's body to move it.** Its keyframes come along for free, since a component's keyframes are in its own time. That's a fifth operation, "move", next to the four in [stretch-vs-extend.md](stretch-vs-extend.md).
 - **"Right after" is a snap.** A block's edge snaps to its neighbors' edges and to the playhead. The timeline already snaps sound clips to words (`snapPoints`).
-  A lock that keeps holding ("starts when that one ends") needs one component to name another, which is the missing piece in [bridges.md](bridges.md). Later.
+  A lock that keeps holding ("starts when that one ends") needs one component to name another, which is the missing piece in [seamless-transitions.md](seamless-transitions.md). Later.
 - **Insert at the playhead.** A new clip or text starts where the playhead is, not at 0.
 - **A new text hides outside its block.** A component's default can't change, since that would change how old saves load. The Insert button can set the value explicitly, as it does for a new Video Clip's size.
 - **Round the times a drag makes.** Sound clips use `tidyMs()`. The Padding drags don't, which is where 79 360.512 061 366 62 came from.
@@ -107,6 +107,6 @@ About **3–5 days** for B, after the design is agreed.
 
 - [timeline-durations.md](timeline-durations.md): the timeline doesn't always show when things really play.
 - [stretch-vs-extend.md](stretch-vs-extend.md): what dragging an edge should mean.
-- [bridges.md](bridges.md): locking one component's time to another's.
+- [seamless-transitions.md](seamless-transitions.md): locking one component's time to another's.
 - [get-ready-everywhere.md](get-ready-everywhere.md): the red ✕ marks in the same scene, which come from the same wrappers.
 - [release-1.0.md](release-1.0.md), item 5.

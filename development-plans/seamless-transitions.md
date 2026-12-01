@@ -1,4 +1,4 @@
-# Bridges: Animating from One Thing to Another
+# Seamless Transitions: Animating from One Thing to Another
 
 Two things each work by themselves, and the missing piece is the animation between them: this one flies to where that one is.
 
@@ -6,7 +6,8 @@ Two things each work by themselves, and the missing piece is the animation betwe
 This note has the user's thoughts, a review of the Peano video's code, and a proposal that is mostly speculation.
 **The testbed:** the Peano arithmetic video, and a possible successor with multiplication. Not right away, but the user wants to get back to it.
 
-**The name is taken, a little.** In 7-pointed-star, a bridge is the straight line that closes a gap in a path so one Fourier series can draw it, usually transparent: the "invisible bridges" of Bridged Fourier, Bridged Morph and Bridged Path. That's a different thing. If the two ever meet, one needs another name.
+**Renamed (the user, 2026-12-01)** from "Bridges", which 7-pointed-star already used for something else, now being renamed there to "tunnels", because they are hidden connections. A tunnel is the straight line that closes a gap in a path so one Fourier series can draw it, usually transparent, the "invisible bridges" of Bridged Fourier, Bridged Morph and Bridged Path.
+A seamless transition is also more general than the In Series transitions (Slide Left, Cross Fade…), which always run between two neighbors. See "What a seamless transition is", below.
 
 ## The problem (the user, 2026-11-15)
 
@@ -24,8 +25,8 @@ This note has the user's thoughts, a review of the Peano video's code, and a pro
   - A start time and an end time that work well on the timeline.
   - A way to convert those times, to ask the source and the destination for their state at the right moment.
 - **The In Series transitions are too strict for this.** One always starts exactly when the outgoing scene ends, and ends exactly when the next one starts.
-- **A bridge can be a copy, not a move.** In the Peano video the source stays on screen. So the bridge doesn't start when the source ends: it starts at a time of its own.
-  Lock to a component's start or end when that fits, and name a time when it doesn't. Either way, ask the source for its state at the moment the bridge starts.
+- **A seamless transition can be a copy, not a move.** In the Peano video the source stays on screen. So it doesn't start when the source ends: it starts at a time of its own.
+  Lock to a component's start or end when that fits, and name a time when it doesn't. Either way, ask the source for its state at the moment the seamless transition starts.
 
 ## What the Peano video did
 
@@ -41,8 +42,8 @@ Read on 2026-11-15, not run. This is about the "2 + 2 = 4?" scene, lines 1568 to
   - `morphFrom(toAnimate, startFrom, start, end)`: one shape turns into another (`matchShapes()` on `fixCorners()`), and the line width follows. The title's "2" turns into its five pieces, and "Does 0 = 0?" turns into "Yes!".
   - `slideFrom(toAnimate, startFrom, start, end)`: draws the destination piece, shifted back toward the source by an amount that eases to zero. The shift is the distance between the two paths' first points.
   - `slideAndHide(copy, start, end)`: for a piece with nowhere to go. A copy of it drifts up half a line and fades out.
-- **The destination owns the bridge.** A piece isn't drawn at all before its action starts, and it's drawn in place forever after the action ends. The source row is never touched.
-  So every bridge here is a copy, and the screen fills up with the whole proof.
+- **The destination owns the seamless transition.** A piece isn't drawn at all before its action starts, and it's drawn in place forever after the action ends. The source row is never touched.
+  So every seamless transition here is a copy, and the screen fills up with the whole proof.
 - **Both ends hold still.** A row never moves after it lands. So "the source's state at what time?" never came up.
 - **The hole is there from the start.** The next row is laid out in its final form, so the gap where a late piece will land is visible while that piece travels. The user's screenshot shows it: "Does", a gap, then the rest of the row.
 - **Two rounds for each step.** First the pieces that keep their order come straight down. Then the pair that crosses the + travels, a `OnePlus(` and its `)`.
@@ -73,6 +74,7 @@ In "scratch 13" in the vertical video in https://github.com/TradeIdeasPhilip/7-p
 First I draw text using a multi text component and the handwriting effect.
 Then I use a bridged Fourier component to draw the same text, hopefully landing on top of the first.
 (The latter has a slightly thinner line width and sits closer to the user in the z-order.)
+_Note: in 7-pointed-star, "bridged" is the deprecated term, and "tunnel" is its replacement (2026-12-01)._
 
 It was very hard to make the text line up perfectly.
 I adjusted things by hand and eye and got them _close enough_.
@@ -80,7 +82,7 @@ As mentioned elsewhere, I'm not just lining up two controls.
 I'm trying to line up the text in two controls.
 That's part of what this code needs to do.
 
-## What a bridge is (speculation)
+## What a seamless transition is (speculation)
 
 - **The parts:**
   - Something to draw: usually a copy of the destination, or of the source when it has no destination.
@@ -109,11 +111,11 @@ That's part of what this code needs to do.
    - [editor-with-changeable-schedules.md](from-previous-project/editor-with-changeable-schedules.md) asked the same thing for the slide deck: "Maybe names would be better than numbers?!"
    - Needed: a picker in the editor, a rule for two components with one name, and a warning when a name isn't found. That's a state, not an error (CLAUDE.md's "User Errors").
    - The same mechanism could name a moment. [instant-startup.md](from-previous-project/instant-startup.md) points to the `MOMENTS` table in riemann-surfaces-3d, which is named times kept in code.
-3. **Time:** when the bridge runs, and when to sample each end.
+3. **Time:** when the seamless transition runs, and when to sample each end.
    - Locked to the source's end, locked to the destination's start, or a typed time. A copy needs the typed time.
    - It only matters when an end is moving. In the Peano video neither end moves.
    - Locking only works when the components' durations are right, and in 7-pointed-star they often aren't. See [stretch-vs-extend.md](stretch-vs-extend.md) and [timeline-durations.md](timeline-durations.md).
-   - The two ends have their own clocks. The Visual Editor's `startWithin()` already finds a component's start inside the chapter, and a bridge needs the same while drawing.
+   - The two ends have their own clocks. The Visual Editor's `startWithin()` already finds a component's start inside the chapter, and a seamless transition needs the same while drawing.
 
 ## A child that follows the text (the user, 2026-11-29)
 
@@ -142,15 +144,15 @@ They share one clock and one layout, and no name crosses from one component to a
 ## Open questions
 
 - **Copy or move?** If it's a move, who hides the source? The Peano video never hides anything.
-- **The successor.** Multiplication makes a much longer proof. Does the page scroll? That's one more thing moving while bridges are in the air.
+- **The successor.** Multiplication makes a much longer proof. Does the page scroll? That's one more thing moving while pieces are in the air.
 - **Arcs and staggered starts:** see [multi-text-morph.md](multi-text-morph.md).
 - **Other kinds of components.** A rectangle to a rectangle is the easy case. A Fourier shape has its own morph already.
-- **In the Visual Editor:** a bridge is a block on the timeline from its start to its end. How do you pick its two ends? By clicking them?
+- **In the Visual Editor:** a seamless transition is a block on the timeline from its start to its end. How do you pick its two ends? By clicking them?
 
 ## Related
 
 - [multi-text-morph.md](multi-text-morph.md): rewriting one line in place, and the tagged pairing.
 - [transform-editor.md](transform-editor.md): the Fit rectangle step, and how a component reports its transform.
-- [stretch-vs-extend.md](stretch-vs-extend.md): a bridge's own schedules should follow its length.
-- [placing-in-time.md](placing-in-time.md): where a thing starts on the timeline. A bridge locked to another component's start or end needs that settled first.
+- [stretch-vs-extend.md](stretch-vs-extend.md): a seamless transition's own schedules should follow its length.
+- [placing-in-time.md](placing-in-time.md): where a thing starts on the timeline. A seamless transition locked to another component's start or end needs that settled first.
 - [tex-component.md](tex-component.md): morphing between two equations is the same pairing.

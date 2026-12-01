@@ -11,9 +11,9 @@ The user: "that is a huge issue. We should seriously look at extend vs stretch."
 - **Each component's code decides** whether a schedule's times are milliseconds or a share of the duration.
   That wasn't planned. It came from scheduling by hand, long before the Visual Editor: sometimes thinking about how many milliseconds per item look good, and sometimes about how many each item gets to fit the total.
 - **Durations are often wrong in 7-pointed-star.** A star circuit uses only its schedules and ignores its own duration. Many are set to 0, because eight identical blocks from 0 to the parent's end only waste room on the timeline.
-- **A bridge needs them right** ([bridges.md](bridges.md)).
+- **A seamless transition needs them right** ([seamless-transitions.md](seamless-transitions.md)).
   - If the two components' start and end times are right, the user doesn't type them a second time, and they stay in step.
-  - A bridge's own schedule, like a color from red at 0% to blue at 100%, should follow when the bridge's length changes.
+  - A seamless transition's own schedule, like a color from red at 0% to blue at 100%, should follow when its length changes.
 - **Four operations:**
   - **Extend right:** change the duration and nothing else. This is what we do now.
   - **Extend left by n:** add n to the duration, take n off the start time, and add n to every keyframe's time. Everything seen before stays the same. It just starts sooner.
@@ -45,9 +45,9 @@ Checked on 2026-11-15, read, not run:
 1. **Durations change when nobody is dragging.**
    - A duration-agnostic component takes its parent's length.
    - Something in an In Series moves when an earlier sibling changes.
-   - A bridge locked to two components' edges changes length when either one moves.
+   - A seamless transition locked to two components' edges changes length when either one moves.
 
-   Nothing would rewrite the keyframes in those cases. So "always milliseconds, and rewrite on a stretch" can't do the bridge's red-to-blue case.
+   Nothing would rewrite the keyframes in those cases. So "always milliseconds, and rewrite on a stretch" can't do the seamless transition's red-to-blue case.
    For that, the schedule has to be stored as a share of the duration.
 
 2. **So: a unit for each schedule, saved with it.** Milliseconds, or a share of the duration.
@@ -81,7 +81,7 @@ Checked on 2026-11-15, read, not run:
 
 ## Related
 
-- [bridges.md](bridges.md): why durations and shares matter now.
+- [seamless-transitions.md](seamless-transitions.md): why durations and shares matter now.
 - [timeline-durations.md](timeline-durations.md): the timeline doesn't always show when things play.
 - [placing-in-time.md](placing-in-time.md): dragging a block's body, which moves it without changing any keyframe. That one is required for 1.0, so it comes first.
 - [syncing-voiceover.md](from-previous-project/syncing-voiceover.md): the Retime component.

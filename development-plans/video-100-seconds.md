@@ -47,7 +47,7 @@ About 360 words, roughly 1:50 at a brisk pace. Cut the two paragraphs marked _(o
 **"…ask it for a Fourier series and it just stares at you"** (the user, 2026-11-15):
 
 - **The drawing:** a simple line drawing of a face with a blank stare. It's `face.html` in 7-pointed-star.
-- **A first animation exists:** a Fourier series that goes from nothing to the face, made with that project's invisible bridges. "That version was good but rushed."
+- **A first animation exists:** a Fourier series that goes from nothing to the face, made with that project's invisible bridges (being renamed to tunnels, 2026-12-01). "That version was good but rushed."
 - **The timing to aim for:** the animation is big on the screen. On the words "Fourier series" you see a lot of circles. On "stares at you" you see the finished blank stare.
 - "I think we can tweak that animation and make it perfect."
 - The daily 7-pointed-star videos are the test bed for it.

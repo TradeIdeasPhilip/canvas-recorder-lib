@@ -16,7 +16,7 @@ Moving things by hand means working out each position yourself, and the number o
 It's all about replacing one thing with another. Even 2 + 2 blows up quickly, and a follow-up with multiplication would blow up faster and bigger.
 If this works there, it works anywhere.
 
-**Update, later on 2026-11-15:** I read the source, and the review is in [bridges.md](bridges.md).
+**Update, later on 2026-11-15:** I read the source, and the review is in [seamless-transitions.md](seamless-transitions.md).
 The video never makes the layout move. Every row is laid out ahead of time in its final form, with the holes already there, and each piece is copied down from the row above.
 So the Font Width 0 idea below isn't needed for a Peano successor. It's for rewriting one line in place, like a step of algebra.
 What the two share is the pairing by tag, and the traveler.
