@@ -3,6 +3,7 @@
 A reminder, not a plan: how the red ✕ at the start of a video clip was fixed in one place, and where the same fix could go next.
 
 **Status (2026-10-25):** Done for a Video Clip that is a direct child of an In Series. The rest waits for a real case to test with.
+**Fixed for containers (2026-11-30):** `InParallelComponent.getReady()` passes the notice on to every child, so every container built on it does too (Slide, In Series, Multi Text…). A Padding that hides its child before the child's start calls the child's `getReady()` itself. Tested headless with a stand-in clip in the three Scratch 8 shapes (scene › Padding › clip, series › Slide › clip, scene › Padding › In Series › clip). Not yet watched in 7ps.
 **A real case (2026-11-15):** 7-pointed-star's video №8. Reasonably high priority to look at, and probably a small fix (the user). See "The real case" below.
 
 ## What was done

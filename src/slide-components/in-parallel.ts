@@ -103,6 +103,16 @@ export class InParallelComponent implements Showable, ShowableParent {
       child.getFramePromises?.(timeInMs - start, set);
     });
   }
+  /**
+   * Pass the notice on to every child, in the child's own time, the way
+   * getFramePromises() does.  Then a Video Clip inside a Slide inside an In Series
+   * hears it.  See {@link Showable.getReady}.
+   */
+  getReady(timeInMs: number): void {
+    this.children.forEach(({ child, start }) => {
+      child.getReady?.(timeInMs - start);
+    });
+  }
   protected makeNotifyingScalar<T extends "string" | "number">(
     type: T,
     description: string,
@@ -542,6 +552,11 @@ export class PaddingComponent extends InParallelComponent {
       const before = primary ? this.showBeforeScalar.value : "live";
       switch (before) {
         case "hide": {
+          // Not started yet.  This Padding is shown at every time, so nobody else
+          // tells the child.  A Video Clip uses this to decode its first frame early.
+          if (info.options.playSpeed !== "exact") {
+            info.child.getReady?.(timeInMs);
+          }
           return;
         }
         case "freeze": {

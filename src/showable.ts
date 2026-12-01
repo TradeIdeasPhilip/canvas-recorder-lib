@@ -525,7 +525,8 @@ export type Showable = {
    * so anything slow, like decoding a video frame, has to be asked for before it's needed.
    *
    * An In Series (`InSeriesComponent`) calls this on every frame of live playback, for each child that
-   * hasn't started yet.  Never while recording.
+   * hasn't started yet, and so does a Padding that is hiding its child before the child's start.
+   * Never while recording.  Containers built on `InParallelComponent` pass it on to their children.
    * @param timeInMs This object's own time, which is negative:  -2000 means it starts in 2 seconds
    * of the video's time (not the wall clock's).  The object decides how far ahead is worth it.
    */

@@ -638,11 +638,13 @@ export class VideoClipComponent extends ComponentWithLiveDuration {
     super.getFramePromises(timeInMs, set);
   }
   /**
-   * Called by an In Series parent before this clip starts.  Within {@link GET_READY_MS}, open the
+   * Called by its parent before this clip starts.  Within {@link GET_READY_MS}, open the
    * file and start decoding the first frame, the same request show() will make at time 0.
    * Then the first frame is usually ready when it's needed, instead of a red ✕.
    */
-  getReady(timeInMs: number): void {
+  override getReady(timeInMs: number): void {
+    // Its own children, if any, hear it too.
+    super.getReady(timeInMs);
     if (timeInMs < -VideoClipComponent.GET_READY_MS) return;
     // Opens the file, if this is the first time anyone asked.
     if (!this.#getVideoPromise()) return;

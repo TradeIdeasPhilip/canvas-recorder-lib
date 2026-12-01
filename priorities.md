@@ -10,8 +10,7 @@ The whole list. The recommended order is at the end. Each plan is in [developmen
 
 **Look at soon** (the user, 2026-11-15). Each is small:
 
-- **Red ✕ marks in 7-pointed-star's video №8,** more than expected, with phone video in it. Reasonably high priority to look, and probably a small fix.
-  A likely cause, found by reading and not checked: three of that scene's four clips are never told to get ready, because they're inside containers that don't pass the notice on. [get-ready-everywhere.md](development-plans/get-ready-everywhere.md#the-real-case-7-pointed-stars-scratch-8).
+- ~~**Red ✕ marks in 7-pointed-star's video №8.**~~ Fixed 2026-11-30, if the cause was the one expected: containers and Padding now pass `getReady()` on. Check in 7ps. [get-ready-everywhere.md](development-plans/get-ready-everywhere.md).
 - **Smarter default names:** a component with no name makes one, such as a text's first few words, so a scene doesn't have four things called "Video Clip". Reasonably soon. About half a day. [saturday-afternoon.md](development-plans/saturday-afternoon.md#smarter-default-names).
 - **A first Path component, version 1:** stroke one path, typed or pasted in the usual formats, or picked by name, fitted into a rectangle, with color, width, corner style and end style. A small task, sooner rather than later. About half a day. [path-component.md](development-plans/path-component.md).
 - **Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).
