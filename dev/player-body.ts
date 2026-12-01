@@ -497,6 +497,13 @@ export const playerBodyHtml = `
           title="Put the transcripts in the file as a subtitle track, one word at a time as each is spoken, with the line before above it.  Fix the words first with ✎ on a sound clip."
           ><input type="checkbox" id="saveSubtitles" checked /> Subtitles</label
         >
+        <button
+          type="button"
+          id="saveSubtitlesFileBtn"
+          title="Save the same subtitles as a separate .vtt file, for the same start and end as the video.  YouTube ignores the track inside the MP4.  Upload this in YouTube Studio:  Subtitles → Add language → Add → Upload file → With timing."
+        >
+          Save .vtt…
+        </button>
         <span
           id="saveSubtitlesNote"
           style="font-size: 0.85em; color: #555; margin-left: 0.5em"

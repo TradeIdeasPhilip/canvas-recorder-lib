@@ -1779,6 +1779,56 @@ function updateSaveSubtitlesNote(startMs: number, endMs: number): void {
   saveSubtitlesNote.style.color = missing ? "#a06000" : "#555";
 }
 
+/**
+ * The subtitles as a file of their own, for YouTube, which ignores the track inside the MP4.
+ * The times match a video saved from the same start and end:  the file starts at its first
+ * frame, as startRecording() does.
+ */
+getById("saveSubtitlesFileBtn", HTMLButtonElement).addEventListener(
+  "click",
+  async () => {
+    const startMs = (saveStartSecondsInput.valueAsNumber || 0) * 1000;
+    const endMs = (saveEndSecondsInput.valueAsNumber || 0) * 1000;
+    const fileStartMs = (firstFrameAtOrAfter(startMs) * 1000) / FPS;
+    const fileEndMs =
+      fileStartMs + (framesBetween(startMs, endMs) * 1000) / FPS;
+    const text = webVtt(
+      subtitleWords(
+        collectSoundClips(toShow),
+        (source) => readyTranscript(source)?.words,
+      ),
+      fileStartMs,
+      fileEndMs,
+    );
+    if (!text) {
+      saveSubtitlesNote.textContent = "No words to save in that range.";
+      saveSubtitlesNote.style.color = "#a06000";
+      return;
+    }
+    try {
+      const fileHandle = await window.showSaveFilePicker({
+        // The same id as the video, so it opens in the same folder.
+        id: "video-save",
+        suggestedName: "canvas-recording.vtt",
+        types: [
+          { description: "WebVTT subtitles", accept: { "text/vtt": [".vtt"] } },
+        ],
+      });
+      const writable = await fileHandle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      saveSubtitlesNote.textContent = `Saved ${fileHandle.name}.`;
+      saveSubtitlesNote.style.color = "#555";
+    } catch (e) {
+      // Closing the file picker is not an error.
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      console.error("Saving the subtitles failed:", e);
+      saveSubtitlesNote.textContent = `Not saved:  ${e instanceof Error ? e.message : String(e)}`;
+      saveSubtitlesNote.style.color = "red";
+    }
+  },
+);
+
 function setSaveRange(startMs: number, endMs: number): void {
   saveStartSecondsInput.value = (startMs / 1000).toString();
   saveEndSecondsInput.value = (endMs / 1000).toString();

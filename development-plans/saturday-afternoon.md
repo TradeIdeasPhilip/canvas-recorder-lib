@@ -313,7 +313,7 @@ If the gui is displaying the root as selected, then this property should return 
 - **✎ on a sound clip** opens the editor ([transcript-editor.ts](../dev/transcript-editor.ts)). The fixes are saved with the transcript, in IndexedDB (`editTranscript()` in [transcripts.ts](../dev/transcripts.ts)).
 - **💾 Files** replaces everything after "units". Its new **Sync transcripts to file** writes every transcript the video uses, for Claude to check.
 - **The Save dialog's Subtitles checkbox** adds a WebVTT track to the MP4: one cue per word, with the line before above it ([subtitles.ts](../dev/subtitles.ts)).
-- **YouTube probably ignores a subtitle track inside the file.** [closed-captions.md](from-previous-project/closed-captions.md) found nothing saying it reads one. Getting these subtitles onto YouTube means uploading a caption file. That's the next step, if this works.
+- **YouTube ignores the track inside the file,** and so does QuickTime (the user tested it, 2026-11-30). So the Save dialog's **Save .vtt…** writes the same subtitles as a file of their own, for the dialog's start and end, to upload in YouTube Studio. The `.ytt` in [closed-captions.md](from-previous-project/closed-captions.md) is the next step if YouTube shows the `.vtt` badly.
 - **The timing trouble every 30 seconds isn't fixed.** Whisper works in 30-second windows. The editor can fix the words at the seams.
 
 It would be trivial to add a subtitles track to the output.
