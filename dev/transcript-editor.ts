@@ -125,6 +125,10 @@ function formatTime(ms: number): string {
   return `${minutes}:${seconds.toFixed(1).padStart(4, "0")}`;
 }
 
+/** Marks a word that runs from one row onto the next. */
+const SPLIT_ARROW = "→";
+const SPLIT_COLOR = "#ffd400";
+
 /** `text`, cut short with "…" to fit in `width` px, or "" if not even that fits. */
 function fitText(
   context: CanvasRenderingContext2D,
@@ -132,8 +136,10 @@ function fitText(
   width: number,
 ): string {
   if (context.measureText(text).width <= width) return text;
-  for (let length = text.length - 1; length > 0; length--) {
-    const shorter = text.slice(0, length) + "…";
+  // By code point, so a letter like 𝙿 is never cut in half.
+  const letters = Array.from(text);
+  for (let length = letters.length - 1; length > 0; length--) {
+    const shorter = letters.slice(0, length).join("") + "…";
     if (context.measureText(shorter).width <= width) return shorter;
   }
   return "";
@@ -549,14 +555,26 @@ export function openTranscriptEditor(hooks: TranscriptEditorHooks): void {
               ? EDITED_COLOR
               : PLAIN_COLOR;
       ctx.fillRect(x0, top + 1, Math.max(2, x1 - x0), LANE_HEIGHT - 2);
+      // A word cut by the row's edge gets a yellow arrow there, at both
+      // ends of the cut, so it doesn't look like the same word said twice.
+      const middle = top + LANE_HEIGHT / 2;
+      const arrowWidth = ctx.measureText(SPLIT_ARROW).width;
+      const continues = word.endMs > toMs;
+      const continued = word.startMs < fromMs;
+      ctx.fillStyle = SPLIT_COLOR;
+      if (continues) ctx.fillText(SPLIT_ARROW, width - 3 - arrowWidth, middle);
+      if (continued) ctx.fillText(SPLIT_ARROW, 3, middle);
       // The label can run past its word, up to the next word in the same lane.
       const nextInLane = words[i + 2];
-      const limit = Math.min(width, nextInLane ? x(nextInLane.startMs) : width);
-      const textX = Math.max(x0, 0) + 3;
+      const limit = Math.min(
+        continues ? width - 6 - arrowWidth : width,
+        nextInLane ? x(nextInLane.startMs) : width,
+      );
+      const textX = Math.max(x0, 0) + 3 + (continued ? arrowWidth + 3 : 0);
       const text = fitText(ctx, labelOf(word), limit - 3 - textX);
       if (text) {
         ctx.fillStyle = "#fff";
-        ctx.fillText(text, textX, top + LANE_HEIGHT / 2);
+        ctx.fillText(text, textX, middle);
       }
     }
 

@@ -95,6 +95,10 @@ because most of the work is done.
   - But nothing suggests YouTube reads subtitle tracks inside an uploaded file. Its help pages
     only describe uploading caption files.
   - It would only help local players. Optional, and last.
+- **Code in a monospace font (the user, 2026-11-30).** Wanted with the `.ytt` export: going from good to perfect.
+  - Today the user types code in Unicode's math monospace letters, like "𝙿𝚊𝚝𝚑𝚂𝚑𝚊𝚙𝚎.𝚎𝚕𝚕𝚒𝚙𝚜𝚎()", the way markdown uses backquotes. Translators leave those letters alone, and viewers in other languages use the captions a lot.
+  - SRV3 has a font setting for each span (a `<pen>` with `fs`, from memory; check YTSubConverter's notes). So a `.ytt` could show plain ASCII code in a monospace font, which search and screen readers handle better.
+  - But a translator would translate plain text. So maybe both: turn the math letters back into ASCII _and_ use the monospace pen, or keep the math letters. Test what YouTube's auto-translate does with each.
 - **After uploading, don't edit the captions in Studio.** Any change there throws away the
   timing and styling. Fix things here and upload again.
 

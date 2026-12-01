@@ -3792,8 +3792,16 @@ function drawFilesButton(): void {
   const summaries = syncs.map(([, sync]) => sync.summary);
   const action = summaries.includes("action");
   const pending = summaries.includes("pending");
-  filesBtn.textContent = `💾 Files${action ? " ⚠" : pending ? " *" : ""}`;
-  filesBtn.style.background = action ? "#e53935" : pending ? "#ffb74d" : "";
+  filesBtn.textContent = `💾 Files${action ? " ⚠" : ""}`;
+  if (pending && !action) {
+    // Only the asterisk is orange:  an orange button was too distracting.
+    const star = document.createElement("span");
+    star.textContent = " *";
+    star.style.color = "#ef6c00";
+    star.style.fontWeight = "bold";
+    filesBtn.append(star);
+  }
+  filesBtn.style.background = action ? "#e53935" : "";
   filesBtn.style.color = action ? "white" : "";
   filesBtn.title = [
     action

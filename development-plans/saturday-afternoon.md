@@ -94,6 +94,12 @@ It works just like if the user manually created a state in that dialog box.
 
 # Fourier Editor
 
+**For 7-pointed-star, not this library (decided 2026-11-29).** Not done yet. The panel is 7ps's `src/fourier-panel.ts`, so all three items here get done in a 7ps session, in the next round of small improvements:
+
+1. A button that calls `console.table()` on the sorted terms (decided below).
+2. ← and → buttons to jump to the previous or next step.
+3. The bug: "Make Step end at 24" does nothing while playing.
+
 Some of these panels are used in multiple places.
 The 7 pointed stars project has some fourier related components which use that.
 I'd love to see the new changes in that project as soon as I upgrade to use the newest version of this library.
@@ -109,6 +115,10 @@ Related / alternative:
 Add a button to dump the underlying data to the console!
 Simple: Just dump the array of Fourier terms that have already been computed.
 `console.table()` might help.
+
+**Decided (the user, 2026-11-30):** one button that calls `console.table()` on the sorted list of terms. That gives all the information needed, so it replaces showing frequencies in "At the playhead".
+One row per term, in rank order (the number Term Groups uses): rank, frequency, amplitude, phase, and maybe its group and share of the total amplitude.
+The library's Fourier component has no panel of its own yet (`dev/handwriting-panel.ts` is the only "At the playhead" here).
 
 Also, there should be a way to easily jump to the previous or next term.
 When I explicitly set the timing of each term in the step schedule, its easy to jump to a particular step.
