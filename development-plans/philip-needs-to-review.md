@@ -11,7 +11,7 @@ A short punch list of things Claude did that I haven't closely reviewed.
 - Sync transcripts to file suggests `<video>-transcripts.json`. Put it in `properties/`. It's write-only: changes made in the file are overwritten, not read back.
 - The Subtitles checkbox is on by default. The MP4 gets a standard WebVTT track. ffprobe sees the track, but ffmpeg 7.1 can't decode this kind. Not yet seen in a real player.
 - Save dialog → **Save .vtt…** (next to Subtitles): the same cues as the MP4's track, as a file for YouTube Studio (Upload file → With timing). Same start and end as the video. Dialog stays open, so save the MP4 too. Not tried in a browser.
-- Subtitle line rules are guesses ([subtitles.ts](../dev/subtitles.ts)): 42 characters, a 1 s pause or a sentence end starts a new line, and the last line stays 1.5 s.
+- Subtitles are pop-on now ([subtitles.ts](../dev/subtitles.ts)): blocks of up to 2 lines, appearing whole, centered. A line breaks at 42 characters, a 1 s pause or a sentence end; a block ends after 2 lines, a pause or a sentence end, and stays 1.5 s after its last word.
 - Speech Whisper left out (the red `[bracketed]` words) isn't in the subtitles, unless you fix it or press ✓ OK.
 
 ## Small fixes batch (started 2026-11-29, one commit each)

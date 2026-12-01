@@ -4,9 +4,10 @@ import type { TranscriptWord } from "./transcript-align.ts";
 /**
  * Subtitles for a saved video, made from the transcripts of its sound clips.
  *
- * Word by word, the way YouTube shows its own automatic captions:  each word appears as it's
- * spoken, and the line before stays on screen above the one being spoken.  Every change is its
- * own cue, so any player shows it this way, with no styling and no timestamps inside a cue.
+ * Pop-on captions, the usual style for recorded video:  a block of one or two lines appears
+ * all at once when its first word is spoken, and stays up until the next block, or a little
+ * after its last word.  Centered, as is usual.  A block never changes while it's up, so nothing
+ * moves, and a translator (like YouTube's auto-translate) gets whole phrases to work with.
  *
  * See "Transcript Editor" in development-plans/saturday-afternoon.md.
  */
@@ -18,12 +19,14 @@ export type SubtitleWord = {
   readonly endMs: number;
 };
 
-/** A line breaks before it gets longer than this.  About as long as YouTube's own lines. */
+/** A line breaks before it gets longer than this.  42 is a common limit for captions. */
 const MAX_LINE_CHARACTERS = 42;
-/** A silence this long starts a new line. */
+/** A silence this long starts a new line, and a new block. */
 const PAUSE_MS = 1000;
-/** How long the last line stays up after its last word, unless the next line comes sooner. */
+/** How long a block stays up after its last word, unless the next block comes sooner. */
 const HOLD_MS = 1500;
+/** The most lines in one block. */
+const MAX_BLOCK_LINES = 2;
 
 /**
  * Every word the video says, in the video's time, in order.
@@ -62,6 +65,11 @@ export function subtitleWords(
   return result.sort((a, b) => a.startMs - b.startMs);
 }
 
+/** True if this word ends a sentence, like "effect." or "AI?". */
+function endsSentence(word: SubtitleWord): boolean {
+  return /[.?!]["'”’)]*$/.test(word.text);
+}
+
 /** Group the words into lines, breaking at the length limit, a pause, or the end of a sentence. */
 function toLines(words: readonly SubtitleWord[]): SubtitleWord[][] {
   const lines: SubtitleWord[][] = [];
@@ -73,7 +81,7 @@ function toLines(words: readonly SubtitleWord[]): SubtitleWord[][] {
       previous &&
       (length + 1 + word.text.length > MAX_LINE_CHARACTERS ||
         word.startMs - previous.endMs > PAUSE_MS ||
-        /[.?!]["'”’)]*$/.test(previous.text))
+        endsSentence(previous))
     ) {
       lines.push(line);
       line = [];
@@ -93,38 +101,40 @@ type Cue = {
 };
 
 /**
- * One cue for each word:  the line so far, under the previous line when there was no gap.
+ * One cue for each block of up to {@link MAX_BLOCK_LINES} lines.  A pause or the end of a
+ * sentence starts a new block, so a sentence starts at the top of a block.
  * The cues are in order and never overlap.
  */
 function toCues(words: readonly SubtitleWord[]): Cue[] {
-  const lines = toLines(words);
-  const result: Cue[] = [];
-  /** The previous line, while it's still on screen. */
-  let above: string | undefined;
-  for (let l = 0; l < lines.length; l++) {
-    const line = lines[l]!;
-    const nextStart = lines[l + 1]?.[0]!.startMs ?? Infinity;
-    const lineEnd = Math.min(nextStart, line.at(-1)!.endMs + HOLD_MS);
-    for (let i = 0; i < line.length; i++) {
-      const startMs = line[i]!.startMs;
-      const endMs = i + 1 < line.length ? line[i + 1]!.startMs : lineEnd;
-      // Two words at the same moment:  the next cue shows both.
-      if (endMs <= startMs) continue;
-      const spoken = line
-        .slice(0, i + 1)
-        .map((word) => word.text)
-        .join(" ");
-      result.push({
-        startMs,
-        endMs,
-        text: above === undefined ? spoken : `${above}\n${spoken}`,
-      });
+  const blocks: SubtitleWord[][][] = [];
+  for (const line of toLines(words)) {
+    const block = blocks.at(-1);
+    const previous = block?.at(-1)?.at(-1);
+    if (
+      block &&
+      block.length < MAX_BLOCK_LINES &&
+      !endsSentence(previous!) &&
+      line[0]!.startMs - previous!.endMs <= PAUSE_MS
+    ) {
+      block.push(line);
+    } else {
+      blocks.push([line]);
     }
-    // The next line keeps this one above it only if they touch.
-    above =
-      lineEnd >= nextStart
-        ? line.map((word) => word.text).join(" ")
-        : undefined;
+  }
+  const result: Cue[] = [];
+  for (let b = 0; b < blocks.length; b++) {
+    const block = blocks[b]!;
+    const startMs = block[0]![0]!.startMs;
+    const nextStart = blocks[b + 1]?.[0]![0]!.startMs ?? Infinity;
+    const endMs = Math.min(nextStart, block.at(-1)!.at(-1)!.endMs + HOLD_MS);
+    if (endMs <= startMs) continue;
+    result.push({
+      startMs,
+      endMs,
+      text: block
+        .map((line) => line.map((word) => word.text).join(" "))
+        .join("\n"),
+    });
   }
   return result;
 }

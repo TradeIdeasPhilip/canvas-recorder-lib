@@ -501,7 +501,7 @@ export const playerBodyHtml = `
       </table>
       <div style="margin-bottom: 0.6em">
         <label
-          title="Put the transcripts in the file as a subtitle track, one word at a time as each is spoken, with the line before above it.  Fix the words first with ✎ on a sound clip."
+          title="Put the transcripts in the file as a subtitle track:  standard pop-on captions, up to two lines at a time.  Fix the words first with ✎ on a sound clip."
           ><input type="checkbox" id="saveSubtitles" checked /> Subtitles</label
         >
         <button
