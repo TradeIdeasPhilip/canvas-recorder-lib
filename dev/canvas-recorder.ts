@@ -2214,10 +2214,8 @@ const openHistoryDialogBtn = getById("openHistoryDialogBtn", HTMLButtonElement);
 const historyDialog = getById("historyDialog", HTMLDialogElement);
 const historyList = getById("historyList", HTMLUListElement);
 const historyDeleteBtn = getById("historyDeleteBtn", HTMLButtonElement);
-const historyAbandonBtn = getById("historyAbandonBtn", HTMLButtonElement);
-const historySaveBtn = getById("historySaveBtn", HTMLButtonElement);
-const historyOkBtn = getById("historyOkBtn", HTMLButtonElement);
-const historyCancelBtn = getById("historyCancelBtn", HTMLButtonElement);
+const historyDoneBtn = getById("historyDoneBtn", HTMLButtonElement);
+const historyRevertBtn = getById("historyRevertBtn", HTMLButtonElement);
 const historyDialogHint = getById("historyDialogHint", HTMLElement);
 
 // MARK: Rect marker drag state
@@ -4742,17 +4740,48 @@ let _dialogFileRecords: FileRecord[] = [];
 /** Async load state for each filename; populated after the dialog opens. */
 const _dialogFileStates = new Map<string, FileEntryState>();
 
-function _dialogSelectItem(index: number, target: Showable) {
-  if (index < 0 || index >= _dialogItems.length) return;
-  _selectedDialogIndex = index;
+/** What the dialog had selected when it opened, as {@link _dialogItemKey} says it. */
+let _initialItemKey: string | undefined;
 
+/** Names an entry, so it can be found again after the list is rebuilt. */
+function _dialogItemKey(item: DialogListItem | undefined): string | undefined {
+  switch (item?.kind) {
+    case undefined:
+      return undefined;
+    case "ts-defaults":
+      return "ts-defaults";
+    case "db-entry":
+      return `db ${item.entry.timestamp}`;
+    case "file-entry":
+      return `file ${item.fileRecord.filename}`;
+  }
+}
+
+/** True if the selected entry isn't the one loaded when the dialog opened. */
+function _dialogChanged(): boolean {
+  return (
+    _selectedDialogIndex >= 0 &&
+    _dialogItemKey(_dialogItems[_selectedDialogIndex]) !== _initialItemKey
+  );
+}
+
+/** Mark an entry selected in the list, without loading it.  -1 for none. */
+function _highlightDialogItem(index: number): void {
+  _selectedDialogIndex = index;
   for (let i = 0; i < historyList.children.length; i++) {
     historyList.children[i].classList.toggle("selected", i === index);
   }
-
   const item = _dialogItems[index];
   // Top item (index 0) and ts-defaults are never deletable.
-  historyDeleteBtn.disabled = index === 0 || item.kind === "ts-defaults";
+  historyDeleteBtn.disabled =
+    !item || index === 0 || item.kind === "ts-defaults";
+  historyRevertBtn.disabled = !_dialogChanged();
+}
+
+function _dialogSelectItem(index: number, target: Showable) {
+  if (index < 0 || index >= _dialogItems.length) return;
+  _highlightDialogItem(index);
+  const item = _dialogItems[index];
 
   // Preview the selected state
   if (item.kind === "ts-defaults") {
@@ -4768,11 +4797,6 @@ function _dialogSelectItem(index: number, target: Showable) {
   updateComponentEditor(target);
   updateScheduleEditor(target);
   afterStateApplied();
-
-  // The Abandon/Save buttons are no longer used; only Keep is shown.
-  historyOkBtn.hidden = false;
-  historyAbandonBtn.hidden = true;
-  historySaveBtn.hidden = true;
 }
 
 /**
@@ -4971,7 +4995,10 @@ async function openHistoryDialog(target: Showable) {
     }
   }
 
+  _initialItemKey = undefined;
   _rebuildDialogList(target);
+  _initialItemKey = _dialogItemKey(_dialogItems[_selectedDialogIndex]);
+  historyRevertBtn.disabled = true;
   historyDialog.showModal();
   historyList.focus();
 
@@ -5013,35 +5040,32 @@ async function _applyDialogSelection() {
   afterStateApplied();
 }
 
-historyOkBtn.addEventListener("click", () => {
-  void _applyDialogSelection();
-  historyDialog.close();
+// Done and Escape both close, and closing keeps the entry chosen.  Every choice is already
+// on the canvas; this saves it, so a reload brings it back.  Nothing changed, nothing saved.
+historyDoneBtn.addEventListener("click", () => historyDialog.close());
+historyDialog.addEventListener("close", () => {
+  if (_dialogChanged()) void _applyDialogSelection();
 });
-historyAbandonBtn.addEventListener("click", () => {
-  // No longer shown; kept for safety.
-  historyDialog.close();
-});
-historySaveBtn.addEventListener("click", () => {
-  // No longer shown; kept for safety.
-  historyDialog.close();
-});
-historyCancelBtn.addEventListener("click", () => {
-  // Revert to the state before the dialog opened.  The snapshot covers the whole video, so
+historyRevertBtn.addEventListener("click", () => {
+  // Put back the state from before the dialog opened.  The snapshot covers the whole video, so
   // restore the whole video -- a preview may have been scoped to one chapter, but undoing it
   // against `target` alone would apply the root's state to that chapter.
   const target = _historyTarget;
-  if (target) {
-    applyTree(
-      toShow,
-      loadableTree(JSON.parse(_preDialogSnapshotJson) as SerializedFixedChild),
-    );
-    selectedSlideChild = null;
-    activeRootComponentEditor?.resetAll();
-    updateComponentEditor(target);
-    updateScheduleEditor(target);
-    afterStateApplied();
-  }
-  historyDialog.close();
+  if (!target) return;
+  applyTree(
+    toShow,
+    loadableTree(JSON.parse(_preDialogSnapshotJson) as SerializedFixedChild),
+  );
+  selectedSlideChild = null;
+  activeRootComponentEditor?.resetAll();
+  updateComponentEditor(target);
+  updateScheduleEditor(target);
+  afterStateApplied();
+  // Select the entry it came from, without loading it again:  the snapshot is exact.
+  _highlightDialogItem(
+    _dialogItems.findIndex((item) => _dialogItemKey(item) === _initialItemKey),
+  );
+  historyList.focus();
 });
 
 historyDeleteBtn.addEventListener("click", async () => {

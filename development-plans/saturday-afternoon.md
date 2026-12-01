@@ -11,7 +11,9 @@ A dialog whose changes show live should revert the way ✎ Edit Text… does ([d
 
 ### The Load dialog
 
-`historyDialog` in [dev/player-body.ts](../dev/player-body.ts), and its code in [dev/canvas-recorder.ts](../dev/canvas-recorder.ts) (search for `historyCancelBtn`).
+**Done (2026-11-30):** Revert and Done, as below. Revert puts back the state from before (the snapshot, not the entry reloaded), selects its entry, and stays open; it's disabled until another entry is chosen. Done and Escape both close through the dialog's `close` event, which saves the chosen entry only if it's a different one, so opening and closing adds nothing to the history. Keep, Switch & Abandon and Switch & Save are gone. Tested headless.
+
+`historyDialog` in [dev/player-body.ts](../dev/player-body.ts), and its code in [dev/canvas-recorder.ts](../dev/canvas-recorder.ts) (search for `historyRevertBtn`).
 
 - **Today:**
   - Selecting an entry previews it on the canvas.

@@ -51,3 +51,4 @@ Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in
   - **First uses:** "Style Name" on the Text Format's Name and the Text Span's Style, and Rotation's menu shows → ↓ ← ↑. Labels aren't saved: serialization copies only description, type and value.
   - **Not done:** a component's own default name, like "Text". That's for "Smarter default names".
 - `getReady()` now reaches a Video Clip inside a Padding, a Slide or any other container ([in-parallel.ts](../src/slide-components/in-parallel.ts)). Watch 7ps's Scratch 8 for red ✕ marks at the start of the third and fourth clips.
+- Load dialog: **Revert** (stays open, disabled until you pick another entry) and **Done**. Escape = Done. Done keeps the chosen entry, and saves only if it's a different one. Keep and the two hidden buttons are gone.

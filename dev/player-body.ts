@@ -317,14 +317,21 @@ export const playerBodyHtml = `
           🗑 Delete
         </button>
         <div style="flex: 1"></div>
-        <button id="historyAbandonBtn" type="button" hidden>
-          Switch &amp; Abandon
+        <button
+          id="historyRevertBtn"
+          type="button"
+          disabled
+          title="Put back what was loaded when this opened.  The dialog stays open."
+        >
+          Revert
         </button>
-        <button id="historySaveBtn" type="button" hidden>
-          Switch &amp; Save
+        <button
+          id="historyDoneBtn"
+          type="button"
+          title="Close, keeping the entry you chose.  Escape does the same."
+        >
+          Done
         </button>
-        <button id="historyOkBtn" type="button">Keep</button>
-        <button id="historyCancelBtn" type="button">Revert</button>
       </div>
     </dialog>
 

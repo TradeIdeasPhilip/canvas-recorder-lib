@@ -218,7 +218,7 @@ A dialog whose changes show while it's open reverts the way ✎ Edit Text… doe
 - **Done** closes, and so does Escape. Closing is always safe, since every change is already made.
 - Save before the dialog changes anything (the `saveNow` hook), so the History dialog can bring back the state from before it opened.
 
-The Load dialog and the font picker don't work this way yet: see development-plans/saturday-afternoon.md.
+The Load dialog works this way too. The font picker doesn't yet: see development-plans/saturday-afternoon.md.
 
 ## Comments
 
