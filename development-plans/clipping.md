@@ -3,8 +3,14 @@
 A Slide can show its children through a window: anything outside the rectangle isn't drawn.
 It has two jobs: the **visible effect** of a window, and a **smaller off-screen canvas** for any effect that needs one.
 
-**Status (2026-11-14):** Decided, not started. **Priority: reasonably high.**
-It isn't blocking anything, but the user has been thinking about it for their current work on 7-pointed-star.
+**Status (2026-12-02): Built,** as proposed below, for a use case waiting in 7-pointed-star. Not released yet.
+
+- **Clip** ("off" or "rectangle", off by default) and **Clip Rect**, in the parent's coordinates. Both animate. `SLIDE_CLIP_CHOICES` lists the choices.
+- **With Alpha below 1,** the temporary canvas covers only the clip rectangle's pixels, rounded outward, and the clip is applied inside it, so the edge is exact without clipping the composite again. A window a tenth of the screen makes a canvas a tenth the size.
+- **Bad rectangles** (NaN, zero width) draw nothing, and never throw. A negative width works.
+- **The showcase slide "Slide: Clip"** ([slide-clip.ts](../test-project/src/showcase/slide-clip.ts)): a magnifier moving over the picture, a still window whose Clip turns off from 5 s to 7 s, and a window that opens at Alpha 0.7.
+- **Tested headless:** pixels inside and outside, a parent transform, a rotated parent, a Slide inside a Slide, the temporary canvas's size, and that no clip leaks out after the Slide draws.
+- **Not done:** keeping the temporary canvas from frame to frame, snapping the edge to whole pixels, and clipping hit-testing. See "Open questions". The measurement under "Finishing it" was the canvas size, not a timed frame.
 
 ## Decision
 

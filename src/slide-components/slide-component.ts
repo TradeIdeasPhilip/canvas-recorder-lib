@@ -1,5 +1,11 @@
+import { ReadOnlyRect } from "phil-lib/misc";
 import { applyTransform } from "../glib/transforms.ts";
-import { StringScalarInfo, NumberScheduleInfo } from "../schedule-helper.ts";
+import {
+  StringScalarInfo,
+  NumberScheduleInfo,
+  RectangleScheduleInfo,
+  SelectScheduleInfo,
+} from "../schedule-helper.ts";
 import { ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
 import { ShowChildInfo } from "./in-parallel.ts";
@@ -25,6 +31,50 @@ export const TRANSFORM_PLACEHOLDERS = [
 ] as const;
 
 /**
+ * The choices for a {@link SlideComponent}'s Clip.
+ * More shapes, like a path or a mask, would be more entries here.
+ */
+export const SLIDE_CLIP_CHOICES = ["off", "rectangle"] as const;
+export type SlideClip = (typeof SLIDE_CLIP_CHOICES)[number];
+
+/**
+ * Restrict all further drawing to `rect`, until the next `restore()`.
+ * A rectangle with a NaN in it clips away everything.
+ */
+function clipToRect(context: CanvasRenderingContext2D, rect: ReadOnlyRect) {
+  context.beginPath();
+  context.rect(rect.x, rect.y, rect.width, rect.height);
+  context.clip();
+}
+
+/**
+ * The whole device pixels that `rect` can touch, inside the canvas.
+ * @param rect In the coordinates `transform` starts from.
+ * @param transform From `rect`'s coordinates to the canvas's pixels.
+ * @returns Rounded outward, and cut down to the canvas.
+ * The width or height is 0 or NaN when nothing would show.
+ */
+function deviceBounds(
+  rect: ReadOnlyRect,
+  transform: DOMMatrixReadOnly,
+  canvas: { readonly width: number; readonly height: number },
+): ReadOnlyRect {
+  const corners = [
+    [rect.x, rect.y],
+    [rect.x + rect.width, rect.y],
+    [rect.x, rect.y + rect.height],
+    [rect.x + rect.width, rect.y + rect.height],
+  ].map(([x, y]) => transform.transformPoint({ x, y }));
+  const xs = corners.map((point) => point.x);
+  const ys = corners.map((point) => point.y);
+  const left = Math.max(0, Math.floor(Math.min(...xs)));
+  const top = Math.max(0, Math.floor(Math.min(...ys)));
+  const right = Math.min(canvas.width, Math.ceil(Math.max(...xs)));
+  const bottom = Math.min(canvas.height, Math.ceil(Math.max(...ys)));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+/**
  * A slide is a generic container, like `<g>` or `<div>`.
  *
  * The transform is specified as a CSS transform string template.
@@ -34,6 +84,8 @@ export const TRANSFORM_PLACEHOLDERS = [
  *
  * Up to 10 placeholders (𝓐–𝓙) are available.  Unused schedules default
  * to 1 and can be ignored.
+ *
+ * Clip can hide everything outside a rectangle, like a window.  See {@link SlideComponent.clipRectSchedule}.
  *
  * Exported so dev/canvas-recorder.ts can use instanceof for the custom panel.
  */
@@ -45,6 +97,34 @@ export class SlideComponent extends DurationAgnosticComponent {
   );
 
   readonly alphaSchedule = new NumberScheduleInfo("Alpha", 1);
+
+  /**
+   * "rectangle" hides everything outside {@link clipRectSchedule}.
+   * Off by default, so a Slide from before Clip existed draws the same.
+   */
+  readonly clipSchedule = new SelectScheduleInfo<SlideClip, SlideClip>(
+    "Clip",
+    "off",
+    SLIDE_CLIP_CHOICES,
+  );
+
+  /**
+   * The window, when {@link clipSchedule} is "rectangle".
+   *
+   * In the **parent's** coordinates, the same ones the Slide itself is placed in,
+   * applied before the Transform Template.
+   * So the window stays where you put it while the transform zooms or moves what's inside it.
+   *
+   * With Alpha below 1, the temporary canvas only covers this rectangle, not the whole screen.
+   *
+   * The default is a fixed rectangle, not the screen, since a default must never depend on the canvas size.
+   */
+  readonly clipRectSchedule = new RectangleScheduleInfo("Clip Rect", {
+    x: 1,
+    y: 1,
+    width: 6,
+    height: 4,
+  });
 
   readonly placeA = new NumberScheduleInfo("𝓐", 1);
   readonly placeB = new NumberScheduleInfo("𝓑", 1);
@@ -71,6 +151,8 @@ export class SlideComponent extends DurationAgnosticComponent {
       registryKey?: string;
       transformTemplate?: string;
       alpha?: number | readonly TimedKeyframe<number>[];
+      clip?: SlideClip | readonly TimedKeyframe<SlideClip>[];
+      clipRect?: ReadOnlyRect | readonly TimedKeyframe<ReadOnlyRect>[];
       placeA?: number | readonly TimedKeyframe<number>[];
       placeB?: number | readonly TimedKeyframe<number>[];
       placeC?: number | readonly TimedKeyframe<number>[];
@@ -90,6 +172,8 @@ export class SlideComponent extends DurationAgnosticComponent {
       this.transformTemplate.value = initialValues.transformTemplate;
     this.schedules.push(
       this.alphaSchedule,
+      this.clipSchedule,
+      this.clipRectSchedule,
       this.placeA,
       this.placeB,
       this.placeC,
@@ -103,6 +187,10 @@ export class SlideComponent extends DurationAgnosticComponent {
     );
     if (initialValues.alpha !== undefined)
       this.alphaSchedule.set(initialValues.alpha);
+    if (initialValues.clip !== undefined)
+      this.clipSchedule.set(initialValues.clip);
+    if (initialValues.clipRect !== undefined)
+      this.clipRectSchedule.set(initialValues.clipRect);
     if (initialValues.placeA !== undefined)
       this.placeA.set(initialValues.placeA);
     if (initialValues.placeB !== undefined)
@@ -160,22 +248,47 @@ export class SlideComponent extends DurationAgnosticComponent {
       return;
     }
 
+    const clipRect =
+      this.clipSchedule.at(timeInMs) === "rectangle"
+        ? this.clipRectSchedule.at(timeInMs)
+        : undefined;
+
     if (alpha >= 1 || typeof document === "undefined") {
-      // Fully opaque (or CLI fallback): existing path, no temp canvas.
-      const originalTransform = context.getTransform();
-      applyTransform(context, transformMatrix);
-      super.show(options);
-      context.setTransform(originalTransform);
+      // Fully opaque (or CLI fallback): no temp canvas.
+      if (clipRect) {
+        // A clip can only be undone by restore().
+        context.save();
+        clipToRect(context, clipRect);
+        applyTransform(context, transformMatrix);
+        super.show(options);
+        context.restore();
+      } else {
+        const originalTransform = context.getTransform();
+        applyTransform(context, transformMatrix);
+        super.show(options);
+        context.setTransform(originalTransform);
+      }
     } else {
       // Semi-transparent: render children into a temp canvas, then composite.
+      // With a clip, the temp canvas only covers the clip rectangle's pixels.
       const { canvas } = context;
-      const w = canvas.width;
-      const h = canvas.height;
+      const parentTransform = context.getTransform();
+      const area = clipRect
+        ? deviceBounds(clipRect, parentTransform, canvas)
+        : { x: 0, y: 0, width: canvas.width, height: canvas.height };
+      if (!(area.width > 0 && area.height > 0)) return;
       const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = w;
-      tempCanvas.height = h;
+      tempCanvas.width = area.width;
+      tempCanvas.height = area.height;
       const tempCtx = tempCanvas.getContext("2d")!;
-      tempCtx.setTransform(context.getTransform());
+      tempCtx.setTransform(
+        new DOMMatrix()
+          .translateSelf(-area.x, -area.y)
+          .multiplySelf(parentTransform),
+      );
+      if (clipRect) {
+        clipToRect(tempCtx, clipRect);
+      }
       applyTransform(tempCtx, transformMatrix);
       super.show({
         ...options,
@@ -185,7 +298,7 @@ export class SlideComponent extends DurationAgnosticComponent {
       context.save();
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.globalAlpha = alpha;
-      context.drawImage(tempCanvas, 0, 0);
+      context.drawImage(tempCanvas, area.x, area.y);
       context.restore();
     }
   }
