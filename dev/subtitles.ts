@@ -35,6 +35,8 @@ const MAX_BLOCK_LINES = 2;
  * isn't included:  it's nearly always a repeat, a false start or an um.  Editing one in the
  * Transcript Editor makes it a real word.
  *
+ * A word that Whisper split at a hyphen, like "AI" and "-generated", comes out as one word.
+ *
  * @param clips Every sound clip in the video.
  * @param wordsOf A file's words, or undefined if its transcript isn't ready.
  */
@@ -62,7 +64,33 @@ export function subtitleWords(
       });
     }
   }
-  return result.sort((a, b) => a.startMs - b.startMs);
+  return joinHyphenated(result.sort((a, b) => a.startMs - b.startMs));
+}
+
+/**
+ * Whisper writes some hyphenated words as two, like "AI" and "-generated".
+ * Join a word that starts with a hyphen and a letter to the word before it, if that ends in a
+ * letter or a digit.  Not "-5", a number, or a lone "-", or after "degrees.".
+ */
+function joinHyphenated(words: readonly SubtitleWord[]): SubtitleWord[] {
+  const result: SubtitleWord[] = [];
+  for (const word of words) {
+    const previous = result.at(-1);
+    if (
+      previous &&
+      /[\p{L}\p{N}]$/u.test(previous.text) &&
+      /^-\p{L}/u.test(word.text)
+    ) {
+      result[result.length - 1] = {
+        text: previous.text + word.text,
+        startMs: previous.startMs,
+        endMs: Math.max(previous.endMs, word.endMs),
+      };
+    } else {
+      result.push(word);
+    }
+  }
+  return result;
 }
 
 /** True if this word ends a sentence, like "effect." or "AI?". */

@@ -18,7 +18,7 @@ The whole list. The recommended order is at the end. Each plan is in [developmen
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
 
 - **Transcripts, from the first real use** (2026-11-30). Each is small:
-  - #41: a word that starts with a hyphen joins the one before it, so "AI -generated" becomes "AI-generated". Minutes.
+  - ~~#41: a word that starts with a hyphen joins the one before it, so "AI -generated" becomes "AI-generated".~~ Done 2026-12-02, in the subtitles. The Transcript Editor still shows the two halves.
   - #39: point out a cut that joins two half sentences, like "Just one big pile." followed by "Again Check out…".
   - #40: flag a word whose `heard` has more words than its `text`, like speech hidden inside a long "Again".
 - **Name a saved backup,** already under "For 1.0" below. 7ps's console transactions wait on it. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).
