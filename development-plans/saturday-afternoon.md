@@ -96,11 +96,14 @@ It works just like if the user manually created a state in that dialog box.
 
 # Fourier Editor
 
-**For 7-pointed-star, not this library (decided 2026-11-29).** Not done yet. The panel is 7ps's `src/fourier-panel.ts`, so all three items here get done in a 7ps session, in the next round of small improvements:
+**Items 1 and 3 were for 7-pointed-star (decided 2026-11-29), and are done there (2026-12-01).** The panel is 7ps's `src/fourier-panel.ts`.
+**Item 2 came back to this library (2026-12-01), as a general feature:** see [Next and previous](#next-and-previous), below.
 
-1. A button that calls `console.table()` on the sorted terms (decided below).
-2. ← and → buttons to jump to the previous or next step.
-3. The bug: "Make Step end at 24" does nothing while playing.
+1. ~~A button that calls `console.table()` on the sorted terms (decided below).~~ Done in 7ps: "Terms → console", with `termsTable()`.
+2. ← and → buttons to jump to the previous or next step. Now [Next and previous](#next-and-previous).
+3. ~~The bug: "Make Step end at 24" does nothing while playing.~~ Fixed in 7ps.
+   The cause, worth remembering for this library's own panels: the button was in the part of the panel rebuilt whenever the report changed, so every frame while playing.
+   A button replaced between mouse down and mouse up never gets a click. Keep buttons apart from what changes every frame.
 
 Some of these panels are used in multiple places.
 The 7 pointed stars project has some fourier related components which use that.
@@ -137,6 +140,31 @@ I just want the button to go to the nearest boundary, or to iterate through the 
 
 "Make Step end at 24, not 11" This button is effectively disabled while the animation is running.
 It's not grayed out, it just doesn't work.
+
+# Next and previous
+
+**Recorded 2026-12-01, from 7-pointed-star. Not started. Priority not given yet.**
+It started as item 2 of the Fourier Editor, above: ← and → to the previous or next whole Step.
+But integers as the interesting events, with interpolation between, is common to many number schedules, so it belongs here, for every schedule.
+
+**The author also wants next and previous by keyframe** (2026-12-01, not written down before).
+The keyframe buttons in each schedule's row already show where the playhead is, and jump to a keyframe, but only a few rows fit on the screen.
+7ps's `Rescheduler` (in `src/delayed-start-each.ts`) writes two keyframes per step, a start and a stop, so a schedule can have many.
+
+- **Two pairs of buttons, side by side, at the top of each schedule's editor:** ◀ ▶ by keyframe, and ◀ ▶ by whole value.
+  Side by side, so many clicks need no mouse movement, and changing direction needs almost none.
+- **By keyframe:** every schedule, any type. Jump to the previous or next keyframe's time.
+- **By whole value:** number schedules. Jump to the previous or next time the value is an integer. Disable each button when there's nowhere to go, updated each frame.
+  Step is the first use. For most numbers, like a position or a width, integers mean nothing, so probably opt in, with a flag on `ScheduleInfo` like `label`.
+- **How much they overlap:**
+  - Step 0 → 11 over 22 s, two keyframes, the usual case: 2 keyframe stops, 12 whole-value stops. The new pair is what's missing.
+  - A keyframe at each start and end of a step, with holds between (`Rescheduler`): every keyframe is a whole value, and there are about twice as many keyframe stops, the start and end of each hold.
+  - One keyframe at each integer, no holds: the same stops. Maybe hide or merge one pair then. The author: build it, and see how it feels.
+- **A hold is an interval, not a moment.** Which end does "next whole value" land on? Probably where the value arrives going forward, and where it leaves going back.
+- **Finding the time:** between two keyframes, the usual easings only go one way, so a bisection finds when the value crosses an integer, whatever the easing. No formula for each easing.
+  The original note allowed leaving out the unusual ones. Easings that overshoot or bounce can wait.
+- **The same function as an API, for scripts:** 7ps's `development-plans/type-info-for-javascript.md` wants `star1.stepSchedule.getStartTime(2)`,
+  to line a Handwriting Effect up with a Star Circuit's steps without a calculator. It throws when there's no answer, like a schedule with one step.
 
 # Changeable names
 

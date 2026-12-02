@@ -141,6 +141,10 @@ function toCues(words: readonly SubtitleWord[]): Cue[] {
 
 /**
  * A WebVTT file for part of the video.
+ *
+ * Only the words that start in that part are included, and the blocks are made from them alone.
+ * So the last words of the chapter before, still held on screen for a moment, don't show up
+ * at the start of this one.
  * @param fromMs Where the saved file starts, in the video's time.  It becomes 0.
  * @param toMs Where the saved file ends.
  * @returns Undefined if no words are spoken in that time.
@@ -150,8 +154,11 @@ export function webVtt(
   fromMs: number,
   toMs: number,
 ): string | undefined {
+  const inRange = words.filter(
+    (word) => word.startMs >= fromMs && word.startMs < toMs,
+  );
   const cues: string[] = [];
-  for (const cue of toCues(words)) {
+  for (const cue of toCues(inRange)) {
     const startMs = Math.round(Math.max(cue.startMs, fromMs) - fromMs);
     const endMs = Math.round(Math.min(cue.endMs, toMs) - fromMs);
     if (endMs <= startMs) continue;

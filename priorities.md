@@ -2,7 +2,7 @@
 
 The whole list. The recommended order is at the end. Each plan is in [development-plans/](development-plans/).
 
-**Last updated 2026-11-15.**
+**Last updated 2026-12-02.**
 
 **Done:** item 30, the bug that lost work, shipped in 0.7.4. `samplesToFourier()` leaving out the center shipped in 0.8.0.
 
@@ -14,6 +14,17 @@ The whole list. The recommended order is at the end. Each plan is in [developmen
 - **Smarter default names:** a component with no name makes one, such as a text's first few words, so a scene doesn't have four things called "Video Clip". Reasonably soon. About half a day. [saturday-afternoon.md](development-plans/saturday-afternoon.md#smarter-default-names).
 - **A first Path component, version 1:** stroke one path, typed or pasted in the usual formats, or picked by name, fitted into a rectangle, with color, width, corner style and end style. A small task, sooner rather than later. About half a day. [path-component.md](development-plans/path-component.md).
 - **Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).
+
+**Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
+
+- **Transcripts, from the first real use** (2026-11-30). Each is small:
+  - #41: a word that starts with a hyphen joins the one before it, so "AI -generated" becomes "AI-generated". Minutes.
+  - #39: point out a cut that joins two half sentences, like "Just one big pile." followed by "Again Check out…".
+  - #40: flag a word whose `heard` has more words than its `text`, like speech hidden inside a long "Again".
+- **Name a saved backup,** already under "For 1.0" below. 7ps's console transactions wait on it. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).
+- **Next and previous buttons on each schedule,** under "Features" below.
+- **#42: a restore leaves the console holding dead components.** Cmd+Z, Load and Revert rebuild every replaceable child, so a `const c = …` from before points at nothing on screen. Found by reading, not seen yet. Needs a choice of fix.
+- **Bigger API items:** #8 Fourier into any rectangle, #13 the multi-color Fourier's two copied functions, #20 a menu for a project with several videos. #35, `dump()` for quick scripts, isn't ready to move here yet.
 
 **For 1.0** ([release-1.0.md](development-plans/release-1.0.md)). The breaking changes are all small. Item 5 is the large one.
 
@@ -41,7 +52,7 @@ The whole list. The recommended order is at the end. Each plan is in [developmen
 
 **Features:**
 
-- **Clipping in the Slide component:** a rectangle first, not general clipping and masking. Reasonably high priority, raised 2026-11-14, for zooming into a spot on a star circuit in 7-pointed-star without taking over the screen. [clipping.md](development-plans/clipping.md).
+- **Clipping in the Slide component:** built 2026-12-02, not released yet: Clip and Clip Rect, a rectangle. General clipping and masking later. Reasonably high priority, raised 2026-11-14, for zooming into a spot on a star circuit in 7-pointed-star without taking over the screen. [clipping.md](development-plans/clipping.md).
 - **Simple Video Editor projects:** New, Open, Save As, the file name always showing, and a separate history and size for each video. Raised 2026-11-09, as that editor's first priority ([simple-video-editor.md](development-plans/simple-video-editor.md)).
 - **One slide per window** ([multi-window-sync.md](development-plans/multi-window-sync.md)). Raised 2026-11-08.
 - **Putting the GUI back after a Vite reload**, including fixing the bug where the restore runs before the saved tree loads.
@@ -50,6 +61,8 @@ The whole list. The recommended order is at the end. Each plan is in [developmen
 - **Multi Text morph:** replace one piece of a Multi Text with another, with the layout making room (a piece at Font Width 0 is a hole) and a traveler moving between the holes. Not urgent, not before 1.0, but don't lose it. It's for rewriting one line in place. The Peano video turned out not to need it (seamless-transitions.md). [multi-text-morph.md](development-plans/multi-text-morph.md). About 3–5 days, starting with a 2–3 hour prototype.
 - **A TeX component:** paste TeX, get typeset math drawn as filled paths. After 1.0, self-contained. Worth having for still equations alone, even with no morphing (the user, 2026-11-15). A real use case: the matrices in the unfinished SoME5 video, which took about 525 lines by hand. That case has live numbers, and may be better served by a small formula layout of our own. [tex-component.md](development-plans/tex-component.md). About 3–5 days, starting with a spike.
 - **A simple SVG Path component, with an editor:** after the first Path component above. Show one path from an Inkscape file (a picker for finding it, saved into the project), then small in-place edits: drag the curve, drag a node, add and delete a node. Not a replacement for Inkscape. Priority not given yet. [svg-path-component.md](development-plans/svg-path-component.md). About 3–4 days to show a path from a file, and 3–5 more for the editor. The path parser is the risk: it doesn't read arcs yet.
+
+- **Next and previous buttons on each schedule:** by keyframe, and for numbers like Step, by whole value, side by side at the top of the schedule. Recorded 2026-12-01, from 7-pointed-star. Priority not given yet. [saturday-afternoon.md](development-plans/saturday-afternoon.md#next-and-previous).
 
 - **Captions for YouTube:** done, as a `.vtt` with standard pop-on captions (2026-11-30). Still wanted: code in a monospace font, which needs a `.ytt`. No rush: good to perfect (the user, 2026-11-30). [closed-captions.md](development-plans/from-previous-project/closed-captions.md#the-key-finding-youtubes-own-format-does-word-by-word).
 
