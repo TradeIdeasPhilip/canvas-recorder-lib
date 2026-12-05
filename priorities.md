@@ -2,7 +2,7 @@
 
 The whole list. The recommended order is at the end. Each plan is in [development-plans/](development-plans/).
 
-**Last updated 2026-12-04.**
+**Last updated 2026-12-05.**
 
 **Done:** item 30, the bug that lost work, shipped in 0.7.4. `samplesToFourier()` leaving out the center shipped in 0.8.0.
 
@@ -20,6 +20,10 @@ The hard part is deciding how it should look, so the first step is the design, n
 - ~~**A first Path component, version 1:** stroke one path, typed or pasted in the usual formats, or picked by name, fitted into a rectangle, with color, width, corner style and end style. A small task, sooner rather than later. About half a day. [path-component.md](development-plans/path-component.md).~~ Done 2026-12-04.
 - ~~**Show the playhead on the timeline:** after zooming and panning, one click brings the playhead back into view. Today that takes play, then pause. A button above the timeline, probably centering it and showing which side it's on. Raised 2026-12-02. About an hour. [saturday-afternoon.md](development-plans/saturday-afternoon.md#show-the-playhead-on-the-timeline).~~ Done 2026-12-04.
 - ~~**Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).~~ Done 2026-12-04.
+
+**For the next round of fixes** (the user, 2026-12-05):
+
+- **Two kinds of "Record" in the bottom-left quadrant.** 🎙 Record mode (`#recordModeBtn`, the voice recorder's button and panel) sits just above Record and Save Video, Stop Recording and Record Just Sound (`#startRecording`, `#cancelRecording`, `#recordJustSound` in [dev/player-body.ts](dev/player-body.ts)), which save the video and have nothing to do with it. Rename one group or the other. The new names aren't decided yet. Small once they are.
 
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
 
