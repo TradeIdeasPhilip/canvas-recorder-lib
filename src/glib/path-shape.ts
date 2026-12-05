@@ -1387,6 +1387,58 @@ export type FullBBox = { x: Required<MinMax>; y: Required<MinMax> };
  * If you need to append commands one at a time, consider a `PathBuilder` object.
  * If you wan to make more complicated changes, work on an array of `Command` objects.
  */
+// MARK: Glitch warnings
+
+/** The current call to {@link PathShape.glitchFreeParametric}:  how bad it was. */
+const glitches = {
+  /** How deep the fixes went.  0 means nothing needed fixing. */
+  deepest: 0,
+  /** How many segments it couldn't fix, and drew as straight lines. */
+  givenUp: 0,
+};
+
+/** The worst path reported so far, for `"new high"`. */
+const worstGlitches = { deepest: 0, givenUp: 0 };
+
+/** A fix this deep is worth a warning, even when it worked. */
+const DEEP_GLITCH_FIX = 3;
+
+/**
+ * Which paths {@link PathShape.glitchFreeParametric} warns about, on the console:  those whose
+ * fixes went {@link DEEP_GLITCH_FIX} levels deep, or that it couldn't fix.
+ * Set `philDebug.glitchWarnings` to change it.
+ * * `"new high"`, the default:  only a path worse than any before it.  Deeper is worse, and then
+ *   more segments given up on.  Zooming far into a Fourier animation makes the same glitches
+ *   every frame.
+ * * `"all"`:  every one.
+ * * `"off"`:  none.
+ */
+export type GlitchWarnings = "new high" | "all" | "off";
+
+function reportGlitches(segments: number): void {
+  const { deepest, givenUp } = glitches;
+  if (deepest < DEEP_GLITCH_FIX) return;
+  const setting: unknown = philDebug.glitchWarnings;
+  const mode: GlitchWarnings =
+    setting === "all" || setting === "off" ? setting : "new high";
+  if (mode === "off") return;
+  const newHigh =
+    deepest > worstGlitches.deepest ||
+    (deepest === worstGlitches.deepest && givenUp > worstGlitches.givenUp);
+  if (mode === "new high" && !newHigh) return;
+  if (newHigh) Object.assign(worstGlitches, glitches);
+  const what =
+    givenUp === 0
+      ? `fixed every glitch in a path of about ${segments} segments, but it took ${deepest} levels of fixes.`
+      : `couldn't fix ${givenUp} ${givenUp === 1 ? "segment" : "segments"} of a path of about ${segments}, and drew ${givenUp === 1 ? "it" : "them"} as straight lines.`;
+  console.warn(
+    `PathShape.glitchFreeParametric() ${what}` +
+      (mode === "new high" ? "  The worst so far." : "") +
+      "  More segments may help.\n" +
+      `philDebug.glitchWarnings = "all" shows every path like this, "off" none, and "new high" (the default) only a new worst.`,
+  );
+}
+
 export class PathShape {
   static readonly EMPTY = new this([]);
   /**
@@ -2004,16 +2056,21 @@ export class PathShape {
    * In exchange for this, you don't know for certain how many segments will be in the path.
    * We start with the requested number, then add more as necessary to patch the glitches.
    * This would cause a problem for interpolation.
+   *
+   * A glitch it can't fix is drawn as a straight line, with a warning on the console.
+   * `philDebug.glitchWarnings` says which paths to warn about:  see {@link GlitchWarnings}.
    * @param f The function to turn into a path.
    * @param initialSegments The ideal numbers of segments in the path.
    * @returns A new path approximating the function, f.
-   * Or `undefined` to say we gave up.
    */
   static glitchFreeParametric(
     f: ParametricFunction,
     initialSegments: number,
   ): PathShape {
+    glitches.deepest = 0;
+    glitches.givenUp = 0;
     const result = this.#glitchFreeParametric(f, initialSegments, 0);
+    reportGlitches(initialSegments);
     return assertNonNullable(result);
   }
   /**
@@ -2029,12 +2086,9 @@ export class PathShape {
     initialSegments: number,
     recursionCount: number,
   ): PathShape | undefined {
-    if (recursionCount > 2) {
-      console.log(recursionCount);
-    }
+    glitches.deepest = Math.max(glitches.deepest, recursionCount);
     if (recursionCount >= 4) {
       // Avoid an infinite loop / stack overflow.
-      console.log("⚝");
       return undefined;
     }
     const firstTry = this.parametric(f, initialSegments);
@@ -2095,6 +2149,7 @@ export class PathShape {
           const segmentInfo = commands[index];
           const { x0, y0, x, y } = segmentInfo.command;
           segmentInfo.command = QCommand.line4(x0, y0, x, y);
+          glitches.givenUp++;
           index++;
         } else {
           //

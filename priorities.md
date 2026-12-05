@@ -77,7 +77,7 @@ The hard part is deciding how it should look, so the first step is the design, n
 
 **Glitch-free parametric paths** ([glitch-free-parametric.md](development-plans/glitch-free-parametric.md)), raised 2026-12-03, neither one urgent:
 
-- **Fewer warnings:** zooming in on a Fourier floods the console. A `philDebug` setting, reporting by default only a new worst case, with a message that says how to see more or less. An hour or two.
+- ~~**Fewer warnings:** zooming in on a Fourier floods the console. A `philDebug` setting, reporting by default only a new worst case, with a message that says how to see more or less. An hour or two.~~ Done 2026-12-04.
 - **A closer look, someday:** 7ps's Scratch 27 tall, zoomed far in, is the test case. A few glitches may have shown through. The segment count is capped at frequency 110, which may be the cause.
 
 **A video about the library:** "canvas-recorder-lib in 100 seconds". A first script exists, and the user wants to do it right. No date. [video-100-seconds.md](development-plans/video-100-seconds.md).

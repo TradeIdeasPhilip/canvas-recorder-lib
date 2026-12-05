@@ -2,12 +2,16 @@
 
 `PathShape.glitchFreeParametric()` in [path-shape.ts](../src/glib/path-shape.ts), which draws every Fourier animation.
 
-**Status (2026-12-03):** Recorded, nothing built. Not a high priority.
+**Status (2026-12-04):** The warnings are built (below). The closer look isn't. Not a high priority.
 The user: "I think about improving it from time to time, but it works pretty well and may be good enough."
 
 How it works, and where the glitches come from: [review-2026-11.md](review-2026-11.md#glitch-free-parametric-paths). A related idea: [analytic-derivatives.md](analytic-derivatives.md).
 
 ## Too many warnings
+
+**Built 2026-12-04,** as sketched below, with one change: a "level" is how deep the fixes went, then how many segments it gave up on.
+The old `3` was a fix three levels deep that worked, and `⚝` was a fourth level, which means giving up. Both are warnings now, ranked that way.
+`philDebug.glitchWarnings` is `"new high"` (the default), `"all"` or `"off"`. See `GlitchWarnings` in [path-shape.ts](../src/glib/path-shape.ts).
 
 The user, 2026-12-03, on 7-pointed-star's Scratch 27 tall: zooming way in on the smallest terms "is causing a lot of warnings from the glitch free parametric code."
 
