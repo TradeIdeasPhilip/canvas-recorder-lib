@@ -1,6 +1,7 @@
 import { BinaryInserter } from "../binary-search.ts";
 import {
   ComponentOptions,
+  displayName,
   readComponentOptions,
   Scalar,
   ScalarInfo,
@@ -464,6 +465,11 @@ export type AtEnd = "hide" | "freeze" | "live";
  */
 export class PaddingComponent extends InParallelComponent {
   readonly registryKey: string = "Padding";
+  /** Its child's name, as the timeline already shows it.  See {@link Showable.madeName}. */
+  madeName(): string | undefined {
+    const child = this.children[0]?.child;
+    return child && displayName(child);
+  }
   protected override recomputeDuration(
     children: Mutable<ParallelChildInfo>[],
   ): number {

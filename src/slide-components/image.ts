@@ -3,7 +3,12 @@ import {
   StringScheduleInfo,
   RectangleScheduleInfo,
 } from "../schedule-helper.ts";
-import { ComponentOptions, Showable, ShowOptions } from "../showable.ts";
+import {
+  ComponentOptions,
+  fileBaseName,
+  Showable,
+  ShowOptions,
+} from "../showable.ts";
 import { SingleImage, SlowImage } from "../slow-image-sources.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 
@@ -19,6 +24,10 @@ import { TimedKeyframe } from "../interpolate.ts";
  */
 export class SingleImageComponent implements Showable {
   readonly registryKey: string;
+  /** The file's name, at the first keyframe.  See {@link Showable.madeName}. */
+  madeName(): string {
+    return fileBaseName(this.urlSchedule.at(0));
+  }
   readonly urlSchedule = new StringScheduleInfo("URL", "");
   readonly destRectSchedule = new RectangleScheduleInfo("Dest Rect", {
     x: 1,

@@ -23,6 +23,8 @@ import {
 } from "mediabunny";
 import {
   choiceLabel,
+  defaultName,
+  displayName,
   EditorPanel,
   EditorPanelAPI,
   propertyLabel,
@@ -2006,7 +2008,7 @@ function dump(
   const end = Math.min(start + current.duration, limit);
   const info: ShowableTree = {
     prefix,
-    description: current.userEditableDescription ?? current.description,
+    description: displayName(current),
     start,
     end,
     parent,
@@ -2079,7 +2081,10 @@ function currentRoot(): Showable | undefined {
  */
 type ChapterPathStep = { readonly index: number; readonly name: string };
 
-/** The name the chapter `<select>` shows. */
+/**
+ * The name a chapter is found again by, after the tree changes.  Never a made name
+ * ({@link displayName}), which can change with any edit.
+ */
 function chapterName(showable: Showable): string {
   return showable.userEditableDescription ?? showable.description;
 }
@@ -2430,8 +2435,7 @@ function componentTimeMs(component: Showable): number {
 function panelFailed(active: ActivePanel, reason: unknown): void {
   console.error(reason);
   active.live = false;
-  const name =
-    active.component.userEditableDescription ?? active.component.description;
+  const name = displayName(active.component);
   const line = document.createElement("div");
   line.style.cssText = "color:#b00;margin-bottom:0.4em";
   line.textContent = `✗ A panel for "${name}" failed:  ${String(reason)}`;
@@ -3168,16 +3172,14 @@ function _buildTimelineBlocks(selectable: Showable): TimelineBlock[] {
   ): void {
     for (const { child, start: childStart } of children) {
       const absoluteStart = offset + childStart;
-      // Capture label before instanceof narrowing removes userEditableDescription from the type.
-      const label = child.userEditableDescription ?? child.description;
+      const label = displayName(child);
 
       if (child instanceof PaddingComponent) {
         const primaryChild = child.children?.[0]?.child;
         if (!primaryChild || seen.has(primaryChild)) continue;
         seen.add(primaryChild);
         seen.add(child);
-        const primaryLabel =
-          primaryChild.userEditableDescription ?? primaryChild.description;
+        const primaryLabel = displayName(primaryChild);
         const blockLabel = primaryLabel || label;
         const paddedStart = () => absoluteStart + child.initialTimeScalar.value;
         const durationAgnosticChild =
@@ -4672,6 +4674,45 @@ function markDirty(): void {
   if (_autosaveTimer !== null) clearTimeout(_autosaveTimer);
   _autosaveTimer = setTimeout(_autosaveAllDirty, 5000);
   jsonSync.refreshStatus();
+  scheduleNamesRefresh();
+}
+
+// MARK: Made names
+
+/** Every name shown in the whole video, as one string, as of the last refresh.  Null before the first. */
+let shownNames: string | null = null;
+let namesTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Every name {@link displayName} gives, from `showable` down, as one string, to compare. */
+function allDisplayNames(showable: Showable): string {
+  const names: string[] = [];
+  const walk = (current: Showable) => {
+    names.push(displayName(current));
+    for (const { child } of current.children ?? []) walk(child);
+  };
+  walk(showable);
+  return names.join("\n");
+}
+
+/**
+ * After an edit, show the names that changed with it:  a component with no name of its own
+ * shows one made from what's inside ({@link Showable.madeName}), like a text's first words.
+ *
+ * A moment after the last edit, so typing doesn't rebuild the tree on every key, and only when
+ * a name really changed.  The same rebuild the Name box does.
+ */
+function scheduleNamesRefresh(): void {
+  if (namesTimer !== null) clearTimeout(namesTimer);
+  namesTimer = setTimeout(() => {
+    namesTimer = null;
+    const names = allDisplayNames(toShow);
+    if (names === shownNames) return;
+    shownNames = names;
+    const root = currentSaveTarget();
+    if (root) updateComponentEditor(root);
+    refreshTimeline();
+    scheduleChapterRefresh();
+  }, 300);
 }
 
 /**
@@ -6196,8 +6237,7 @@ function updateComponentEditor(selectable: Showable) {
 
       const editBtn = document.createElement("button");
       editBtn.type = "button";
-      editBtn.textContent =
-        "✎ " + (child.userEditableDescription ?? child.description);
+      editBtn.textContent = "✎ " + displayName(child);
       editBtn.style.cssText = "flex:1;text-align:left";
       if (child === selectedSlideChild) editBtn.style.fontWeight = "bold";
       editBtn.addEventListener("click", () => {
@@ -6309,7 +6349,7 @@ function updateComponentEditor(selectable: Showable) {
         const pasteIntoBtn = document.createElement("button");
         pasteIntoBtn.type = "button";
         pasteIntoBtn.textContent = "📋 → 🖥️";
-        pasteIntoBtn.title = `Paste into "${child.userEditableDescription ?? child.description}"`;
+        pasteIntoBtn.title = `Paste into "${displayName(child)}"`;
         pasteIntoBtn.addEventListener("click", () =>
           pasteInto(child, selectable),
         );
@@ -6330,8 +6370,7 @@ function updateComponentEditor(selectable: Showable) {
 
   const rootEditBtn = document.createElement("button");
   rootEditBtn.type = "button";
-  rootEditBtn.textContent =
-    "✎ " + (selectable.userEditableDescription ?? selectable.description);
+  rootEditBtn.textContent = "✎ " + displayName(selectable);
   rootEditBtn.style.cssText = "flex:1;text-align:left";
   if (selectedSlideChild === null) rootEditBtn.style.fontWeight = "bold";
   rootEditBtn.addEventListener("click", () => {
@@ -6359,7 +6398,7 @@ function updateComponentEditor(selectable: Showable) {
   const rootPasteBtn = document.createElement("button");
   rootPasteBtn.type = "button";
   rootPasteBtn.textContent = "📋 → 🖥️";
-  rootPasteBtn.title = `Paste into "${selectable.userEditableDescription ?? selectable.description}"`;
+  rootPasteBtn.title = `Paste into "${displayName(selectable)}"`;
   rootPasteBtn.addEventListener("click", () =>
     pasteInto(selectable as Showable, selectable),
   );
@@ -6384,8 +6423,6 @@ function updateComponentEditor(selectable: Showable) {
       : selectedSlideChild.replaceableComponents !== undefined
         ? selectedSlideChild
         : null;
-  const displayName = (s: Showable) =>
-    s.userEditableDescription ?? s.description;
 
   const toolbar = document.createElement("div");
   toolbar.className = "components-toolbar";
@@ -6676,7 +6713,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
       }
       const json = transcriptJson(transcript, {
         clip,
-        ownerName: selectable.userEditableDescription ?? selectable.description,
+        ownerName: displayName(selectable),
         startsInVideoMs: selfStartMs + clip.startMsIntoScene,
         lengthMs: soundClipLengthMs(clip),
       });
@@ -6970,7 +7007,7 @@ function buildNameSection(selectable: Showable): HTMLElement {
   const input = document.createElement("input");
   input.type = "text";
   input.style.cssText = "flex:1;min-width:0";
-  input.placeholder = selectable.description;
+  input.placeholder = defaultName(selectable);
   input.value = selectable.userEditableDescription ?? "";
 
   const resetBtn = document.createElement("button");

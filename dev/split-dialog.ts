@@ -4,6 +4,7 @@ import {
   crossesSplit,
   SoundLength,
 } from "../src/slide-components/split-video-clip.ts";
+import { displayName } from "../src/showable.ts";
 import { VideoClipComponent } from "../src/slide-components/video-clip.ts";
 import type { TranscriptWord } from "./transcript-align.ts";
 
@@ -67,7 +68,7 @@ export function askHowToSplit(options: {
   hint.style.cssText =
     "margin-bottom:0.8em;font-size:0.85em;color:#555;font-style:italic";
   hint.textContent =
-    `"${clip.userEditableDescription ?? clip.description}" is ${seconds(clip.duration)} long.  ` +
+    `"${displayName(clip)}" is ${seconds(clip.duration)} long.  ` +
     "Right after a split, with both pieces kept, nothing looks or sounds different.";
 
   // MARK: Where

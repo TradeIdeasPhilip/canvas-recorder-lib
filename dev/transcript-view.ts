@@ -1,3 +1,4 @@
+import { displayName } from "../src/showable.ts";
 import type { Showable, SoundClip } from "../src/showable.ts";
 import { type TranscriptWord, wordFlag } from "./transcript-align.ts";
 
@@ -105,8 +106,7 @@ function describe(view: Omit<ViewWord, "element">): string {
       : word.timing === "whisper"
         ? "Whisper's word and Whisper's rough times"
         : "Whisper's word, timed by the letter model";
-  const owner =
-    target.owner.userEditableDescription ?? target.owner.description;
+  const owner = displayName(target.owner);
   const flag = wordFlag(word);
   return [
     `“${word.text}”  ${played ? "" : "(not played:  trimmed or cut out)"}`.trim(),
@@ -409,8 +409,7 @@ export class TranscriptView {
       section.className = "tv-clip";
       const head = document.createElement("div");
       head.className = "tv-clip-head";
-      const owner =
-        target.owner.userEditableDescription ?? target.owner.description;
+      const owner = displayName(target.owner);
       const name =
         target.clip.notes ||
         decodeURIComponent(target.clip.source.split("/").pop() ?? "");

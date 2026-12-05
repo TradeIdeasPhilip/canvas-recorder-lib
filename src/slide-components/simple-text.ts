@@ -19,7 +19,7 @@ import {
   NumberScheduleInfo,
   SelectScheduleInfo,
 } from "../schedule-helper.ts";
-import { ShowOptions } from "../showable.ts";
+import { firstWords, ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 import { Font } from "../glib/letters-base.ts";
@@ -35,6 +35,10 @@ type CachedFont = {
 
 export class TextComponent extends DurationAgnosticComponent {
   readonly registryKey: string;
+  /** The text's first few words, at its first keyframe.  See {@link Showable.madeName}. */
+  madeName(): string {
+    return firstWords(this.textSchedule.at(0));
+  }
   readonly colorSchedule = new ColorScheduleInfo("Color", "#888");
   readonly rectSchedule = new RectangleScheduleInfo("Rect", {
     x: 2,

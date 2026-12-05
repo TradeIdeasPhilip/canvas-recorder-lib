@@ -14,7 +14,7 @@ import {
 import { ComponentWithLiveDuration } from "./live-duration.ts";
 import { ReadOnlyRect } from "phil-lib/misc";
 import { RectangleScheduleInfo } from "../schedule-helper.ts";
-import { Scalar, ShowOptions, SoundClip } from "../showable.ts";
+import { fileBaseName, Scalar, ShowOptions, SoundClip } from "../showable.ts";
 import { SlowImage } from "../slow-image-sources.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 import { debugLog } from "../debug-log.ts";
@@ -475,6 +475,22 @@ async function openVideo(url: string): Promise<OpenVideo> {
 }
 
 export class VideoClipComponent extends ComponentWithLiveDuration {
+  /**
+   * The file's name, and the part of it this clip plays, like "talk 12.3–45.6", so the pieces
+   * of a split clip have different names.  See {@link Showable.madeName}.
+   */
+  madeName(): string | undefined {
+    const file = fileBaseName(this.urlScalar.value);
+    if (file === "") return undefined;
+    const time = (ms: number) => {
+      const seconds = Math.round(ms / 100) / 10;
+      if (seconds < 60) return String(seconds);
+      const minutes = Math.floor(seconds / 60);
+      const rest = Math.round((seconds - minutes * 60) * 10) / 10;
+      return `${minutes}:${rest < 10 ? "0" : ""}${rest}`;
+    };
+    return `${file} ${time(this.startMsIntoClipScalar.value)}–${time(this.endMsIntoClipScalar.value)}`;
+  }
   /**
    * How far off (ms) a live-mode "close enough" frame can be before show()
    * marks it visually.  Below this, the frame is used silently -- ordinary

@@ -7,7 +7,7 @@ import {
   SelectScheduleInfo,
   StringScheduleInfo,
 } from "../schedule-helper.ts";
-import { ShowOptions } from "../showable.ts";
+import { firstWords, ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 
@@ -95,6 +95,10 @@ function getLocalFontFamilies(): Promise<Set<string>> {
  */
 export class TraditionalTextComponent extends DurationAgnosticComponent {
   readonly registryKey: string;
+  /** The text's first few words, at its first keyframe.  See {@link Showable.madeName}. */
+  madeName(): string {
+    return firstWords(this.textSchedule.at(0));
+  }
   /**
    * What to display.
    */

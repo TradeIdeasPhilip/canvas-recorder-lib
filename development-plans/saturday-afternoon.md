@@ -51,6 +51,11 @@ A Text Format's properties start with two called "Name": the component's own, wh
 
 ## Smarter default names
 
+**Built 2026-12-04.** `madeName()` on a component, and `displayName()` and `defaultName()` in [showable.ts](../src/showable.ts).
+A made name is used only while `description` is still the same as `registryKey`, so a name given in code wins.
+Built as guessed below, except: a Video Clip always shows its range, like "talk 12.3–45.6", since a clip doesn't know its file's length without waiting. The names refresh 300 ms after the last edit, and only when one changed.
+Matching (chapters, fixed components, the TypeScript diff) still uses the raw names.
+
 A component with no name shows its type, so a scene ends up with four things called "Video Clip" and two called "Padding" (7-pointed-star's Scratch 8).
 **Reasonably soon, please (the user, 2026-11-15).** "It's an annoyance. It's probably not that hard."
 

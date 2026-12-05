@@ -1,4 +1,4 @@
-import { Showable, SoundClip } from "../src/showable.ts";
+import { displayName, Showable, SoundClip } from "../src/showable.ts";
 
 /**
  * Helpers for sound clips in the Visual Editor:  who owns them, when they
@@ -19,10 +19,6 @@ export type SoundOwner = {
   /** Descriptions from the root down, for menus. */
   readonly path: string;
 };
-
-function displayName(showable: Showable): string {
-  return showable.userEditableDescription ?? showable.description;
-}
 
 /**
  * Every Showable under `root` (including `root`) whose `soundClips` is

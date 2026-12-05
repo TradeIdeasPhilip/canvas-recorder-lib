@@ -324,7 +324,7 @@ export type Showable = {
   /**
    * What should we display in the tree of subcomponents in the Visual Editor?
    * Each component should have a meaningful name.
-   * Display this:  `component.userEditableDescription??description`.
+   * Display this:  {@link displayName}`(component)`.
    *
    * Note:
    * The chapterSelector only looks at the {@link Showable.description} field.
@@ -492,6 +492,17 @@ export type Showable = {
   registryKey?: string;
 
   /**
+   * A name made from what's inside, like a text's first few words or a video's file name.
+   * The Visual Editor shows it in place of the type's name ("Text", "Video Clip"), so a scene
+   * doesn't have four things with the same name.  See {@link displayName}.
+   *
+   * Only for showing:  never saved, and never used to match anything up.
+   * Called after edits, not every frame, so it should be quick, but it needn't be free.
+   * @returns Undefined or "" for nothing worth showing.
+   */
+  madeName?(): string | undefined;
+
+  /**
    * Tell the object to get ready to display a specific frame.
    * Some operations will require an `await` before we have the data to display a frame.
    *
@@ -549,6 +560,71 @@ export type Showable = {
  * Use as {@link ScheduleInfo.timeAxisLabel} when keyframe times are 0–1
  * progress values rather than milliseconds.
  */
+// MARK: Names
+
+/**
+ * The name the Visual Editor shows for a component:  the user's name for it, if any, or else
+ * {@link defaultName}.
+ *
+ * Only for showing.  Matching things up (fixed components, chapters, the TypeScript diff)
+ * uses `userEditableDescription` and `description` themselves.
+ */
+export function displayName(showable: Showable): string {
+  return showable.userEditableDescription ?? defaultName(showable);
+}
+
+/**
+ * The name a component shows when the user hasn't named it:  its {@link Showable.madeName},
+ * or else its `description`.
+ *
+ * A name given in code wins over a made one.  A made name only replaces the type's own name,
+ * that is, when `description` is still the same as `registryKey`.  So "Scratch 27" stays
+ * "Scratch 27", and a "Text" shows its first words.
+ */
+export function defaultName(showable: Showable): string {
+  if (
+    showable.madeName !== undefined &&
+    showable.description === showable.registryKey
+  ) {
+    const made = showable.madeName()?.trim();
+    if (made) return made;
+  }
+  return showable.description;
+}
+
+/**
+ * The start of some text, for a name:  whole words, as many as fit in `maxLength`, with "…"
+ * if anything was left out.  Line breaks and runs of spaces become single spaces.
+ */
+export function firstWords(text: string, maxLength = 30): string {
+  const words = text.split(/\s+/).filter(Boolean);
+  let result = "";
+  for (const word of words) {
+    const next = result === "" ? word : `${result} ${word}`;
+    if (next.length > maxLength) {
+      return result === "" ? word.slice(0, maxLength) + "…" : result + "…";
+    }
+    result = next;
+  }
+  return result;
+}
+
+/** A file's name from a URL or a `local:` name, without its folders or its extension. */
+export function fileBaseName(url: string): string {
+  const name = url
+    .replace(/^local:/, "")
+    .replace(/[?#].*$/, "")
+    .split("/")
+    .at(-1)!;
+  let decoded = name;
+  try {
+    decoded = decodeURIComponent(name);
+  } catch {
+    // Not encoded.
+  }
+  return decoded.replace(/\.[^.]*$/, "");
+}
+
 export const progressAxisLabel = "Progress (0 - 1)";
 
 /** A property's name in the Visual Editor:  its {@link ScheduleInfo.label}, or else its description. */

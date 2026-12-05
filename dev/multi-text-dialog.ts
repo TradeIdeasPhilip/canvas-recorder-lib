@@ -1,4 +1,4 @@
-import { Showable } from "../src/showable.ts";
+import { displayName, Showable } from "../src/showable.ts";
 import {
   MultiTextComponent,
   TextFormatComponent,
@@ -118,7 +118,7 @@ export async function openMultiTextDialog(
     "padding:0.5em 0.8em;background:#f4f4f4;border-bottom:1px solid #ccc;flex-shrink:0";
   const heading = document.createElement("h3");
   heading.style.margin = "0 0 0.2em 0";
-  heading.textContent = `✎ Edit Text:  ${text.userEditableDescription ?? text.description}`;
+  heading.textContent = `✎ Edit Text:  ${displayName(text)}`;
   const hint = document.createElement("div");
   hint.style.cssText = "font-size:0.85em;color:#555";
   hint.textContent =

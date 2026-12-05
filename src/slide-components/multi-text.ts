@@ -31,6 +31,7 @@ import {
 } from "../schedule-helper.ts";
 import {
   ComponentOptions,
+  firstWords,
   ShowOptions,
   Showable,
   ShowableParent,
@@ -315,6 +316,16 @@ const ANCHOR_FRACTION = {
  */
 export class MultiTextComponent extends DurationAgnosticComponent {
   readonly registryKey: string;
+  /** The first few words of its Text Spans, at their first keyframes.  See {@link Showable.madeName}. */
+  madeName(): string {
+    return firstWords(
+      this.children
+        .map(({ child }) => child)
+        .filter((child) => child instanceof TextSpanComponent)
+        .map((span) => span.contentSchedule.at(0))
+        .join(""),
+    );
+  }
   /**
    * Text Span and Text Format are what a Multi Text is made of, so offer them first.
    * Text Format and the text effects only work as direct children of a Multi Text, so
@@ -1225,6 +1236,10 @@ export class MultiTextComponent extends DurationAgnosticComponent {
 
 export class TextSpanComponent implements Showable {
   readonly registryKey: string;
+  /** Its first few words, at its first keyframe.  See {@link Showable.madeName}. */
+  madeName(): string {
+    return firstWords(this.contentSchedule.at(0));
+  }
   public contentSchedule = new StringScheduleInfo("Content", "");
   // TODO do not allow easing in styleSchedule.
   /** Saved as "Style".  Shown as "Style Name", the same as the Text Format's. */
@@ -1274,6 +1289,10 @@ type CachedFont = {
 
 export class TextFormatComponent implements Showable {
   readonly registryKey: string;
+  /** Its Style Name.  See {@link Showable.madeName}. */
+  madeName(): string {
+    return this.nameScalar.value;
+  }
   /**
    * The name Text Spans use to pick this format.  Saved as "Name", and shown as "Style Name",
    * so it isn't confused with the component's own Name.
