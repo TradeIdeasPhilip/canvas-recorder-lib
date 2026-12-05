@@ -71,3 +71,8 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
   - Only for showing. Chapters are still found again by the raw name, and the TypeScript diff and saves are unchanged.
   - The names follow an edit 300 ms after the last change, and only rebuild when a name changed. Tested in headless Chrome: a new Text showed "Type Here", then "Hello there, friends of the…" after its text changed.
   - Your own components can have one too: `madeName()` on any Showable. Star Circuit could use its source's name.
+- **Name a saved backup** ([load-history.md](load-history.md#first-step-name-a-backup-before-10)). Load dialog → **🏷 Name…**, or double-click an entry. Enter or clicking away keeps the name, Escape cancels without closing the dialog, and an empty name makes it unnamed again. A named entry shows "🏷 name" in bold with its date, and the hint line shows the name too.
+  - The newest 20 kept are the **unnamed** ones. A named entry stays until you delete it, and saving the same state again never drops it as a duplicate. One `trimHistory()` replaces the three `while (… > 20) shift()` loops.
+  - The name goes straight into IndexedDB, like Delete, so Revert doesn't undo it. TypeScript defaults and files can't be named.
+  - Not done: a cap on named entries, and asking before deleting a named one (it goes to the recycle bin anyway).
+  - Tested in headless Chrome: named one, Escape cancelled, 25 more saves, reloaded: 20 unnamed plus the named one.

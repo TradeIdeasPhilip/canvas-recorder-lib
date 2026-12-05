@@ -2240,6 +2240,7 @@ const openHistoryDialogBtn = getById("openHistoryDialogBtn", HTMLButtonElement);
 const historyDialog = getById("historyDialog", HTMLDialogElement);
 const historyList = getById("historyList", HTMLUListElement);
 const historyDeleteBtn = getById("historyDeleteBtn", HTMLButtonElement);
+const historyNameBtn = getById("historyNameBtn", HTMLButtonElement);
 const historyDoneBtn = getById("historyDoneBtn", HTMLButtonElement);
 const historyRevertBtn = getById("historyRevertBtn", HTMLButtonElement);
 const historyDialogHint = getById("historyDialogHint", HTMLElement);
@@ -3466,7 +3467,15 @@ function isMarker(e: VideoHistoryEntry): e is MarkerHistoryEntry {
  * A video is one tree, so one entry holds all of it; see
  * development-plans/single-tree-per-video.md.
  */
-type VideoDataEntry = { timestamp: number; tree: SerializedFixedChild };
+type VideoDataEntry = {
+  timestamp: number;
+  tree: SerializedFixedChild;
+  /**
+   * A name the user gave this backup in the Load dialog, like "Before I changed the timing".
+   * A named entry is never thrown away automatically:  see {@link trimHistory}.
+   */
+  label?: string;
+};
 type VideoHistoryEntry = VideoDataEntry | MarkerHistoryEntry;
 type VideoHistoryRecord = {
   videoKey: string;
@@ -3479,7 +3488,29 @@ type LoadSource =
   | { kind: "db"; timestamp: number }
   | { kind: "json"; filename: string };
 
+/** How many unnamed entries to keep.  Named ones don't count, and stay until deleted. */
 const MAX_HISTORY_ENTRIES = 20;
+
+/** True for an entry the user named in the Load dialog. */
+function isNamedEntry(entry: VideoHistoryEntry): boolean {
+  return !isMarker(entry) && entry.label !== undefined;
+}
+
+/**
+ * Drop the oldest unnamed entries, until at most {@link MAX_HISTORY_ENTRIES} are left.
+ * A named entry is never dropped:  the user deletes it.  Markers count as unnamed.
+ * @returns A new list, oldest first, like `entries`.
+ */
+function trimHistory(
+  entries: readonly VideoHistoryEntry[],
+): VideoHistoryEntry[] {
+  let unnamed = entries.filter((entry) => !isNamedEntry(entry)).length;
+  return entries.filter((entry) => {
+    if (isNamedEntry(entry) || unnamed <= MAX_HISTORY_ENTRIES) return true;
+    unnamed--;
+    return false;
+  });
+}
 
 /**
  * TypeScript defaults captured at page load — before any DB restoration.
@@ -4446,8 +4477,14 @@ function formatLoadSource(source: LoadSource | undefined): string {
       return "TypeScript defaults";
     case "json":
       return source.filename;
-    case "db":
-      return new Date(source.timestamp).toLocaleString();
+    case "db": {
+      const when = new Date(source.timestamp).toLocaleString();
+      const label = _allHistoryEntries.find(
+        (e): e is VideoDataEntry =>
+          !isMarker(e) && e.timestamp === source.timestamp,
+      )?.label;
+      return label === undefined ? when : `🏷 ${label}  (${when})`;
+    }
   }
 }
 
@@ -4478,8 +4515,7 @@ function writeMarkerIfNeeded(): void {
     const last = entries.at(-1);
     if (last && isMarker(last) && last.kind === "ts-defaults") return;
     entries.push({ timestamp: Date.now(), kind: "ts-defaults" });
-    while (entries.length > MAX_HISTORY_ENTRIES) entries.shift();
-    await writeVideoHistory(entries);
+    await writeVideoHistory(trimHistory(entries));
   })();
 }
 
@@ -4558,8 +4594,7 @@ async function initFromDB(unloadBackup?: string | null): Promise<void> {
         last && !isMarker(last) ? JSON.stringify(last.tree) : null;
       if (JSON.stringify(backup!.tree) !== lastJson) {
         entries.push(backup!);
-        while (entries.length > MAX_HISTORY_ENTRIES) entries.shift();
-        await writeVideoHistory(entries);
+        await writeVideoHistory(trimHistory(entries));
       } else if (last && !isMarker(last)) {
         // Same content as the newest entry -- reuse its timestamp so the history
         // dialog can still find it.
@@ -4634,15 +4669,16 @@ async function saveVideoStateToDb(force: boolean): Promise<void> {
   const entry: VideoDataEntry = { timestamp: Date.now(), tree };
   entries.push(entry);
   // Drop older entries with identical content, keeping only the newest copy.
+  // Never a named one:  going back to a named state and saving must not lose its name.
   const lastIdx = entries.length - 1;
   const deduped = entries.filter(
     (e, i) =>
       i === lastIdx ||
       isMarker(e) ||
+      isNamedEntry(e) ||
       JSON.stringify((e as VideoDataEntry).tree) !== newJson,
   );
-  while (deduped.length > MAX_HISTORY_ENTRIES) deduped.shift();
-  await writeVideoHistory(deduped);
+  await writeVideoHistory(trimHistory(deduped));
 
   _loadSource = { kind: "db", timestamp: entry.timestamp };
   _baselineTreeJson = newJson;
@@ -4839,6 +4875,7 @@ function _highlightDialogItem(index: number): void {
   // Top item (index 0) and ts-defaults are never deletable.
   historyDeleteBtn.disabled =
     !item || index === 0 || item.kind === "ts-defaults";
+  historyNameBtn.disabled = item?.kind !== "db-entry";
   historyRevertBtn.disabled = !_dialogChanged();
 }
 
@@ -4924,7 +4961,22 @@ function _rebuildDialogList(target: Showable, selectIndex?: number): void {
     if (item.kind === "ts-defaults") {
       li.textContent = "TypeScript defaults";
     } else if (item.kind === "db-entry") {
-      li.textContent = new Date(item.entry.timestamp).toLocaleString();
+      const when = new Date(item.entry.timestamp).toLocaleString();
+      const label = item.entry.label;
+      if (label === undefined) {
+        li.textContent = when;
+      } else {
+        const name = document.createElement("strong");
+        name.textContent = `🏷 ${label}`;
+        const date = document.createElement("span");
+        date.style.cssText = "color:#666;margin-left:0.6em;font-size:0.9em";
+        date.textContent = when;
+        li.replaceChildren(name, date);
+      }
+      const idx = i;
+      li.addEventListener("dblclick", () =>
+        startNamingDialogEntry(idx, target),
+      );
     } else {
       const fr = item.fileRecord;
       const state = _dialogFileStates.get(fr.filename);
@@ -5130,6 +5182,61 @@ historyRevertBtn.addEventListener("click", () => {
     _dialogItems.findIndex((item) => _dialogItemKey(item) === _initialItemKey),
   );
   historyList.focus();
+});
+
+/**
+ * Type a name for a saved backup, in place in the Load dialog's list.  Enter or leaving the box
+ * keeps it, and Escape cancels.  An empty name makes the entry unnamed again.
+ *
+ * The name goes straight into IndexedDB, as Delete does.  It isn't part of the video's state,
+ * so Revert doesn't undo it.
+ */
+function startNamingDialogEntry(index: number, target: Showable): void {
+  const item = _dialogItems[index];
+  const li = historyList.children[index];
+  if (item?.kind !== "db-entry" || !li) return;
+  const entry = item.entry;
+  const input = document.createElement("input");
+  input.type = "text";
+  input.value = entry.label ?? "";
+  input.placeholder = "A name for this backup";
+  input.style.cssText = "width:100%;box-sizing:border-box";
+  let finished = false;
+  const finish = async (keep: boolean) => {
+    if (finished) return;
+    finished = true;
+    if (keep) {
+      const label = input.value.trim();
+      if (label === "") delete entry.label;
+      else entry.label = label;
+      await writeVideoHistory(_allHistoryEntries);
+    }
+    _rebuildDialogList(target, _selectedDialogIndex);
+    historyList.focus();
+  };
+  input.addEventListener("keydown", (event) => {
+    // Not the list's arrow keys, and not the dialog's Escape.
+    event.stopPropagation();
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void finish(true);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      void finish(false);
+    }
+  });
+  // A click in the box isn't a click on the entry.
+  input.addEventListener("click", (event) => event.stopPropagation());
+  input.addEventListener("dblclick", (event) => event.stopPropagation());
+  input.addEventListener("blur", () => void finish(true));
+  li.replaceChildren(input);
+  input.focus();
+  input.select();
+}
+
+historyNameBtn.addEventListener("click", () => {
+  const target = _historyTarget;
+  if (target) startNamingDialogEntry(_selectedDialogIndex, target);
 });
 
 historyDeleteBtn.addEventListener("click", async () => {

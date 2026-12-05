@@ -317,6 +317,14 @@ export const playerBodyHtml = `
       ></ul>
       <div style="display: flex; gap: 0.5em; align-items: center">
         <button
+          id="historyNameBtn"
+          type="button"
+          disabled
+          title="Name this backup, like “Before I changed the timing”.  A named backup stays until you delete it:  only unnamed ones are thrown away to keep the newest 20.  Or double-click it.  An empty name makes it unnamed again."
+        >
+          🏷 Name…
+        </button>
+        <button
           id="historyDeleteBtn"
           type="button"
           disabled

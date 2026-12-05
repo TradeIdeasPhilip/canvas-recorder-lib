@@ -27,7 +27,7 @@ The hard part is deciding how it should look, so the first step is the design, n
   - ~~#41: a word that starts with a hyphen joins the one before it, so "AI -generated" becomes "AI-generated".~~ Done 2026-12-02, in the subtitles, and 2026-12-04 in the transcripts themselves, so the Transcript Editor shows "six-way" too.
   - ~~#39: two half sentences joined in the subtitles, like "Just one big pile." followed by "Again Check out…".~~ It was the `.vtt` bug fixed in 0.8.7 (92aedf6), says 7ps.
   - ~~#40: flag a word whose `heard` has more words than its `text`, like speech hidden inside a long "Again".~~ Done 2026-12-04.
-- **Name a saved backup,** already under "For 1.0" below. 7ps's console transactions wait on it. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).
+- ~~**Name a saved backup,** already under "For 1.0" below. 7ps's console transactions wait on it. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).~~ Done 2026-12-04.
 - **Next and previous buttons on each schedule,** under "Features" below.
 - **Bigger API items:** #8 Fourier into any rectangle, #13 the multi-color Fourier's two copied functions, #20 a menu for a project with several videos. #35, `dump()` for quick scripts, isn't ready to move here yet. #43, easing with parameters, is under "When there's room" below.
 
@@ -42,7 +42,7 @@ The hard part is deciding how it should look, so the first step is the design, n
    - (The `samplesFromParametric()` fix shipped as a patch on 2026-11-09: a bug fix isn't breaking.)
    - Not breaking, but wanted before 1.0, so a stranger doesn't see the oddities:
      - ~~"Style Name" for a Text Format's name and a Text Span's style, saved under the old names.~~ Done 2026-11-29, with labels apart from saved names (saturday-afternoon.md, "Changeable names").
-     - Rename a saved backup in the Load dialog, and never auto-delete a named one. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).
+     - ~~Rename a saved backup in the Load dialog, and never auto-delete a named one. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).~~ Done 2026-12-04.
      - A graphical transform editor for the Slide: drag to move, scale, rotate and skew, one step at a time, with a Matrix collapse only on request. The first version is about a week ([transform-editor.md](development-plans/transform-editor.md)). Not breaking, if each step is its own component. First, document how a component reports its transform to the editor (the user, 2026-11-15).
 5. **Place things in time without wrapper components.** Not breaking, and not small. **An absolute requirement for 1.0 (the user, 2026-11-15):** drop a video clip, or a text, anywhere in its scene, with no Padding or In Series to set up first. Cut a clip wherever it is. **Raised 2026-12-02:** next, after the straightforward items. It needs a discussion and a plan before any code. About 3–5 days after that. [placing-in-time.md](development-plans/placing-in-time.md).
    Three more plans are about time on the timeline, and should be designed with it: [timeline-durations.md](development-plans/timeline-durations.md), [stretch-vs-extend.md](development-plans/stretch-vs-extend.md) and [seamless-transitions.md](development-plans/seamless-transitions.md).

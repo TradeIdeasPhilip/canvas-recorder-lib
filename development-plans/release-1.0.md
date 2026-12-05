@@ -124,7 +124,7 @@ Collect them here before release. So far:
 
 - ~~**"Style Name", with a saved name apart from the visible one**~~ ([saturday-afternoon.md](saturday-afternoon.md#style-name-not-name-and-style)), added 2026-11-13. **Done 2026-11-29.**
 
-- **Rename a saved backup in the Load dialog; named entries aren't auto-deleted** ([load-history.md](load-history.md#first-step-name-a-backup-before-10)), added 2026-11-14.
+- ~~**Rename a saved backup in the Load dialog; named entries aren't auto-deleted** ([load-history.md](load-history.md#first-step-name-a-backup-before-10)), added 2026-11-14.~~ Done 2026-12-04.
 - **A graphical transform editor** ([transform-editor.md](transform-editor.md)), added 2026-11-15. A first version is about a week. With each step as its own component it's not breaking, so the date is the user's preference, not a requirement.
   Not breaking. Wanted before 1.0 because it protects a good version from the 20-entry limit.
 

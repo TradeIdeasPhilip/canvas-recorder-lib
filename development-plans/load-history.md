@@ -45,7 +45,7 @@ A tool puts a state into the history without applying it. It's there for anyone 
 
 ## First step: name a backup (before 1.0)
 
-Decided 2026-11-14. The rest of this file is still ideas.
+Decided 2026-11-14. **Built 2026-12-04,** as below: 🏷 Name… in the Load dialog, or double-click an entry. No cap on named entries yet, and Delete doesn't ask first (it goes to the recycle bin). The rest of this file is still ideas.
 
 **The use case:** keep a version you know is good, and find it again. The autosave writes an entry about 5 s after each burst of editing and keeps 20, so a good state is pushed out within the hour, and a list of 20 timestamps doesn't say which one was good.
 
