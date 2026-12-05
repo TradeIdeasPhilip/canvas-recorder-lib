@@ -199,6 +199,27 @@ const timelineDisplay = new TimelineDisplay(
   getById("timelineCanvas", HTMLCanvasElement),
 );
 
+// MARK: Show the playhead
+
+/** Above the timeline:  bring the playhead back into view after zooming and panning. */
+const showPlayheadBtn = getById("showPlayheadBtn", HTMLButtonElement);
+showPlayheadBtn.addEventListener("click", () => timelineDisplay.showPlayhead());
+{
+  /** The button's last state, so a draw that changes nothing touches nothing. */
+  let shown: "left" | "right" | undefined | null = null;
+  timelineDisplay.onPlayheadSide = (side) => {
+    if (side === shown) return;
+    shown = side;
+    showPlayheadBtn.textContent =
+      side === "left"
+        ? "◀ Playhead"
+        : side === "right"
+          ? "Playhead ▶"
+          : "Playhead";
+    showPlayheadBtn.disabled = side === undefined;
+  };
+}
+
 /**
  * The transcript as text, in the timeline's place when 📖 Text is checked.
  * Created later, once the things it reads exist.  See "MARK: Transcripts".
@@ -2833,6 +2854,8 @@ function applyTranscriptViewCheckbox() {
   transcriptView!.hidden = !on;
   // The timeline's CSS sets `display`, which would beat the `hidden` attribute.
   getById("timelineCanvas", HTMLCanvasElement).style.display = on ? "none" : "";
+  // It only moves the timeline.
+  showPlayheadBtn.hidden = on;
   if (!on) timelineDisplay.redraw();
 }
 

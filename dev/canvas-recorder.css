@@ -455,3 +455,8 @@ body {
 .format-chip select option.invalid {
   color: #d70015;
 }
+
+/* The text changes with the playhead's side, so a fixed width keeps the row from jumping. */
+#showPlayheadBtn {
+  min-width: 7.5em;
+}

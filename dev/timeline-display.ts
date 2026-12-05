@@ -131,6 +131,11 @@ export class TimelineDisplay {
   onSeek?: (localMs: number) => void;
   /** Fires when the user clicks a block body.  Arg: the block's id. */
   onBlockClick?: (id: object) => void;
+  /**
+   * Fires on every draw, with where the play head is compared to the view:  `"left"` or
+   * `"right"` when it's off screen on that side, `undefined` when it's showing.
+   */
+  onPlayheadSide?: (side: "left" | "right" | undefined) => void;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this._setupEvents();
@@ -217,6 +222,25 @@ export class TimelineDisplay {
       this._jumpToPlayhead();
     }
     this._wasPlayheadVisible = this._playheadVisible();
+    this._draw();
+  }
+
+  /**
+   * Bring the play head into view, in the middle, keeping the zoom.  Near either end of the
+   * chapter, show that end instead, so there's never empty space past it.
+   *
+   * In the middle, not at the left edge the way playback jumps, because when you're paused
+   * you probably want to see both sides of it.
+   */
+  showPlayhead(): void {
+    const span = this._viewEndMs - this._viewStartMs;
+    const start = Math.max(
+      0,
+      Math.min(this._playLocalMs - span / 2, this._durationMs - span),
+    );
+    this._viewStartMs = start;
+    this._viewEndMs = start + span;
+    this._userMovedView();
     this._draw();
   }
 
@@ -329,6 +353,13 @@ export class TimelineDisplay {
   // ── drawing ────────────────────────────────────────────────────────────────
 
   private _draw(): void {
+    this.onPlayheadSide?.(
+      this._playLocalMs < this._viewStartMs
+        ? "left"
+        : this._playLocalMs > this._viewEndMs
+          ? "right"
+          : undefined,
+    );
     const { canvas } = this;
     const dpr = devicePixelRatio;
     const cssRect = canvas.getBoundingClientRect();

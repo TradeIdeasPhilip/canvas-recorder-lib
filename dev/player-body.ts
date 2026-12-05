@@ -252,6 +252,14 @@ export const playerBodyHtml = `
               📂 Load
             </button>
           </span>
+          <button
+            id="showPlayheadBtn"
+            type="button"
+            disabled
+            title="Bring the playhead back into view on the timeline, in the middle, keeping the zoom.  The arrow says which way it is.  Grayed out while it's already showing."
+          >
+            Playhead
+          </button>
           <label
             title="Show what's said in each sound clip, word by word, on the timeline.  Each sound file is transcribed once, on this computer, in the background.  The first time downloads about 170 MB of speech models."
           >

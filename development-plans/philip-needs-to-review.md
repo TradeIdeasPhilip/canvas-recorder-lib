@@ -55,3 +55,9 @@ Catching up on the small requests, then release 0.8.4. "7ps #n" is the number in
 - **Slide: Clip and Clip Rect** ([clipping.md](clipping.md)). Clip is "off" by default, so old saves draw the same. Clip Rect is in the parent's coordinates, so the Transform Template zooms what's inside the window and the window stays put. With Alpha below 1, the temporary canvas is only the window's size. The default Clip Rect is 6 × 4 at (1, 1), a fixed size that fits a 16 × 9 or a 9 × 16 screen. Showcase: "Slide: Clip", after the image slide.
 - **Bug fix: a chapter's `.vtt` started with the last words of the chapter before** (Scratch 25's "See you tomorrow.", from the end of Scratch 24). That block's 1.5 s hold ran 0.6 s into Scratch 25, and `webVtt()` clamped it to 0:00. Now a saved range only uses the words that start inside it. The MP4's own subtitle track had the same bug, and the same fix.
 - **Hyphenated words in the subtitles** (7ps #41). "AI" and "-generated" come out as "AI-generated": a word that starts with a hyphen and a letter joins the word before it, if that ends in a letter or digit. Not "-5", a lone "-", or after "degrees.". Only the subtitles: the Transcript Editor still shows Whisper's two words, so there's no need to join them by hand any more.
+
+## Short-list batch (started 2026-12-04, one commit each)
+
+Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't reproduce it.
+
+- **Playhead button** above the timeline, after 📂 Load. "◀ Playhead" or "Playhead ▶" when it's off screen on that side, grayed "Playhead" when it's showing. A click centers it, keeping the zoom, or shows the chapter's end when it's near one. Hidden while 📖 Text is showing.

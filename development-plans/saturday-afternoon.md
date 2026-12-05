@@ -168,7 +168,7 @@ The keyframe buttons in each schedule's row already show where the playhead is, 
 
 # Show the playhead on the timeline
 
-**Recorded 2026-12-02. Not started. On the short list.**
+**Recorded 2026-12-02. Built 2026-12-04:** a Playhead button above the timeline, centering it, with an arrow toward it, as suggested below. No key and no edge arrow yet.
 
 The author: "I need an easy way to show the current playhead location on the timeline. The problem comes up a lot when [I] zoom and pan a lot.
 Sometimes I unpause then repause, which works (more or less) but is far from graceful. The simple answer would be a button on the row above."

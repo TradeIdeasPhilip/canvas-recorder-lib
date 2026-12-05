@@ -2,7 +2,7 @@
 
 The whole list. The recommended order is at the end. Each plan is in [development-plans/](development-plans/).
 
-**Last updated 2026-12-02.**
+**Last updated 2026-12-04.**
 
 **Done:** item 30, the bug that lost work, shipped in 0.7.4. `samplesToFourier()` leaving out the center shipped in 0.8.0.
 
@@ -18,7 +18,7 @@ The hard part is deciding how it should look, so the first step is the design, n
 - ~~**Red ✕ marks in 7-pointed-star's video №8.**~~ Fixed 2026-11-30, if the cause was the one expected: containers and Padding now pass `getReady()` on. Check in 7ps. [get-ready-everywhere.md](development-plans/get-ready-everywhere.md).
 - **Smarter default names:** a component with no name makes one, such as a text's first few words, so a scene doesn't have four things called "Video Clip". Reasonably soon. About half a day. [saturday-afternoon.md](development-plans/saturday-afternoon.md#smarter-default-names).
 - **A first Path component, version 1:** stroke one path, typed or pasted in the usual formats, or picked by name, fitted into a rectangle, with color, width, corner style and end style. A small task, sooner rather than later. About half a day. [path-component.md](development-plans/path-component.md).
-- **Show the playhead on the timeline:** after zooming and panning, one click brings the playhead back into view. Today that takes play, then pause. A button above the timeline, probably centering it and showing which side it's on. Raised 2026-12-02. About an hour. [saturday-afternoon.md](development-plans/saturday-afternoon.md#show-the-playhead-on-the-timeline).
+- ~~**Show the playhead on the timeline:** after zooming and panning, one click brings the playhead back into view. Today that takes play, then pause. A button above the timeline, probably centering it and showing which side it's on. Raised 2026-12-02. About an hour. [saturday-afternoon.md](development-plans/saturday-afternoon.md#show-the-playhead-on-the-timeline).~~ Done 2026-12-04.
 - **Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).
 
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
@@ -29,7 +29,6 @@ The hard part is deciding how it should look, so the first step is the design, n
   - #40: flag a word whose `heard` has more words than its `text`, like speech hidden inside a long "Again".
 - **Name a saved backup,** already under "For 1.0" below. 7ps's console transactions wait on it. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).
 - **Next and previous buttons on each schedule,** under "Features" below.
-- **#42: a restore leaves the console holding dead components.** Cmd+Z, Load and Revert rebuild every replaceable child, so a `const c = …` from before points at nothing on screen. Found by reading, not seen yet. Needs a choice of fix.
 - **Bigger API items:** #8 Fourier into any rectangle, #13 the multi-color Fourier's two copied functions, #20 a menu for a project with several videos. #35, `dump()` for quick scripts, isn't ready to move here yet. #43, easing with parameters, is under "When there's room" below.
 
 **For 1.0** ([release-1.0.md](development-plans/release-1.0.md)). The breaking changes are all small. Item 5 is the large one.
