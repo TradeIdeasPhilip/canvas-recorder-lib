@@ -704,7 +704,16 @@ export type ScheduleInfo = {
       readonly type: "color";
       readonly schedule: TimedKeyframe<string>[];
     }
-  | { readonly type: "number"; readonly schedule: TimedKeyframe<number>[] }
+  | {
+      readonly type: "number";
+      readonly schedule: TimedKeyframe<number>[];
+      /**
+       * Whole numbers mean something here, like Step:  the Visual Editor adds ◀ ▶ buttons that
+       * jump to the previous or next time the value is a whole number.
+       * See {@link nextWholeValueTime}.
+       */
+      wholeValueSteps?: boolean;
+    }
   | {
       readonly type: "rectangle";
       readonly schedule: TimedKeyframe<ReadOnlyRect>[];

@@ -47,7 +47,13 @@ import {
 } from "../src/interpolate.ts";
 import { Lattice, LatticeValue } from "../src/lattice.ts";
 import { checkPanAndZoom } from "../src/glib/transforms.ts";
-import { ArrowValue, interpolateArrow } from "../src/schedule-helper.ts";
+import {
+  ArrowValue,
+  interpolateArrow,
+  nextKeyframeTime,
+  nextWholeValueTime,
+  wholeValueTimes,
+} from "../src/schedule-helper.ts";
 import {
   applyJsonEntry,
   applyTree,
@@ -5531,6 +5537,88 @@ function buildScheduleSection(
     rebuild();
   });
 
+  // MARK: Next and previous
+
+  /**
+   * ◀ ▶:  move the playhead to the time `find` picks, before or after the playhead.
+   * Each button is grayed out when there's nowhere to go, updated every frame.
+   * @param what For the tooltips and the caption, like "keyframe".
+   */
+  function jumpButtons(
+    what: string,
+    find: (timeMs: number, direction: 1 | -1) => number | undefined,
+  ): HTMLElement {
+    const group = document.createElement("span");
+    group.style.cssText = "white-space:nowrap;font-weight:normal";
+    const button = (direction: 1 | -1) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = direction > 0 ? "▶" : "◀";
+      btn.title = `Go to the ${direction > 0 ? "next" : "previous"} ${what}.`;
+      /**
+       * Where a click goes, measured from the start of the video, kept inside the section as
+       * Go To does.  Undefined for nowhere, or nowhere new.
+       */
+      const target = () => {
+        const localMs = find(localTimeMs(), direction);
+        if (localMs === undefined) return undefined;
+        const globalMs = Math.max(
+          sectionStartTime,
+          Math.min(sectionEndTime, localMs + rootStartMs + ownerStartMs()),
+        );
+        return Math.abs(globalMs - currentTimeMs()) > 0.05
+          ? globalMs
+          : undefined;
+      };
+      const update = () => {
+        btn.disabled = target() === undefined;
+      };
+      update();
+      goToButtonUpdaters.push(update);
+      btn.addEventListener("click", () => {
+        const globalMs = target();
+        if (globalMs === undefined) return;
+        stopAudio();
+        loadPlayPositionSeconds(globalMs);
+        loadPlayPositionRange();
+      });
+      return btn;
+    };
+    group.append(button(-1), button(1), ` ${what}`);
+    return group;
+  }
+
+  /** Only for times on the timeline:  not durations, and not a 0–1 progress axis. */
+  const jumps: HTMLElement[] = [];
+  if (!info.editDurations && info.timeAxisLabel === undefined) {
+    jumps.push(
+      jumpButtons("keyframe", (timeMs, direction) =>
+        nextKeyframeTime(info.schedule, timeMs, direction),
+      ),
+    );
+    if (info.type === "number" && info.wholeValueSteps) {
+      // Finding the times takes a search, so only when the keyframes change.
+      let cache: { key: string; times: ReturnType<typeof wholeValueTimes> } = {
+        key: "",
+        times: [],
+      };
+      jumps.push(
+        jumpButtons("whole value", (timeMs, direction) => {
+          const key = JSON.stringify(info.schedule);
+          if (cache.key !== key) {
+            cache = { key, times: wholeValueTimes(info.schedule) };
+          }
+          return nextWholeValueTime(
+            info.schedule,
+            timeMs,
+            direction,
+            cache.times,
+          );
+        }),
+      );
+    }
+  }
+
   legend.append(
     addBtn,
     " ",
@@ -5542,6 +5630,7 @@ function buildScheduleSection(
     " ",
     pasteBtn,
     pasteErrorSpan,
+    ...jumps.flatMap((group) => [" ", group]),
   );
   section.append(legend);
 

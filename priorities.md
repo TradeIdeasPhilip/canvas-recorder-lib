@@ -28,7 +28,7 @@ The hard part is deciding how it should look, so the first step is the design, n
   - ~~#39: two half sentences joined in the subtitles, like "Just one big pile." followed by "Again Check out…".~~ It was the `.vtt` bug fixed in 0.8.7 (92aedf6), says 7ps.
   - ~~#40: flag a word whose `heard` has more words than its `text`, like speech hidden inside a long "Again".~~ Done 2026-12-04.
 - ~~**Name a saved backup,** already under "For 1.0" below. 7ps's console transactions wait on it. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).~~ Done 2026-12-04.
-- **Next and previous buttons on each schedule,** under "Features" below.
+- ~~**Next and previous buttons on each schedule,** under "Features" below.~~ Done 2026-12-04.
 - **Bigger API items:** #8 Fourier into any rectangle, #13 the multi-color Fourier's two copied functions, #20 a menu for a project with several videos. #35, `dump()` for quick scripts, isn't ready to move here yet. #43, easing with parameters, is under "When there's room" below.
 
 **For 1.0** ([release-1.0.md](development-plans/release-1.0.md)). The breaking changes are all small. Item 5 is the large one.
@@ -68,7 +68,7 @@ The hard part is deciding how it should look, so the first step is the design, n
 - **A TeX component:** paste TeX, get typeset math drawn as filled paths. After 1.0, self-contained. Worth having for still equations alone, even with no morphing (the user, 2026-11-15). A real use case: the matrices in the unfinished SoME5 video, which took about 525 lines by hand. That case has live numbers, and may be better served by a small formula layout of our own. [tex-component.md](development-plans/tex-component.md). About 3–5 days, starting with a spike.
 - **A simple SVG Path component, with an editor:** after the first Path component above. Show one path from an Inkscape file (a picker for finding it, saved into the project), then small in-place edits: drag the curve, drag a node, add and delete a node. Not a replacement for Inkscape. Priority not given yet. [svg-path-component.md](development-plans/svg-path-component.md). About 3–4 days to show a path from a file, and 3–5 more for the editor. The path parser is the risk: it doesn't read arcs yet.
 
-- **Next and previous buttons on each schedule:** by keyframe, and for numbers like Step, by whole value, side by side at the top of the schedule. Recorded 2026-12-01, from 7-pointed-star. Priority not given yet. [saturday-afternoon.md](development-plans/saturday-afternoon.md#next-and-previous).
+- ~~**Next and previous buttons on each schedule:** by keyframe, and for numbers like Step, by whole value, side by side at the top of the schedule. Recorded 2026-12-01, from 7-pointed-star. Priority not given yet. [saturday-afternoon.md](development-plans/saturday-afternoon.md#next-and-previous).~~ Done 2026-12-04.
 
 - **Captions for YouTube:** done, as a `.vtt` with standard pop-on captions (2026-11-30). Still wanted: code in a monospace font, which needs a `.ytt`. No rush: good to perfect (the user, 2026-11-30). [closed-captions.md](development-plans/from-previous-project/closed-captions.md#the-key-finding-youtubes-own-format-does-word-by-word).
 

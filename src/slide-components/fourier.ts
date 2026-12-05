@@ -412,6 +412,8 @@ export class FourierComponent extends DurationAgnosticComponent {
   ) {
     super(initialValues.description ?? "Fourier");
     this.registryKey = initialValues.registryKey ?? "Fourier";
+    // Each whole Step is a term group:  ◀ ▶ in the editor jump between them.
+    this.stepSchedule.wholeValueSteps = true;
     const names = [...FourierComponent.sources.keys()];
     this.sourceSchedule = new SelectScheduleInfo(
       "Source",

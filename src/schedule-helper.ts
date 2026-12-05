@@ -195,6 +195,11 @@ export class NumberScheduleInfo {
   readonly type = "number";
   /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
   label?: string;
+  /**
+   * Whole numbers mean something here, like Step:  the Visual Editor adds ◀ ▶ buttons that jump
+   * to the previous or next time the value is a whole number.  See {@link nextWholeValueTime}.
+   */
+  wholeValueSteps?: boolean;
   readonly schedule: TimedKeyframe<number>[];
   at(timeInMs: number): number {
     return interpolateNumbers(timeInMs, this.schedule);
@@ -448,4 +453,124 @@ export class StringScalarInfo implements Scalar<"string"> {
   ) {
     this.#value = initialValue;
   }
+}
+
+// MARK: Next and previous
+
+/** Two times closer than this are the same, so a jump always moves. */
+const SAME_TIME_MS = 0.01;
+
+/** Keyframes in order of time, as `interpolateNumbers()` reads them. */
+function inOrder<T>(
+  keyframes: readonly TimedKeyframe<T>[],
+): TimedKeyframe<T>[] {
+  return [...keyframes].sort((a, b) => a.time - b.time);
+}
+
+/**
+ * The time of the next keyframe after `timeMs`, or the last one before it.
+ * @param direction 1 for the next, -1 for the previous.
+ * @returns Undefined if there isn't one.
+ */
+export function nextKeyframeTime(
+  keyframes: readonly TimedKeyframe<unknown>[],
+  timeMs: number,
+  direction: 1 | -1,
+): number | undefined {
+  const times = keyframes.map((keyframe) => keyframe.time);
+  const candidates =
+    direction > 0
+      ? times.filter((time) => time > timeMs + SAME_TIME_MS)
+      : times.filter((time) => time < timeMs - SAME_TIME_MS);
+  if (candidates.length === 0) return undefined;
+  return direction > 0 ? Math.min(...candidates) : Math.max(...candidates);
+}
+
+/**
+ * Each stretch of time when a number schedule holds a whole number:  `from` is when the value
+ * arrives, and `to` is when it leaves.  The same time, when the value only passes through.
+ * In order of time.
+ *
+ * Between two keyframes, the value is found by bisection, so any easing works, as long as it
+ * doesn't go back on itself, like one that overshoots or bounces.
+ */
+export function wholeValueTimes(
+  keyframes: readonly TimedKeyframe<number>[],
+): { readonly value: number; readonly from: number; readonly to: number }[] {
+  const sorted = inOrder(keyframes);
+  const result: { value: number; from: number; to: number }[] = [];
+  const add = (value: number, from: number, to: number) => {
+    const last = result.at(-1);
+    if (last && last.value === value && from - last.to <= SAME_TIME_MS) {
+      last.to = Math.max(last.to, to);
+    } else {
+      result.push({ value, from, to });
+    }
+  };
+  /**
+   * When the value reaches `target`, between two keyframes that bracket it:  the first time
+   * it's at or past it, so a jump there shows the whole number, not 0.99999.
+   */
+  const solve = (
+    start: number,
+    end: number,
+    target: number,
+    rising: boolean,
+  ) => {
+    const reached = (time: number) => {
+      const value = interpolateNumbers(time, sorted);
+      return rising ? value >= target : value <= target;
+    };
+    let low = start;
+    let high = end;
+    for (let i = 0; i < 60 && high - low > SAME_TIME_MS / 100; i++) {
+      const middle = (low + high) / 2;
+      if (reached(middle)) high = middle;
+      else low = middle;
+    }
+    // A round number, if it's still there:  2000, not 1999.9997.
+    const rounded = Math.round(high / SAME_TIME_MS) * SAME_TIME_MS;
+    return rounded <= end && reached(rounded) ? rounded : high;
+  };
+  for (let i = 0; i + 1 < sorted.length; i++) {
+    const { time: t0, value: a } = sorted[i]!;
+    const { time: t1, value: b } = sorted[i + 1]!;
+    if (!(Number.isFinite(a) && Number.isFinite(b))) continue;
+    if (a === b) {
+      if (Number.isInteger(a)) add(a, t0, t1);
+      continue;
+    }
+    if (t1 <= t0) continue;
+    const rising = b > a;
+    const first = rising ? Math.ceil(a) : Math.floor(a);
+    const last = rising ? Math.floor(b) : Math.ceil(b);
+    const step = rising ? 1 : -1;
+    for (let k = first; rising ? k <= last : k >= last; k += step) {
+      const time = k === a ? t0 : k === b ? t1 : solve(t0, t1, k, rising);
+      add(k, time, time);
+    }
+  }
+  return result;
+}
+
+/**
+ * When a number schedule next reaches a whole number after `timeMs`, or last left one before it.
+ * For a schedule like Step, where the whole numbers are the interesting moments.
+ *
+ * Going forward, it stops where a value arrives:  the start of a hold.
+ * Going back, it stops where a value leaves:  the end of a hold.
+ * @param direction 1 for the next, -1 for the previous.
+ * @param times {@link wholeValueTimes}`(keyframes)`, if you have it already.
+ * @returns Undefined if there isn't one.
+ */
+export function nextWholeValueTime(
+  keyframes: readonly TimedKeyframe<number>[],
+  timeMs: number,
+  direction: 1 | -1,
+  times = wholeValueTimes(keyframes),
+): number | undefined {
+  if (direction > 0) {
+    return times.find(({ from }) => from > timeMs + SAME_TIME_MS)?.from;
+  }
+  return times.findLast(({ to }) => to < timeMs - SAME_TIME_MS)?.to;
 }

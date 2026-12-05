@@ -149,6 +149,7 @@ It's not grayed out, it just doesn't work.
 # Next and previous
 
 **Recorded 2026-12-01, from 7-pointed-star. Not started. Priority not given yet.**
+**Built 2026-12-04.** ◀ ▶ keyframe on every schedule with times, and ◀ ▶ whole value on a number schedule with `wholeValueSteps` set (the Fourier's Step sets it). At the end of each schedule's legend. Forward stops where a value arrives, back where it leaves. For scripts: `nextKeyframeTime()`, `nextWholeValueTime()` and `wholeValueTimes()` in [schedule-helper.ts](../src/schedule-helper.ts); `wholeValueTimes(schedule).find((t) => t.value === 2)?.from` is 7ps's `getStartTime(2)`.
 It started as item 2 of the Fourier Editor, above: ← and → to the previous or next whole Step.
 But integers as the interesting events, with interpolation between, is common to many number schedules, so it belongs here, for every schedule.
 
