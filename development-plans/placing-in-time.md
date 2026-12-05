@@ -2,9 +2,12 @@
 
 Put a video clip, or a text, anywhere in its scene by dragging it on the timeline, with no wrapper components to set up first.
 
-**Status (2026-11-15):** Recorded, with a first proposal. Nothing built.
-**An absolute requirement for 1.0 (the user).** "Someone should be able to add and move video clips without a masters degree!"
-It needs serious thought, discussion and a plan before any code. The proposal below is speculation.
+**Status (2026-12-02):** Recorded, with a first proposal. Nothing built.
+**Priority raised (the user, 2026-12-02):** next, right after the straightforward items on the list.
+"This is absolutely not ready for 'version 1' or a 'real' user." It's "this big gaping hole in the _design_ of our GUI. That's the hard part, deciding how we want it to look."
+So the next step is designing how it looks, before any code.
+**An absolute requirement for 1.0 (the user, 2026-11-15).** "Someone should be able to add and move video clips without a masters degree!"
+The proposal below is speculation.
 
 ## The problem (the user, 2026-11-15)
 
@@ -19,6 +22,28 @@ It needs serious thought, discussion and a plan before any code. The proposal be
 - **A second gripe, later the same day:** to cut the clip inside a Padding, the user had to put an In Series between the Padding and the clip, because Split only works in a series.
   "I see what's going on, but the user shouldn't have to do this much work and certainly nothing this complicated."
   It worked after that. "We just need to automate more and hide more from the customer."
+
+## The same wall again, cutting a clip
+
+**2026-11-29, 7-pointed-star's Shorts:** the user trimmed the start of a Video Clip ("verification speech.mp4", to make it exactly 70 s) by typing a new Start Ms Into Clip, not with ✂ Split.
+Typing a Start doesn't move the sound imported from the clip, so the voice played 248.6 ms behind the lips. The fix was typing Start 0 and End 70000.
+Afterwards: "I was very confused and doing a lot of stupid things. I'll take another look the _next time_ I try to edit a video clip. I'm optimizing for a typical use case, not for a completely confused user."
+So no spec came from that day.
+
+**2026-12-02, the next time, the user's account:**
+
+- The clip went straight into the Scratch slide. The plan was to cut some off the front and the back.
+- Finding the cut was easy. "Option + arrow keys move one frame at a time … perfect for editing video clips. And the waveform diagram helped me find the right general area."
+- "But then I couldn't find the split button. I was very confused. I bet that's what happened last time."
+- The way out was remembering that Split needs an In Series, and using Wrap. "I'm glad we added the Wrap button but clearly this makes no sense for a real user and barely makes sense for me."
+- "I don't want to solve this today. It will require some thoughts on a better UI."
+
+**What the user saw, from the code** (read 2026-12-02):
+
+- ✂ Split is in the Video Clip's Video File panel. It's always there, but disabled unless the clip's parent is an In Series. The reason is only in its tooltip ([video-clip-panel.ts](../dev/video-clip-panel.ts), `splitTarget()` in [canvas-recorder.ts](../dev/canvas-recorder.ts)).
+- A clip placed straight in a scene is the common case. Cutting it is one of the first things anyone does.
+- Typing Start or End is the obvious way around a disabled Split, and it quietly moves the picture away from its sound. Only the Video File panel's audio line says so ("Audio moved … than the picture"). Checks doesn't.
+  On 2026-11-29 I suggested moving the sound with a typed Start, or a Checks warning. The user said no rush, since that came from a confused session. It belongs in this design, not as a patch first.
 
 ## What the code does today
 

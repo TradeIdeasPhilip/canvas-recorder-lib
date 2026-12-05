@@ -166,6 +166,27 @@ The keyframe buttons in each schedule's row already show where the playhead is, 
 - **The same function as an API, for scripts:** 7ps's `development-plans/type-info-for-javascript.md` wants `star1.stepSchedule.getStartTime(2)`,
   to line a Handwriting Effect up with a Star Circuit's steps without a calculator. It throws when there's no answer, like a schedule with one step.
 
+# Show the playhead on the timeline
+
+**Recorded 2026-12-02. Not started. On the short list.**
+
+The author: "I need an easy way to show the current playhead location on the timeline. The problem comes up a lot when [I] zoom and pan a lot.
+Sometimes I unpause then repause, which works (more or less) but is far from graceful. The simple answer would be a button on the row above."
+
+Why play-then-pause works: starting playback brings the playhead back into view, at the left edge, keeping the zoom (`_followPlayhead()`'s `justStarted`, in [timeline-display.ts](../dev/timeline-display.ts)).
+Otherwise, once you've panned away, the timeline leaves the view alone on purpose.
+
+My suggestions (speculation):
+
+- **The button, in the row above the timeline** (`tr-header` in [player-body.ts](../dev/player-body.ts), next to 🗣 Transcripts). Keep the zoom, and move the view.
+- **Center the playhead,** not the left edge. Playback puts it at the left edge to read ahead. When paused, you probably want to see both sides of it.
+- **The button says where the playhead is:** "◀ Playhead" when it's off to the left, "Playhead ▶" when it's off to the right, and disabled when it's already on screen.
+  So a glance tells you whether you've lost it. It's updated whenever the view or the playhead moves.
+- After the jump, following works as usual, as if the user had panned there (`_userMovedView()`).
+- **Maybe later:** a key, and a small arrow at the timeline's edge pointing toward the playhead when it's off screen.
+
+About an hour.
+
 # Changeable names
 
 **Done (2026-11-29):** saved names stay, and a visible name is optional.

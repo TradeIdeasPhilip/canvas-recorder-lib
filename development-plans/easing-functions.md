@@ -18,6 +18,10 @@ The work isn't the hard part. The user is stuck on the interface. The proposal b
 
 **Why it came up:** a big zoom animated as a plain number seems to speed up at the end ([transform-editor.md](transform-editor.md), "Zoom interpolation"). An exponential easing fixes that.
 
+**A second use, and a test case (2026-12-02):** 7-pointed-star's Scratch 27, in its Shorts, zooms a Slide out by a factor of 2 in each pause, while the Star Circuit's line width doubles so the line looks the same width.
+Both in a straight line, the line looks about 12% too wide halfway through. Exponential easings on both, `k = ln(2)` on the width and `ln(1/2)` on the zoom, keep their product exactly constant.
+So the easing should be easy to set from a script, not only in the GUI: that project's `philDebug.scratch27()` writes those keyframes. Its `library-issues.md`, item 43.
+
 ## Today
 
 Read on 2026-11-15.

@@ -137,6 +137,7 @@ Today, starting a clip later takes a Padding around it, and playing one right af
 
 It isn't small, and it needs a discussion and an agreed design first: [placing-in-time.md](placing-in-time.md). About 3–5 days after that, as a guess.
 The first step proposed there is in the editor only, so it isn't breaking. It's here because of who 1.0 is for.
+**Raised 2026-12-02:** the next big thing, right after the straightforward items, because the user hit it again cutting a clip in 7-pointed-star ("a big gaping hole in the _design_ of our GUI").
 
 ## Order
 
@@ -145,7 +146,7 @@ The sound work in [live-sound-mixing.md](live-sound-mixing.md) changes no public
 0.6.0 (2026-11-05) came first, so 7-pointed-star could have the fixes since 0.5.0, including the new diff file.
 
 1. Items 1–4 above. Small.
-   Item 5 is the big one. Its design discussion can start any time.
+   Item 5 is the big one. Its design discussion comes next, after the straightforward items (2026-12-02).
 2. Release 1.0.0.
 
 The sound work didn't wait: it shipped in 0.7.0.

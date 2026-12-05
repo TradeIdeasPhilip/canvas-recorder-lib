@@ -276,7 +276,7 @@ export function openTranscriptEditor(hooks: TranscriptEditorHooks): void {
   );
   const okBtn = button(
     "✓ OK",
-    "This word is right as it is:  clear its flag, and go to the next flagged word.",
+    "This word is right as it is:  clear its flag.  Next flagged ⏭ goes on to the next one.",
     () => markOk(),
   );
   const addBtn = button(
@@ -711,12 +711,15 @@ export function openTranscriptEditor(hooks: TranscriptEditorHooks): void {
     replaceWord(selected, retimed(word, start, end));
   }
 
+  /**
+   * Clear the selected word's flag, and stay on it.
+   * Reading every word is the usual way through, so it doesn't jump ahead:  Next flagged ⏭ does that.
+   */
   function markOk(): void {
-    const after = commitText();
-    if (selected !== undefined) {
-      replaceWord(selected, { ...words[selected]!, timing: "edited" });
-    }
-    goToNextFlagged(after);
+    commitText();
+    if (selected === undefined) return;
+    replaceWord(selected, { ...words[selected]!, timing: "edited" });
+    showSelected();
   }
 
   function deleteSelected(): void {

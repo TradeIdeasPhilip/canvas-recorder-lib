@@ -1,6 +1,6 @@
 # Multi-Window Sync
 
-_Idea and assessment, 10/8/2026. Raised in priority 11/8/2026: see "One slide per window". Lab, agent and script use cases added 11/10/2026: see "A lab window". A real example added 11/11/2026: see "An example: Scratch 5"._
+_Idea and assessment, 10/8/2026. Raised in priority 11/8/2026: see "One slide per window". Lab, agent and script use cases added 11/10/2026: see "A lab window". A real example added 11/11/2026: see "An example: Scratch 5". Several property panels at once added 2026-12-03: see "Several panels, one value each"._
 
 Several windows open on the same video stay in sync with each other's changes, the way
 canvas-recorder's [sound-explorer.html](https://github.com/TradeIdeasPhilip/canvas-recorder/blob/master/sound-explorer.html) already does.
@@ -29,6 +29,63 @@ canvas-recorder's [sound-explorer.html](https://github.com/TradeIdeasPhilip/canv
   too long for the console. For example, coordinating the schedules of 4 controls, which has to
   be redone after any small change. Each script is kept as a file, to copy from next time, and
   runs only when asked, never automatically.
+- **Several property panels at once.** _Added 2026-12-03._ Two or three components' properties
+  open side by side, each scrolled to the one value being edited. See "Several panels, one
+  value each".
+
+## Several panels, one value each (2026-12-03)
+
+_Not a high priority (the user): "it's big and it has to be done right, but I definitely want to
+get back to it."_
+
+### The case, in the user's words
+
+7-pointed-star's Shorts, Scratch 27: a Star Circuit inside a Slide, zoomed far in. The user
+fills in values on two or three components, and runs `philDebug.scratch27()`, a quick script
+that rewrites two schedules from a third.
+
+- "Currently in 7ps I'm jumping around a lot between two or three controls."
+- "Now I have to keep switching which component is visible in the bottom right quadrant, and
+  each time I have to scroll back down to the specific property I care about and I often have
+  to resize a textarea element, too. I should be able to move back and forth with a single
+  click."
+- "I am not making a lot of structural changes, just filling in values. I'm also using a quick
+  and dirty script to help me, another source of change."
+- "Somehow I want the GUI to allow me to edit multiple things at once." Like Word's or Excel's
+  split window, where each half has its own scroll bar. More exactly, "multiple windows or
+  panels all containing various instances of what's currently in the bottom right quadrant."
+- "I like the idea of multiple windows talking to each other because then I can use existing
+  features to lay the windows out, rather than recreating a window manager inside the app."
+- "Ideally I could make changes in one without affecting another at all."
+- It's the same problem as the GUI jumping whenever something other than the user changes the
+  data: a script, another window, a Vite reload.
+
+### What the code does today
+
+Read on 2026-12-03.
+
+- The bottom right shows one component's properties, the selected one's. Selecting another
+  rebuilds it from scratch (`updateScheduleEditor()` in [canvas-recorder.ts](../dev/canvas-recorder.ts)).
+  The rebuild makes new fields, so a resized `<textarea>` comes back at its usual size.
+- A script's change reaches the screen the same way. 7ps's `saveOutsideChanges()` calls
+  `philDebug.VisualEditor.refreshGUI("properties")`, which rebuilds the whole panel.
+
+### What this adds to the plan (speculation)
+
+- **A new kind of window:** not a whole editor on another slide, but the property panel of one
+  component, pinned there. It doesn't follow the selection. Several can be open, each with its
+  own scroll position and its own `<textarea>` sizes. The browser and the OS lay them out.
+- **"Without affecting another at all"** means that a change from anywhere (another window, a
+  script, the canvas) updates the values the other panels show, in place. No rebuild, no
+  scrolling, no lost focus.
+  That's item 8 in the Assessment below, "Applying a remote state without rebuilding
+  everything". This case needs it for the common, easy kind of change: values, not structure.
+- **It shares the plumbing** with "One slide per window": one tree, shared through the same
+  channel, and each window keeps its own GUI state.
+- **A cheaper step in one window,** if that ever helps: remember each component's scroll
+  position and `<textarea>` sizes, so switching back lands where you were, and a refresh from a
+  script updates values without a rebuild. It wouldn't give side by side, which is what the
+  user asked for.
 
 ## One slide per window (11/8/2026)
 
