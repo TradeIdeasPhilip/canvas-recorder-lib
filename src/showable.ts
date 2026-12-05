@@ -708,7 +708,7 @@ export type ScheduleInfo = {
       readonly type: "number";
       readonly schedule: TimedKeyframe<number>[];
       /**
-       * Whole numbers mean something here, like Step:  the Visual Editor adds ◀ ▶ buttons that
+       * Whole numbers mean something here, like Step:  the Visual Editor adds ← → buttons that
        * jump to the previous or next time the value is a whole number.
        * See {@link nextWholeValueTime}.
        */

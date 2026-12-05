@@ -149,7 +149,7 @@ It's not grayed out, it just doesn't work.
 # Next and previous
 
 **Recorded 2026-12-01, from 7-pointed-star. Not started. Priority not given yet.**
-**Built 2026-12-04.** ◀ ▶ keyframe on every schedule with times, and ◀ ▶ whole value on a number schedule with `wholeValueSteps` set (the Fourier's Step sets it). At the end of each schedule's legend. Forward stops where a value arrives, back where it leaves. For scripts: `nextKeyframeTime()`, `nextWholeValueTime()` and `wholeValueTimes()` in [schedule-helper.ts](../src/schedule-helper.ts); `wholeValueTimes(schedule).find((t) => t.value === 2)?.from` is 7ps's `getStartTime(2)`.
+**Built 2026-12-04.** ← → keyframe on every schedule with times, and ← → whole value on a number schedule with `wholeValueSteps` set (the Fourier's Step sets it). At the end of each schedule's legend. Forward stops where a value arrives, back where it leaves. For scripts: `nextKeyframeTime()`, `nextWholeValueTime()` and `wholeValueTimes()` in [schedule-helper.ts](../src/schedule-helper.ts); `wholeValueTimes(schedule).find((t) => t.value === 2)?.from` is 7ps's `getStartTime(2)`. (← → since 2026-12-05: ◀ was taller than ▶.)
 It started as item 2 of the Fourier Editor, above: ← and → to the previous or next whole Step.
 But integers as the interesting events, with interpolation between, is common to many number schedules, so it belongs here, for every schedule.
 
@@ -186,7 +186,7 @@ My suggestions (speculation):
 
 - **The button, in the row above the timeline** (`tr-header` in [player-body.ts](../dev/player-body.ts), next to 🗣 Transcripts). Keep the zoom, and move the view.
 - **Center the playhead,** not the left edge. Playback puts it at the left edge to read ahead. When paused, you probably want to see both sides of it.
-- **The button says where the playhead is:** "◀ Playhead" when it's off to the left, "Playhead ▶" when it's off to the right, and disabled when it's already on screen.
+- **The button says where the playhead is:** "← Playhead" when it's off to the left, "Playhead →" when it's off to the right, and disabled when it's already on screen.
   So a glance tells you whether you've lost it. It's updated whenever the view or the playhead moves.
 - After the jump, following works as usual, as if the user had panned there (`_userMovedView()`).
 - **Maybe later:** a key, and a small arrow at the timeline's edge pointing toward the playhead when it's off screen.

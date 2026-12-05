@@ -220,9 +220,9 @@ showPlayheadBtn.addEventListener("click", () => timelineDisplay.showPlayhead());
     shown = side;
     showPlayheadBtn.textContent =
       side === "left"
-        ? "◀ Playhead"
+        ? "← Playhead"
         : side === "right"
-          ? "Playhead ▶"
+          ? "Playhead →"
           : "Playhead";
     showPlayheadBtn.disabled = side === undefined;
   };
@@ -5540,7 +5540,7 @@ function buildScheduleSection(
   // MARK: Next and previous
 
   /**
-   * ◀ ▶:  move the playhead to the time `find` picks, before or after the playhead.
+   * ← →:  move the playhead to the time `find` picks, before or after the playhead.
    * Each button is grayed out when there's nowhere to go, updated every frame.
    * @param what For the tooltips and the caption, like "keyframe".
    */
@@ -5553,7 +5553,7 @@ function buildScheduleSection(
     const button = (direction: 1 | -1) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = direction > 0 ? "▶" : "◀";
+      btn.textContent = direction > 0 ? "→" : "←";
       btn.title = `Go to the ${direction > 0 ? "next" : "previous"} ${what}.`;
       /**
        * Where a click goes, measured from the start of the video, kept inside the section as

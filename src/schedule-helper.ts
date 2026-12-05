@@ -196,7 +196,7 @@ export class NumberScheduleInfo {
   /** The name the Visual Editor shows, if not `description`.  See `ScheduleInfo.label`. */
   label?: string;
   /**
-   * Whole numbers mean something here, like Step:  the Visual Editor adds ◀ ▶ buttons that jump
+   * Whole numbers mean something here, like Step:  the Visual Editor adds ← → buttons that jump
    * to the previous or next time the value is a whole number.  See {@link nextWholeValueTime}.
    */
   wholeValueSteps?: boolean;
