@@ -7,6 +7,7 @@ import {
   SAMPLE_RATE,
   TranscribeProgress,
 } from "./transcribe-core.ts";
+import { joinHyphenatedWords } from "./transcript-align.ts";
 import type { TranscriptWord } from "./transcript-align.ts";
 import type {
   TranscribeReply,
@@ -195,8 +196,10 @@ async function pump(): Promise<void> {
   running = url;
   try {
     setStatus(url, { kind: "working" });
-    const transcript = await transcriptFor(url, (progress) =>
-      setStatus(url, { kind: "working", progress }),
+    const transcript = withHyphenatedWords(
+      await transcriptFor(url, (progress) =>
+        setStatus(url, { kind: "working", progress }),
+      ),
     );
     setStatus(url, { kind: "ready", transcript });
   } catch (error) {
@@ -207,6 +210,18 @@ async function pump(): Promise<void> {
     running = undefined;
     void pump();
   }
+}
+
+/**
+ * Each word Whisper split at a hyphen, as one word:  "six-way", not "six" and "-way".
+ *
+ * Here, as each transcript becomes ready, so it covers new transcripts, cached ones made before
+ * this, and edited ones.  The cache keeps what it had until the next edit.  Joining again
+ * changes nothing.
+ */
+function withHyphenatedWords(transcript: Transcript): Transcript {
+  const words = joinHyphenatedWords(transcript.words);
+  return words === transcript.words ? transcript : { ...transcript, words };
 }
 
 /**

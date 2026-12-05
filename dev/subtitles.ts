@@ -1,4 +1,5 @@
 import type { PlacedSoundClip } from "./soundtrack.ts";
+import { continuesWord } from "./transcript-align.ts";
 import type { TranscriptWord } from "./transcript-align.ts";
 
 /**
@@ -69,18 +70,14 @@ export function subtitleWords(
 
 /**
  * Whisper writes some hyphenated words as two, like "AI" and "-generated".
- * Join a word that starts with a hyphen and a letter to the word before it, if that ends in a
- * letter or a digit.  Not "-5", a number, or a lone "-", or after "degrees.".
+ * Transcripts are joined as they load ({@link continuesWord}), so this is only for an edit that
+ * puts them back, or a cut that ends one clip right before "-generated" in the next.
  */
 function joinHyphenated(words: readonly SubtitleWord[]): SubtitleWord[] {
   const result: SubtitleWord[] = [];
   for (const word of words) {
     const previous = result.at(-1);
-    if (
-      previous &&
-      /[\p{L}\p{N}]$/u.test(previous.text) &&
-      /^-\p{L}/u.test(word.text)
-    ) {
+    if (previous && continuesWord(previous.text, word.text)) {
       result[result.length - 1] = {
         text: previous.text + word.text,
         startMs: previous.startMs,

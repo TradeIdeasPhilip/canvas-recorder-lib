@@ -24,9 +24,9 @@ The hard part is deciding how it should look, so the first step is the design, n
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
 
 - **Transcripts, from the first real use** (2026-11-30). Each is small:
-  - ~~#41: a word that starts with a hyphen joins the one before it, so "AI -generated" becomes "AI-generated".~~ Done 2026-12-02, in the subtitles. The Transcript Editor still shows the two halves.
-  - #39: point out a cut that joins two half sentences, like "Just one big pile." followed by "Again Check out…".
-  - #40: flag a word whose `heard` has more words than its `text`, like speech hidden inside a long "Again".
+  - ~~#41: a word that starts with a hyphen joins the one before it, so "AI -generated" becomes "AI-generated".~~ Done 2026-12-02, in the subtitles, and 2026-12-04 in the transcripts themselves, so the Transcript Editor shows "six-way" too.
+  - ~~#39: two half sentences joined in the subtitles, like "Just one big pile." followed by "Again Check out…".~~ It was the `.vtt` bug fixed in 0.8.7 (92aedf6), says 7ps.
+  - ~~#40: flag a word whose `heard` has more words than its `text`, like speech hidden inside a long "Again".~~ Done 2026-12-04.
 - **Name a saved backup,** already under "For 1.0" below. 7ps's console transactions wait on it. About half a day ([load-history.md](development-plans/load-history.md#first-step-name-a-backup-before-10)).
 - **Next and previous buttons on each schedule,** under "Features" below.
 - **Bigger API items:** #8 Fourier into any rectangle, #13 the multi-color Fourier's two copied functions, #20 a menu for a project with several videos. #35, `dump()` for quick scripts, isn't ready to move here yet. #43, easing with parameters, is under "When there's room" below.

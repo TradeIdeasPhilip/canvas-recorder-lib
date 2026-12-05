@@ -599,7 +599,87 @@ export function wordFlag(
   if (heard === "" || (text.length > 2 && !heard.includes(text.slice(0, 2)))) {
     return "doubtful";
   }
+  if (hidesSpeech(word)) return "doubtful";
   return undefined;
+}
+
+/** How many more letters than the word's own the letter model must hear, for {@link hidesSpeech}. */
+const HIDDEN_SPEECH_LETTERS = 3;
+
+/**
+ * True when the letter model heard more words in this word's time than it has, and clearly more
+ * letters.  Whisper sometimes merges a false start into the word after it:  its "Again" lasted
+ * 760 ms, and the letter model heard "again you kin" there (7-pointed-star #40).
+ *
+ * Both tests, because the letter model knows no words:  it may hear "six-way" as "six way",
+ * or "something" as "some thing".  Same letters, nothing hidden.
+ */
+function hidesSpeech(word: TranscriptWord): boolean {
+  const heard = word.heard ?? "";
+  const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
+  return (
+    wordCount(heard) > wordCount(word.text) &&
+    squash(heard).length >= squash(word.text).length + HIDDEN_SPEECH_LETTERS
+  );
+}
+
+// MARK: Hyphenated words
+
+/**
+ * True if `text` continues the word before it:  Whisper writes some hyphenated words as two,
+ * like "AI" and "-generated", or "six" and "-way".  `text` starts with a hyphen and a letter,
+ * and `previous` ends in a letter or a digit.  Not "-5", a number, or a lone "-", or after
+ * "degrees.".
+ */
+export function continuesWord(previous: string, text: string): boolean {
+  return /[\p{L}\p{N}]$/u.test(previous) && /^-\p{L}/u.test(text);
+}
+
+/**
+ * Join each word Whisper split at a hyphen into one word, so "six" and "-way" become "six-way".
+ * Speech Whisper left out (`letters`) is never joined.
+ * @returns `words` itself if nothing changed.
+ */
+export function joinHyphenatedWords(
+  words: readonly TranscriptWord[],
+): readonly TranscriptWord[] {
+  const result: TranscriptWord[] = [];
+  for (const word of words) {
+    const previous = result.at(-1);
+    if (
+      previous &&
+      previous.timing !== "letters" &&
+      word.timing !== "letters" &&
+      continuesWord(previous.text, word.text)
+    ) {
+      result[result.length - 1] = joinTwo(previous, word);
+    } else {
+      result.push(word);
+    }
+  }
+  return result.length === words.length ? words : result;
+}
+
+function joinTwo(
+  first: TranscriptWord,
+  second: TranscriptWord,
+): TranscriptWord {
+  const timing =
+    first.timing === second.timing
+      ? first.timing
+      : first.timing === "whisper" || second.timing === "whisper"
+        ? "whisper"
+        : "aligned";
+  return {
+    text: first.text + second.text,
+    startMs: first.startMs,
+    endMs: Math.max(first.endMs, second.endMs),
+    cutBeforeMs: first.cutBeforeMs,
+    cutAfterMs: Math.max(first.cutAfterMs, second.cutAfterMs),
+    timing,
+    confidence: Math.min(first.confidence, second.confidence),
+    heard: [first.heard, second.heard].filter(Boolean).join(" "),
+  };
 }
 
 // MARK: Cut points
