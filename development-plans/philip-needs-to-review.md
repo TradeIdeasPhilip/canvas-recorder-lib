@@ -76,3 +76,4 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
   - The name goes straight into IndexedDB, like Delete, so Revert doesn't undo it. TypeScript defaults and files can't be named.
   - Not done: a cap on named entries, and asking before deleting a named one (it goes to the recycle bin anyway).
   - Tested in headless Chrome: named one, Escape cancelled, 25 more saves, reloaded: 20 unnamed plus the named one.
+- **Path component, version 1** ([path-component.md](path-component.md)). Insert → Path. Path takes a name (Star, Circle, Heart, Wave, or any a project adds to `PathComponent.paths`), an SVG `d` string, CSS's `path('…')`, or a PathShape's JSON. Fit: "fit" into Dest Rect (the default) or "as typed". Color, Line Width, Corner Style, End Style. A mistake shows in Dest Rect and in a line above the properties. Showcase: "Path", after "Slide: Clip", with every format and one mistake.

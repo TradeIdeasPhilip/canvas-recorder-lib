@@ -27,6 +27,7 @@ import { functionGraphing } from "./function-graphing.ts";
 import { heartCurve } from "./heart-curve.ts";
 import { imageSlide } from "./image.ts";
 import { slideClip } from "./slide-clip.ts";
+import { pathSlide } from "./path-slide.ts";
 import { latticeProperty } from "./lattice.ts";
 import { lissajousArrow } from "./lissajous-arrow.ts";
 import { lissajousSpirals } from "./lissajous-spirals.ts";
@@ -109,6 +110,7 @@ export const showcaseSlides: (() => Showable)[] = [
   outlineSlideTemplate,
   imageSlide,
   slideClip,
+  pathSlide,
   bezierLineIntersects,
   crossFade,
   roundingCorners,

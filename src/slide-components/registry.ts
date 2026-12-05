@@ -4,6 +4,7 @@ import { CrossFadeTransition } from "./cross-fade-transition.ts";
 import { FourierComponent } from "./fourier.ts";
 import { FrameCounter } from "./frame-counter.ts";
 import { FunctionGraphComponent } from "./function-graph.ts";
+import { PathComponent } from "./path.ts";
 import { HalftoneShadowComponent } from "./halftone-shadow.ts";
 import { HandwritingEffectComponent } from "./handwriting-effect.ts";
 import { HoldPreviousTransition, HoldNextTransition } from "./hold.ts";
@@ -252,6 +253,18 @@ export const componentRegistry = new Map<string, ComponentRegistryEntry>([
       },
       isGoodForWrapping: false,
       howToGenerate: { type: "class", class: ArrowComponent },
+    },
+  ],
+  [
+    "Path",
+    {
+      create() {
+        return new PathComponent();
+      },
+      description:
+        "Stroke one path:  an SVG d string, CSS's path(), a PathShape's JSON, or a name like Star.  Fitted into a rectangle, or drawn as typed.",
+      isGoodForWrapping: false,
+      howToGenerate: { type: "class", class: PathComponent },
     },
   ],
   [

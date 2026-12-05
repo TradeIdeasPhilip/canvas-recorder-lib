@@ -2,12 +2,21 @@
 
 A component that strokes one path. You type or paste the path, or pick one by name.
 
-**Status (2026-11-15):** Two small tasks, nothing built. **Sooner rather than later (the user).**
+**Status (2026-12-04):** Version 1 built: [path.ts](../src/slide-components/path.ts), and the showcase's "Path" slide. **Sooner rather than later (the user, 2026-11-15).**
 "It's easy enough to do from code, but it just never made it into a component."
 It's a first version, like the original Text component: it might grow into something better, or be replaced.
 The details below are my guesses at what the user asked for.
 
 ## Version 1
+
+**Built 2026-12-04,** as below. The choices made:
+
+- The path is a schedule, like 7-pointed-star's Circuit, so it can switch partway through. Read again only when its text changes.
+- `PathComponent.paths`, the table, starts with Star, Circle, Heart and Wave. A project adds its own. A name is also the component's made name.
+- **Fit:** "fit" (the default) or "as typed". Line Width is in canvas units either way.
+- Dest Rect's default is fixed, 6 × 4 at (1, 1), like the Slide's Clip Rect, so Insert needn't set it.
+- A path that doesn't read shows its message in Dest Rect, shrunk to fit, and in a line at the top of its properties. As typed, the message is full width.
+- The "Known limit" below is gone: the parser reads every SVG command now, arcs included.
 
 - **One input for the path,** in any of the usual formats. Copy 7-pointed-star's Circuit field, which the user says is very powerful and works well:
   - It's one text property. Its suggestions are the names in a table (`choices` on a `StringScheduleInfo`).
