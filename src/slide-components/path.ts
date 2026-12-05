@@ -1,4 +1,5 @@
 import { canvasRecorder } from "../../lib/main-control.ts";
+import { myRainbow } from "../glib/my-rainbow.ts";
 import { PathShape, PathShapeError } from "../glib/path-shape.ts";
 import {
   ColorScheduleInfo,
@@ -14,6 +15,7 @@ import {
   Showable,
   ShowOptions,
 } from "../showable.ts";
+import { strokeColors } from "../stroke-colors.ts";
 import { showError } from "./show-error.ts";
 
 /**
@@ -73,7 +75,33 @@ export function parsePath(text: string): ParsedPath {
   }
 }
 
+/**
+ * Split a list of CSS colors:  commas, semicolons or line breaks between them, but not the
+ * commas inside `rgb(…)` and its kin.  Empty pieces are left out.
+ */
+export function splitColors(text: string): string[] {
+  const colors: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of text) {
+    if (char === "(") depth++;
+    else if (char === ")") depth = Math.max(0, depth - 1);
+    if (depth === 0 && (char === "," || char === ";" || char === "\n")) {
+      colors.push(current);
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  colors.push(current);
+  return colors.map((color) => color.trim()).filter((color) => color !== "");
+}
+
 // MARK: The component
+
+/** One color, or several along the path.  See {@link PathComponent.colorsSchedule}. */
+export const PATH_COLORS_CHOICES = ["one", "many"] as const;
+export type PathColors = (typeof PATH_COLORS_CHOICES)[number];
 
 /** Where the path goes.  See {@link PathComponent.fitSchedule}. */
 export const PATH_FIT_CHOICES = ["fit", "as typed"] as const;
@@ -133,7 +161,29 @@ export class PathComponent implements Showable {
     width: 6,
     height: 4,
   });
+  /** The stroke's color, when Colors is "one". */
   readonly colorSchedule = new ColorScheduleInfo("Color", "white");
+  /**
+   * `"one"`:  the whole path in Color.  `"many"`:  the path cycles through Color List, as
+   * `strokeColors()` draws it.
+   */
+  readonly colorsSchedule = new SelectScheduleInfo<PathColors, PathColors>(
+    "Colors",
+    "one",
+    PATH_COLORS_CHOICES,
+  );
+  /**
+   * The colors for "many", in order along the path:  CSS colors, separated by commas,
+   * semicolons or line breaks.  Empty means the library's rainbow, `myRainbow`.
+   */
+  readonly colorListSchedule = new StringScheduleInfo("Color List", "");
+  /**
+   * How far the colors have moved along the path, for "many".  1 is one trip through Color List.
+   * For a loop that repeats without a jump, it has to move a whole number.
+   */
+  readonly colorOffsetSchedule = new NumberScheduleInfo("Color Offset", 0);
+  /** How many times Color List fits along the path, for "many". */
+  readonly repeatCountSchedule = new NumberScheduleInfo("Repeat Count", 1);
   /** In canvas units, whatever the fit. */
   readonly lineWidthSchedule = new NumberScheduleInfo("Line Width", 0.08);
   /** The canvas's `lineJoin`. */
@@ -152,6 +202,10 @@ export class PathComponent implements Showable {
     this.fitSchedule,
     this.destRectSchedule,
     this.colorSchedule,
+    this.colorsSchedule,
+    this.colorListSchedule,
+    this.colorOffsetSchedule,
+    this.repeatCountSchedule,
     this.lineWidthSchedule,
     this.cornerStyleSchedule,
     this.endStyleSchedule,
@@ -191,10 +245,23 @@ export class PathComponent implements Showable {
     const lineWidth = this.lineWidthSchedule.at(timeInMs);
     if (!(lineWidth > 0)) return;
     context.lineWidth = lineWidth;
-    context.strokeStyle = this.colorSchedule.at(timeInMs);
     context.lineJoin = this.cornerStyleSchedule.at(timeInMs);
     context.lineCap = this.endStyleSchedule.at(timeInMs);
-    context.stroke(path.canvasPath);
+    if (this.colorsSchedule.at(timeInMs) === "many") {
+      const listed = splitColors(this.colorListSchedule.at(timeInMs));
+      const repeatCount = this.repeatCountSchedule.at(timeInMs);
+      strokeColors({
+        context,
+        pathShape: path,
+        colors: listed.length > 0 ? listed : myRainbow,
+        relativeOffset: this.colorOffsetSchedule.at(timeInMs) || 0,
+        // A count that isn't above 0 would make endless sections.
+        repeatCount: repeatCount > 0 ? repeatCount : 1,
+      });
+    } else {
+      context.strokeStyle = this.colorSchedule.at(timeInMs);
+      context.stroke(path.canvasPath);
+    }
   }
 
   /**
@@ -229,10 +296,15 @@ export class PathComponent implements Showable {
     let line: HTMLElement | undefined;
     const update = () => {
       if (!editor || !line) return;
-      const parsed = this.pathAt(editor.getTimeMs());
+      const timeMs = editor.getTimeMs();
+      const parsed = this.pathAt(timeMs);
       if (parsed.error === undefined) {
         const count = parsed.path.commands.length;
         line.textContent = `✓ ${count} ${count === 1 ? "segment" : "segments"}.`;
+        if (this.colorsSchedule.at(timeMs) === "many") {
+          line.textContent +=
+            "\nFor a loop that repeats without a jump, Color Offset has to move a whole number.";
+        }
         line.style.color = "";
       } else {
         line.textContent = `⚠ ${parsed.error}`;

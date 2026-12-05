@@ -42,15 +42,28 @@ export function pathSlide(): Showable {
   circle.colorSchedule.set("#4fc3f7");
   circle.destRectSchedule.set(cell(1, 0));
 
+  // Many colors:  the rainbow, twice around, moving two whole trips, so it loops without a jump.
   const heart = new PathComponent();
   heart.pathSchedule.set("Heart");
-  heart.colorSchedule.set("#ff5c8a");
+  heart.colorsSchedule.set("many");
+  heart.repeatCountSchedule.set(2);
+  heart.colorOffsetSchedule.set([
+    { time: 0, value: 0 },
+    { time: DURATION, value: 2 },
+  ]);
   heart.lineWidthSchedule.set(0.12);
   heart.destRectSchedule.set(cell(2, 0));
 
+  // Many colors from a list, moving backwards.
   const wave = new PathComponent();
   wave.pathSchedule.set("Wave");
-  wave.colorSchedule.set("#9ccc65");
+  wave.colorsSchedule.set("many");
+  wave.colorListSchedule.set("#9ccc65, #4fc3f7, rgb(255, 183, 77)");
+  wave.repeatCountSchedule.set(3);
+  wave.colorOffsetSchedule.set([
+    { time: 0, value: 0 },
+    { time: DURATION, value: -3 },
+  ]);
   wave.endStyleSchedule.set("butt");
   wave.destRectSchedule.set(cell(3, 0));
 
@@ -96,8 +109,8 @@ export function pathSlide(): Showable {
     asTyped,
     mistake,
     bottomNote(
-      "Top:  Star, Circle, Heart and Wave, names from PathComponent.paths, each fitted into its Dest Rect.  The star's Dest Rect is animated.  " +
-        "Bottom:  an SVG d string with arcs, CSS’s path() with miter corners, a path drawn as typed in canvas units, and a path that doesn’t read.",
+      "Top:  names from PathComponent.paths, fitted into Dest Rect.  The star’s Dest Rect moves.  Heart and Wave have many colors, moving whole trips, so they loop.  " +
+        "Bottom:  an SVG d string with arcs, CSS’s path() with miter corners, a path drawn as typed, and one that doesn’t read.",
       { size: 0.24 },
     ),
   ].forEach((child) => result.addFixed({ child }));

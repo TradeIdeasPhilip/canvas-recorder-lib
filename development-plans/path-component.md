@@ -2,7 +2,7 @@
 
 A component that strokes one path. You type or paste the path, or pick one by name.
 
-**Status (2026-12-04):** Version 1 built: [path.ts](../src/slide-components/path.ts), and the showcase's "Path" slide. **Sooner rather than later (the user, 2026-11-15).**
+**Status (2026-12-04):** Versions 1 and 1.1 built: [path.ts](../src/slide-components/path.ts), and the showcase's "Path" slide. **Sooner rather than later (the user, 2026-11-15).**
 "It's easy enough to do from code, but it just never made it into a component."
 It's a first version, like the original Text component: it might grow into something better, or be replaced.
 The details below are my guesses at what the user asked for.
@@ -54,6 +54,8 @@ The details below are my guesses at what the user asked for.
 About half a day (a guess).
 
 ## Version 1.1
+
+**Built 2026-12-04.** Colors: "one" or "many". For "many": Color List (CSS colors split by commas, semicolons or line breaks, not inside `rgb(…)`; empty is `myRainbow`), Color Offset (`relativeOffset`: 1 is one trip through the list) and Repeat Count. The panel line above the properties says a seamless loop needs Color Offset to move a whole number, while Colors is "many". Showcase: Heart (the rainbow) and Wave (a list) on the "Path" slide.
 
 **Our first attempt at `strokeColors()`** ([stroke-colors.ts](../src/stroke-colors.ts)) in a component: the stroke cycles through several colors along the path, and the colors can move.
 

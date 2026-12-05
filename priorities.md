@@ -19,7 +19,7 @@ The hard part is deciding how it should look, so the first step is the design, n
 - ~~**Smarter default names:** a component with no name makes one, such as a text's first few words, so a scene doesn't have four things called "Video Clip". Reasonably soon. About half a day. [saturday-afternoon.md](development-plans/saturday-afternoon.md#smarter-default-names).~~ Done 2026-12-04.
 - ~~**A first Path component, version 1:** stroke one path, typed or pasted in the usual formats, or picked by name, fitted into a rectangle, with color, width, corner style and end style. A small task, sooner rather than later. About half a day. [path-component.md](development-plans/path-component.md).~~ Done 2026-12-04.
 - ~~**Show the playhead on the timeline:** after zooming and panning, one click brings the playhead back into view. Today that takes play, then pause. A button above the timeline, probably centering it and showing which side it's on. Raised 2026-12-02. About an hour. [saturday-afternoon.md](development-plans/saturday-afternoon.md#show-the-playhead-on-the-timeline).~~ Done 2026-12-04.
-- **Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).
+- ~~**Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).~~ Done 2026-12-04.
 
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
 
