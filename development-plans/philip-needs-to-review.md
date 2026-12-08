@@ -82,3 +82,11 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
   - Whole values: forward stops where a value arrives (the start of a hold), back where it leaves (the end). A linear Step lands on exactly 2000, not 1999.9997, so Step shows 1, not 0.99999. Between keyframes it's a bisection, so any easing that doesn't overshoot works.
   - For scripts: `nextKeyframeTime()`, `nextWholeValueTime()` and `wholeValueTimes()` from the main entry. `wholeValueTimes(star.stepSchedule.schedule).find((t) => t.value === 2)?.from` is 7ps's wished-for `getStartTime(2)`.
   - Tested in headless Chrome on the showcase's Fourier (Step 1–5 with holds): ▶ went 4000, 8500, 13000, 17500; ◀ went back to 13500.
+
+## Waveforms (2026-12-08)
+
+- **7ps's #44, slow waveforms.** Each audio buffer gets a min / max summary the first time it's drawn: blocks of 64 samples, of 64 of those, and so on up ([dev/waveform-summary.ts](../dev/waveform-summary.ts), kept in a `WeakMap`). A pixel column reads whole blocks from the biggest size that fits, and raw samples only at its two ends, so the picture is exactly what it was, pauses and all, at any zoom.
+  - Node, 45 minutes at 48 kHz, 2000 columns: 1.1 ms a frame, down from 202 ms. Building the summary costs about 7 ms per minute of audio, once per clip, as each is first drawn. It's about 3% of the decoded audio's memory.
+  - Headless Chrome, 118 clips of 23 s on a timeline: 0.75 ms for the whole redraw. Screenshots zoomed out and in look right, with the gaps between words.
+  - Checked against reading every sample: 36,000 random ranges, no differences.
+  - Not done: the paused player still redraws the timeline on every tick. Cheap now, so I left it.

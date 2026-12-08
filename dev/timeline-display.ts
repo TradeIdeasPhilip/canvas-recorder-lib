@@ -10,6 +10,11 @@
  * an in-progress drag immediately reflects in the next redraw.
  */
 
+import { type MinMax, MinMaxSummary } from "./waveform-summary.ts";
+
+/** `_drawWaveform()`'s answer for one column, reused. */
+const minMax: MinMax = { low: 0, high: 0 };
+
 /** A single block shown on the timeline. */
 export type TimelineBlock = {
   /** Opaque identity — passed to {@link TimelineDisplay.onBlockClick}. */
@@ -651,7 +656,8 @@ export class TimelineDisplay {
 
   /**
    * Min / max bars, one per pixel column, for the part of the audio the block
-   * covers.  Only the visible columns are computed.
+   * covers.  Only the visible columns are computed, each from the buffer's
+   * {@link MinMaxSummary}, so the cost follows the pixels, not the audio's length.
    */
   private _drawWaveform(
     ctx: CanvasRenderingContext2D,
@@ -663,7 +669,7 @@ export class TimelineDisplay {
     height: number,
     canvasWidth: number,
   ): void {
-    const data = buffer.getChannelData(0);
+    const summary = MinMaxSummary.of(buffer);
     const samplesPerMs = buffer.sampleRate / 1000;
     const middle = y0 + height / 2;
     const halfHeight = height / 2 - 1;
@@ -675,23 +681,13 @@ export class TimelineDisplay {
         0,
         Math.floor((fromMs + (px / width) * durationMs) * samplesPerMs),
       );
-      const to = Math.min(
-        data.length,
-        Math.max(
-          from + 1,
-          Math.floor((fromMs + ((px + 1) / width) * durationMs) * samplesPerMs),
-        ),
+      const to = Math.max(
+        from + 1,
+        Math.floor((fromMs + ((px + 1) / width) * durationMs) * samplesPerMs),
       );
-      if (to <= from) continue;
-      let low = data[from]!;
-      let high = low;
-      for (let i = from + 1; i < to; i++) {
-        const v = data[i]!;
-        if (v < low) low = v;
-        else if (v > high) high = v;
-      }
-      const top = middle - high * halfHeight;
-      const bottom = middle - low * halfHeight;
+      if (!summary.range(from, to, minMax)) continue;
+      const top = middle - minMax.high * halfHeight;
+      const bottom = middle - minMax.low * halfHeight;
       ctx.fillRect(x0 + px, top, 1, Math.max(1, bottom - top));
     }
   }
