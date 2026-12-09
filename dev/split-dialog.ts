@@ -19,6 +19,41 @@ export type SplitChoice = {
   readonly keep: KeepChoice;
 };
 
+// MARK: Keep samples
+/**
+ * A little picture of which pieces stay, after "Both", "First" or "Second".
+ * A kept piece is ✔ on green, the way the timeline draws a sound clip.  A removed one is a red ✖ in a dashed box.
+ *
+ * The glyphs come from Noto Sans Symbols 2 (style.css), so they look the same for everyone.
+ * ■ and □ didn't:  their sizes changed from one font to the next, even next to each other.
+ */
+function keepSample(first: boolean, second: boolean): HTMLElement {
+  const result = document.createElement("span");
+  result.style.cssText =
+    "display:inline-flex;gap:2px;vertical-align:middle;margin-left:0.2em";
+  for (const kept of [first, second]) {
+    const piece = document.createElement("span");
+    piece.textContent = kept ? "✔" : "✖";
+    const color = kept ? "#3aab3a" : "#c62828";
+    piece.style.cssText = [
+      `font-family:"Noto Sans Symbols 2",sans-serif`,
+      "font-size:0.85em",
+      "box-sizing:border-box",
+      "width:1.5em",
+      "height:1.5em",
+      "display:inline-flex",
+      "align-items:center",
+      "justify-content:center",
+      "border-radius:3px",
+      `border:2px ${kept ? "solid" : "dashed"} ${color}`,
+      `background:${kept ? color : "transparent"}`,
+      `color:${kept ? "white" : color}`,
+    ].join(";");
+    result.append(piece);
+  }
+  return result;
+}
+
 /** Where the last crossing choice is remembered.  Keep is deliberately not remembered:  it can delete things. */
 const CROSSING_STORAGE_KEY = "splitDialog.crossing";
 
@@ -88,7 +123,11 @@ export function askHowToSplit(options: {
   function radioGroup<T extends string>(
     legendText: string,
     name: string,
-    choices: readonly { value: T; label: string; title: string }[],
+    choices: readonly {
+      value: T;
+      label: string | readonly (string | Node)[];
+      title: string;
+    }[],
     initial: T,
   ) {
     const fieldset = document.createElement("fieldset");
@@ -105,7 +144,7 @@ export function askHowToSplit(options: {
       input.name = name;
       input.value = value;
       input.checked = value === initial;
-      wrapper.append(input, " ", label);
+      wrapper.append(input, " ", ...[label].flat());
       fieldset.append(wrapper);
       return input;
     });
@@ -146,16 +185,20 @@ export function askHowToSplit(options: {
     "Keep",
     "splitKeep",
     [
-      { value: "both", label: "Both ■■", title: "An ordinary split." },
+      {
+        value: "both",
+        label: ["Both", keepSample(true, true)],
+        title: "An ordinary split.",
+      },
       {
         value: "first",
-        label: "First ■□",
+        label: ["First", keepSample(true, false)],
         title:
           "Trim the end of the clip at the split.  The second piece and its sounds are removed.",
       },
       {
         value: "second",
-        label: "Second □■",
+        label: ["Second", keepSample(false, true)],
         title:
           "Trim the start of the clip at the split.  The first piece and its sounds are removed.",
       },
@@ -362,15 +405,19 @@ export function askHowToSplitSound(options: {
   keepFieldset.append(keepLegend);
   const keepInputs = (
     [
-      { value: "both", label: "Both ■■", title: "An ordinary split." },
+      {
+        value: "both",
+        label: ["Both", keepSample(true, true)],
+        title: "An ordinary split.",
+      },
       {
         value: "first",
-        label: "First ■□",
+        label: ["First", keepSample(true, false)],
         title: "Trim the end of the clip at the split.",
       },
       {
         value: "second",
-        label: "Second □■",
+        label: ["Second", keepSample(false, true)],
         title: "Trim the start of the clip at the split.",
       },
     ] as const
@@ -383,7 +430,7 @@ export function askHowToSplitSound(options: {
     input.name = "soundSplitKeep";
     input.value = value;
     input.checked = value === "both";
-    wrapper.append(input, " ", label);
+    wrapper.append(input, " ", ...[label].flat());
     keepFieldset.append(wrapper);
     return input;
   });

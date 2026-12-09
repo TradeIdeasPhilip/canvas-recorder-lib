@@ -90,3 +90,4 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
   - Headless Chrome, 118 clips of 23 s on a timeline: 0.75 ms for the whole redraw. Screenshots zoomed out and in look right, with the gaps between words.
   - Checked against reading every sample: 36,000 random ranges, no differences.
   - Not done: the paused player still redraws the timeline on every tick. Cheap now, so I left it.
+- **Split dialogs' Keep samples** (2026-12-09). ■ □ became two square boxes in Noto Sans Symbols 2, a new import in style.css, since none of the fonts already loaded has a check mark (Roboto's symbol subset doesn't either). A kept piece is ✔ on the timeline's sound-clip green; a removed one is a red ✖ with a dashed red border, no fill. 2px apart, the border's width. Both dialogs, video and sound. ✖, not ✕, because the thin ✕ looked weak beside the heavy ✔.
