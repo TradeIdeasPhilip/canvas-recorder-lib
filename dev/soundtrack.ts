@@ -143,10 +143,23 @@ export class Soundtrack {
   /**
    * Every file the clips name that couldn't be read or decoded, and why.
    * Call {@link ready} first, or the files still loading aren't known yet.
+   * @param fromMs With `toMs`:  only the clips that play between them, as {@link mix} would use.
+   * A clip whose length isn't known counts as playing to the end.
+   * So a sound that can't be read doesn't stop a save that doesn't include it.
    */
-  failures(): { url: string; reason: unknown }[] {
+  failures(
+    fromMs = -Infinity,
+    toMs = Infinity,
+  ): { url: string; reason: unknown }[] {
     if (this.#requested) this.#update();
-    const urls = new Set(this.#clips.map(({ source }) => source));
+    const urls = new Set(
+      this.#clips
+        .filter(
+          ({ startMs, lengthMs }) =>
+            startMs < toMs && startMs + lengthMs > fromMs,
+        )
+        .map(({ source }) => source),
+    );
     return [...urls]
       .filter((url) => this.#failed.has(url))
       .map((url) => ({ url, reason: this.#failed.get(url) }));

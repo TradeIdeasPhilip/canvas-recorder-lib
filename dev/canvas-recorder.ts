@@ -1462,7 +1462,7 @@ async function startRecording(
     // Before anything is written:  a sound that can't be read stops the save here.
     infoDiv.innerHTML = "Waiting for the sound…";
     await soundtrack.ready();
-    assertSoundFilesLoaded();
+    assertSoundFilesLoaded(saveStartMs, saveEndMs);
 
     const writableStream = await fileHandle.createWritable();
 
@@ -2994,8 +2994,13 @@ function soundFileProblem(clip: SoundClip): string | undefined {
 }
 
 /** Stop a save, if any sound in it can't be read.  Otherwise the saved sound would have holes. */
-function assertSoundFilesLoaded(): void {
-  const failed = soundtrack.failures();
+/**
+ * Throw, saying which file and why, if a sound clip that plays between `fromMs` and `toMs`
+ * (in the video's time) can't be read.  Clips outside that range don't matter:  a save of one
+ * chapter shouldn't stop over a sound in another.
+ */
+function assertSoundFilesLoaded(fromMs: number, toMs: number): void {
+  const failed = soundtrack.failures(fromMs, toMs);
   if (failed.length === 0) return;
   const { url, reason } = failed[0]!;
   const why = (
@@ -8921,7 +8926,7 @@ getById("recordJustSound", HTMLButtonElement).addEventListener(
     infoDiv.innerHTML = "Waiting for the sound…";
     await soundtrack.ready();
     try {
-      assertSoundFilesLoaded();
+      assertSoundFilesLoaded(0, toShow.duration);
     } catch (error) {
       infoDiv.innerHTML = `<strong style="color:red">Not saved:</strong> ${escapeHtml(String(error instanceof Error ? error.message : error))}`;
       return;
