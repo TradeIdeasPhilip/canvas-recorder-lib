@@ -27,7 +27,7 @@ export type TextFramePanelHooks = {
    * {@link MultiTextComponent.setFrame}.  Sync their number fields and save.
    */
   readonly frameChanged: () => void;
-  /** Rotation was changed by a button.  Rebuild so the Rotation menu shows it, and save. */
+  /** Direction (saved as Rotation) was changed by a button.  Rebuild so the menu shows it, and save. */
   readonly rotationChanged: () => void;
   readonly canvasState: () => CanvasState;
   readonly setCanvasState: (state: CanvasState) => void;
@@ -105,19 +105,19 @@ export function buildTextFramePanel(
     canvasRow,
     "⟲ 90°",
     "Turn the text a quarter turn counterclockwise, in place.\n\n" +
-      "The frame keeps its center.  (The Rotation menu below turns about Position instead.)",
+      "The frame keeps its center.  (The Direction menu below turns about Position instead.)",
   );
   turnLeftBtn.style.marginLeft = "0.8em";
   const turnRightBtn = button(
     canvasRow,
     "⟳ 90°",
     "Turn the text a quarter turn clockwise, in place.\n\n" +
-      "The frame keeps its center.  (The Rotation menu below turns about Position instead.)",
+      "The frame keeps its center.  (The Direction menu below turns about Position instead.)",
   );
 
   const fieldsRow = line("margin-top:0.3em");
   fieldsRow.title =
-    "The frame as it appears on screen, after Rotation.  " +
+    "The frame as it appears on screen, after Direction turns it.  " +
     "Turned 90°, width here is the frame's Height below, and height is its Width.";
   const inputs = Object.fromEntries(
     FIELDS.map((field) => {

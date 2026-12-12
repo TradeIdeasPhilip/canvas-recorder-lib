@@ -11,7 +11,7 @@ import {
   withFrame,
 } from "./multi-text-manual.ts";
 
-/** The "Multi Text: Rotation" slide. */
+/** The "Multi Text: Direction" slide.  The property is saved as Rotation. */
 export function multiTextRotation(): Showable {
   // The letterbox strips beside a 16:10 video, as in galaga.ts.
   const STRIP = 0.8;
@@ -19,7 +19,7 @@ export function multiTextRotation(): Showable {
   const LEFT = 1.3;
   const stack = new Stack(1.05, { x: LEFT, width: 13.4 });
   stack.note(
-    "Rotation turns the text and its frame a quarter turn at a time, about Position (the orange dot), which never moves. " +
+    "Direction turns the text and its frame a quarter turn at a time, about Position (the orange dot), which never moves. " +
       "Anchored center / middle, as these four are, each one turns in place.",
     { size: 0.25 },
   );
@@ -51,8 +51,8 @@ export function multiTextRotation(): Showable {
         rotation,
       }),
     );
-  return slide("Multi Text: Rotation", [
-    title("Multi Text: Rotation"),
+  return slide("Multi Text: Direction", [
+    title("Multi Text: Direction"),
     stack.parts,
     ...ROTATIONS.map((rotation, index) => {
       const x = LEFT + index * COLUMN;

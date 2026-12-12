@@ -630,6 +630,8 @@ export class MultiTextComponent extends DurationAgnosticComponent {
    */
   readonly rotationScalar: Scalar<"select"> = {
     description: "Rotation",
+    // Saved as "Rotation", shown as "Direction":  the menu shows which way the text reads.
+    label: "Direction",
     type: "select",
     choices: ROTATIONS,
     // Which way the text reads.  Saved as the names in ROTATIONS.
