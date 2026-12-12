@@ -25,6 +25,8 @@ The hard part is deciding how it should look, so the first step is the design, n
 
 - **Two kinds of "Record" in the bottom-left quadrant.** 🎙 Record mode (`#recordModeBtn`, the voice recorder's button and panel) sits just above Record and Save Video, Stop Recording and Record Just Sound (`#startRecording`, `#cancelRecording`, `#recordJustSound` in [dev/player-body.ts](dev/player-body.ts)), which save the video and have nothing to do with it. Rename one group or the other. The new names aren't decided yet. Small once they are.
 
+- **New components land off screen in 9 × 16.** A new Multi Text is half off the screen and nearly as wide as it, because its defaults assume 16 × 9. Raised 2026-12-11 from 7ps. [smarter-initial-position.md](development-plans/smarter-initial-position.md#a-real-case-multi-text-in-9--16-2026-12-11) has the cause and options.
+
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
 
 - ~~**#44, the timeline reads every audio sample on every frame:** 96% of the CPU at the top level of the Shorts video, about 8 frames a second.~~ Fixed 2026-12-08: a min / max summary per audio buffer ([dev/waveform-summary.ts](dev/waveform-summary.ts)), still exact. Not done: redrawing the timeline only when something changed.
