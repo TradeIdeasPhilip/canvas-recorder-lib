@@ -1,5 +1,5 @@
 import { positiveModulo, ReadOnlyRect } from "phil-lib/misc";
-import { ease, easeIn, easeOut, TimedKeyframe } from "./interpolate.ts";
+import { easeFromName, TimedKeyframe } from "./interpolate.ts";
 import { Point } from "./glib/path-shape.ts";
 import { LatticeValue } from "./lattice.ts";
 // Type-only, so it is erased at runtime: registry.ts imports this module.
@@ -795,16 +795,6 @@ export type SerializedSchedule = {
   keyframes?: SerializedKf[];
   value?: unknown;
 };
-
-function easeFromName(
-  name: string | undefined,
-): ((t: number) => number) | undefined {
-  if (name === "ease") return ease;
-  if (name === "easeIn") return easeIn;
-  if (name === "easeOut") return easeOut;
-  if (name === "hold") return (t: number) => (t < 1 ? 0 : 1);
-  return undefined;
-}
 
 /**
  * Mutates the live schedule arrays in-place from serialized keyframe data.

@@ -587,3 +587,72 @@ export function easeOut(t: number): number {
 export function easeAndBack(t: number): number {
   return -Math.cos(t * FULL_CIRCLE) / 2 + 0.5;
 }
+
+/**
+ * Stay at the keyframe's value until the next keyframe, then jump.
+ * As an `easeAfter`, the same as the Visual Editor's "hold".
+ */
+export function hold(t: number): number {
+  return t < 1 ? 0 : 1;
+}
+
+// MARK: Easing names
+
+/**
+ * The easings a save file can name, by the names it uses.
+ * A keyframe's `easeAfter` is saved as one of these names, or left out for linear.
+ * Any other function can't be saved:  see {@link easeName}.
+ */
+export const NAMED_EASINGS: ReadonlyMap<string, (t: number) => number> =
+  new Map([
+    ["ease", ease],
+    ["easeIn", easeIn],
+    ["easeOut", easeOut],
+    ["easeAndBack", easeAndBack],
+    ["hold", hold],
+  ]);
+
+/**
+ * True for a hold that isn't {@link hold} itself, like the `(t) => (t < 1 ? 0 : 1)` that
+ * Save Diffs and older code write.
+ */
+function actsLikeHold(fn: (t: number) => number): boolean {
+  return fn(0) === 0 && fn(0.5) === 0 && fn(0.999) === 0 && fn(1) === 1;
+}
+
+/**
+ * The name a save uses for an `easeAfter`.
+ * @returns undefined for linear (no function), or a name from {@link NAMED_EASINGS}.
+ * A function a save can't name is saved as "hold", and holds after a reload:
+ * {@link canSaveEasing} tells them apart, and `serializeSchedules()` in snapshot.ts warns.
+ */
+export function easeName(
+  fn: ((t: number) => number) | undefined,
+): string | undefined {
+  if (!fn) return undefined;
+  for (const [name, named] of NAMED_EASINGS) {
+    if (fn === named) return name;
+  }
+  return "hold";
+}
+
+/**
+ * False for an easing a save would change:  a function that isn't in {@link NAMED_EASINGS}
+ * and doesn't act like {@link hold}.  It plays as written until a reload, then holds.
+ */
+export function canSaveEasing(
+  fn: ((t: number) => number) | undefined,
+): boolean {
+  if (!fn) return true;
+  for (const named of NAMED_EASINGS.values()) {
+    if (fn === named) return true;
+  }
+  return actsLikeHold(fn);
+}
+
+/** The easing a save names.  undefined for linear, or a name it doesn't know. */
+export function easeFromName(
+  name: string | undefined,
+): ((t: number) => number) | undefined {
+  return name === undefined ? undefined : NAMED_EASINGS.get(name);
+}

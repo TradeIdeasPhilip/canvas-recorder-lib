@@ -1,4 +1,4 @@
-import { ease, easeIn, easeOut } from "./interpolate.ts";
+import { canSaveEasing, easeName, NAMED_EASINGS } from "./interpolate.ts";
 import {
   applyScalarSnapshot,
   applySnapshot,
@@ -50,15 +50,11 @@ export type JsonFileEntry = {
   soundClips?: SoundClip[];
 };
 
-export function easeName(
-  fn: ((t: number) => number) | undefined,
-): string | undefined {
-  if (!fn) return undefined;
-  if (fn === ease) return "ease";
-  if (fn === easeIn) return "easeIn";
-  if (fn === easeOut) return "easeOut";
-  return "hold";
-}
+/** Moved to interpolate.ts, with the table of names.  Still exported here for old imports. */
+export { easeName };
+
+/** Easings already warned about, so a save on every edit says it once. */
+const warnedEasings = new WeakSet<(t: number) => number>();
 
 export function serializeSchedules(
   schedules: readonly ScheduleInfo[],
@@ -78,6 +74,17 @@ export function serializeSchedules(
       keyframes: kfs.map((kf) => {
         const entry: SerializedKf = { time: kf.time, value: kf.value };
         const name = easeName(kf.easeAfter);
+        if (!canSaveEasing(kf.easeAfter)) {
+          // Saved as "hold", as it always was.  But say so:  after a reload it holds.
+          if (!warnedEasings.has(kf.easeAfter!)) {
+            warnedEasings.add(kf.easeAfter!);
+            console.warn(
+              `"${info.description}":  the keyframe at ${kf.time} ms has an easing a save can't name, so it's saved as "hold", and holds after a reload.  ` +
+                `Use one of ${[...NAMED_EASINGS.keys()].join(", ")} from canvas-recorder-lib, or leave easeAfter out for linear.`,
+              kf.easeAfter,
+            );
+          }
+        }
         if (name) entry.easeAfter = name;
         return entry;
       }),

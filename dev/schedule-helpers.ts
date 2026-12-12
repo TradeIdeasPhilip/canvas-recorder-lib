@@ -1,5 +1,9 @@
-import { ease, easeIn, easeOut } from "../src/interpolate.ts";
-import { easeName } from "../src/snapshot.ts";
+import {
+  canSaveEasing,
+  easeFromName,
+  easeName,
+  NAMED_EASINGS,
+} from "../src/interpolate.ts";
 import { LatticeValue } from "../src/lattice.ts";
 import {
   choiceLabel,
@@ -36,39 +40,26 @@ export function buildEaseSelect(keyframe: {
   easeAfter?: (t: number) => number;
 }): HTMLSelectElement {
   const select = addName(document.createElement("select"));
-  for (const label of ["linear", "ease", "easeIn", "easeOut", "hold"]) {
+  for (const label of ["linear", ...NAMED_EASINGS.keys()]) {
     const opt = document.createElement("option");
     opt.value = opt.textContent = label;
     select.append(opt);
   }
-  const fn = keyframe.easeAfter;
-  select.value = !fn
-    ? "linear"
-    : fn === ease
-      ? "ease"
-      : fn === easeIn
-        ? "easeIn"
-        : fn === easeOut
-          ? "easeOut"
-          : "hold";
+  const name = canSaveEasing(keyframe.easeAfter)
+    ? (easeName(keyframe.easeAfter) ?? "linear")
+    : "custom";
+  if (name === "custom") {
+    // A script's own easing.  Shown as itself, not as "hold", though a save stores it as "hold".
+    const opt = document.createElement("option");
+    opt.value = opt.textContent = "custom";
+    opt.disabled = true;
+    opt.title =
+      'An easing from code that a save can\'t name.  It plays as written, but a save stores it as "hold".';
+    select.append(opt);
+  }
+  select.value = name;
   select.addEventListener("change", () => {
-    switch (select.value) {
-      case "linear":
-        keyframe.easeAfter = undefined;
-        break;
-      case "ease":
-        keyframe.easeAfter = ease;
-        break;
-      case "easeIn":
-        keyframe.easeAfter = easeIn;
-        break;
-      case "easeOut":
-        keyframe.easeAfter = easeOut;
-        break;
-      case "hold":
-        keyframe.easeAfter = (t) => (t < 1 ? 0 : 1);
-        break;
-    }
+    keyframe.easeAfter = easeFromName(select.value);
   });
   return select;
 }
@@ -80,7 +71,10 @@ export function scheduleToTypeScript(
   function easeSuffix(fn: ((t: number) => number) | undefined): string {
     const name = easeName(fn);
     if (!name) return "";
-    if (name === "hold") return ", easeAfter: (t) => (t < 1 ? 0 : 1)";
+    const comment = canSaveEasing(fn)
+      ? ""
+      : " /* a custom easing, saved as hold */";
+    if (name === "hold") return `, easeAfter: (t) => (t < 1 ? 0 : 1)${comment}`;
     return `, easeAfter: ${name}`;
   }
 
@@ -124,15 +118,8 @@ export function scheduleToTypeScript(
   return `${header}\n[\n${rows.join("\n")}\n]`;
 }
 
-export function easeFromName(
-  name: string | undefined,
-): ((t: number) => number) | undefined {
-  if (name === "ease") return ease;
-  if (name === "easeIn") return easeIn;
-  if (name === "easeOut") return easeOut;
-  if (name === "hold") return (t: number) => (t < 1 ? 0 : 1);
-  return undefined;
-}
+/** Moved to interpolate.ts.  Still exported here for old imports. */
+export { easeFromName };
 
 export function validateKfValue(
   value: unknown,

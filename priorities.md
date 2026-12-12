@@ -2,7 +2,7 @@
 
 The whole list. The recommended order is at the end. Each plan is in [development-plans/](development-plans/).
 
-**Last updated 2026-12-11.**
+**Last updated 2026-12-12.**
 
 **Done:** item 30, the bug that lost work, shipped in 0.7.4. `samplesToFourier()` leaving out the center shipped in 0.8.0.
 
@@ -29,6 +29,7 @@ The hard part is deciding how it should look, so the first step is the design, n
 
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
 
+- ~~**7ps's #49, #50 and #46:** a script's clip on the timeline right away, one unreadable sound stopping every save, and a save quietly turning an unknown easing into hold.~~ Done 2026-12-12. Next from that list: #48, a typed way for a script to provide a sound, and #45, a promise for when the editor is ready.
 - ~~**#44, the timeline reads every audio sample on every frame:** 96% of the CPU at the top level of the Shorts video, about 8 frames a second.~~ Fixed 2026-12-08: a min / max summary per audio buffer ([dev/waveform-summary.ts](dev/waveform-summary.ts)), still exact. Not done: redrawing the timeline only when something changed.
 - **Transcripts, from the first real use** (2026-11-30). Each is small:
   - ~~#41: a word that starts with a hyphen joins the one before it, so "AI -generated" becomes "AI-generated".~~ Done 2026-12-02, in the subtitles, and 2026-12-04 in the transcripts themselves, so the Transcript Editor shows "six-way" too.
