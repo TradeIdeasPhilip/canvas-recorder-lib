@@ -2,7 +2,7 @@
 
 The whole list. The recommended order is at the end. Each plan is in [development-plans/](development-plans/).
 
-**Last updated 2026-12-08.**
+**Last updated 2026-12-11.**
 
 **Done:** item 30, the bug that lost work, shipped in 0.7.4. `samplesToFourier()` leaving out the center shipped in 0.8.0.
 
@@ -20,6 +20,10 @@ The hard part is deciding how it should look, so the first step is the design, n
 - ~~**A first Path component, version 1:** stroke one path, typed or pasted in the usual formats, or picked by name, fitted into a rectangle, with color, width, corner style and end style. A small task, sooner rather than later. About half a day. [path-component.md](development-plans/path-component.md).~~ Done 2026-12-04.
 - ~~**Show the playhead on the timeline:** after zooming and panning, one click brings the playhead back into view. Today that takes play, then pause. A button above the timeline, probably centering it and showing which side it's on. Raised 2026-12-02. About an hour. [saturday-afternoon.md](development-plans/saturday-afternoon.md#show-the-playhead-on-the-timeline).~~ Done 2026-12-04.
 - ~~**Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).~~ Done 2026-12-04.
+
+**Ask at the next publish** (the user, 2026-12-11):
+
+- **The timeline's 168 px height limit.** `max-height` on `#timelineCanvas` in [dev/canvas-recorder.css](dev/canvas-recorder.css) dates from when every row was 28 px. Sound rows are 58, so a timeline with a few of them is drawn squeezed: three sound rows draw 249 px into 168. Clicks follow the squeeze since 1f3c0e3, so it only looks wrong. Raise the limit, remove it, or leave it? One line either way. See philip-needs-to-review.md, "Timeline's blank bottom strip".
 
 **For the next round of fixes** (the user, 2026-12-05):
 
