@@ -19,10 +19,10 @@ export type VisualEditorAPI = {
   getCurrentlySelected(): Showable;
   /**
    *
-   * @param howMuch "sound" means to rebuild the sound from clips.
+   * @param howMuch "sound" means to rebuild the sound from clips, and redraw the timeline to show them.
    * "properties" means that the values of one or more properties has changed.  "properties" means schedules or scalars.
    * "structure" means that something bigger has changed, like adding or removing a component.
-   * "structure" pretty much implies that the sounds and properties should be reread.
+   * "structure" rereads everything, the sounds and the timeline included.
    */
   refreshGUI(howMuch: "sound" | "properties" | "structure"): void;
   /**

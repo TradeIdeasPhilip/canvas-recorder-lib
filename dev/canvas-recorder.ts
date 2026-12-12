@@ -2166,16 +2166,20 @@ const visualEditorAPI: VisualEditorAPI = {
     const selectable = currentRoot();
     if (!selectable) return;
     if (howMuch === "sound") {
+      // The timeline too:  a script's new clip didn't show until another chapter was chosen.
       soundtrack.request();
+      refreshTimeline();
     } else if (howMuch === "properties") {
       // A property changed, so it has to be saved, like any other edit.
       markDirty();
       updateScheduleEditor(selectedSlideChild ?? selectable);
     } else {
-      // "structure"
+      // "structure":  everything, sound and timeline included.
       selectedSlideChild = null;
       updateComponentEditor(selectable);
       updateScheduleEditor(selectable);
+      soundtrack.request();
+      refreshTimeline();
       void saveVideoState();
     }
   },
@@ -2233,8 +2237,8 @@ philDebug.VisualEditor = {
    * After changing components from the console:  show the changes.  The same as
    * {@link VisualEditorAPI.refreshGUI}.
    * @param howMuch "properties" (the default) after changing values, and "structure" after
-   * adding or removing components.  Both save.  "sound" rebuilds the sound from its clips, and
-   * doesn't save.
+   * adding or removing components.  Both save.  "sound" rebuilds the sound from its clips and
+   * redraws the timeline, and doesn't save.  "structure" does that too.
    */
   refreshGUI(howMuch: "sound" | "properties" | "structure" = "properties") {
     visualEditorAPI.refreshGUI(howMuch);
