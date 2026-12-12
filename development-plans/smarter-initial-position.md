@@ -40,9 +40,7 @@ Every other component keeps its class defaults, which assume 16 × 9.
 
 **Options** (speculation, nothing decided):
 
-- **Quick:** the same special case for Multi Text.
-  Position (width / 2, 0.25) and Width min(7.5, width − 1), set by Insert.
-  About 15 minutes.
+- **Quick:** the same special case for Multi Text. **Built 2026-12-11:** Position (width / 2, 0.25) and Width 7.5 / 16 of the canvas, the same place and proportion as the defaults on 16 × 9 (where they equal the defaults, so saves don't change). On 9 × 16 that's (4.5, 0.25) and 4.2 wide.
   The other components with a position or a rectangle (Simple Text, Traditional Text, Image, Path, Fourier, Function Graph, Slide's Clip Rect…) stay as they are.
 - **General:** the "tag" above.
   A component offers `placeFor(canvasWidth, canvasHeight)`, or marks which schedules are positions and rectangles, and Insert (and maybe Paste) calls it.

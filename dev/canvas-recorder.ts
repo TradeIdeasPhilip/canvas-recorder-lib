@@ -6661,6 +6661,13 @@ function updateComponentEditor(selectable: Showable) {
         width: canvasRecorder.width,
         height: canvasRecorder.height,
       });
+    } else if (newChild instanceof MultiTextComponent) {
+      // The class default is the top middle of 16 × 9, 7.5 wide, so on a 9 × 16 canvas a new text
+      // was half off the screen.  Keep the same place and proportion on any canvas.
+      // On 16 × 9 these equal the defaults, so a save leaves them out as before.
+      const { width } = canvasRecorder;
+      newChild.positionSchedule.set({ x: width / 2, y: 0.25 });
+      newChild.widthSchedule.set((7.5 / 16) * width);
     }
     addTarget.replaceableComponents!.push(newChild);
     afterStructureEdit(newChild);
