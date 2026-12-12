@@ -21,10 +21,6 @@ The hard part is deciding how it should look, so the first step is the design, n
 - ~~**Show the playhead on the timeline:** after zooming and panning, one click brings the playhead back into view. Today that takes play, then pause. A button above the timeline, probably centering it and showing which side it's on. Raised 2026-12-02. About an hour. [saturday-afternoon.md](development-plans/saturday-afternoon.md#show-the-playhead-on-the-timeline).~~ Done 2026-12-04.
 - ~~**Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).~~ Done 2026-12-04.
 
-**Ask at the next publish** (the user, 2026-12-11):
-
-- **The timeline's 168 px height limit.** `max-height` on `#timelineCanvas` in [dev/canvas-recorder.css](dev/canvas-recorder.css) dates from when every row was 28 px. Sound rows are 58, so a timeline with a few of them is drawn squeezed: three sound rows draw 249 px into 168. Clicks follow the squeeze since 1f3c0e3, so it only looks wrong. Raise the limit, remove it, or leave it? One line either way. See philip-needs-to-review.md, "Timeline's blank bottom strip".
-
 **For the next round of fixes** (the user, 2026-12-05):
 
 - **Two kinds of "Record" in the bottom-left quadrant.** 🎙 Record mode (`#recordModeBtn`, the voice recorder's button and panel) sits just above Record and Save Video, Stop Recording and Record Just Sound (`#startRecording`, `#cancelRecording`, `#recordJustSound` in [dev/player-body.ts](dev/player-body.ts)), which save the video and have nothing to do with it. Rename one group or the other. The new names aren't decided yet. Small once they are.

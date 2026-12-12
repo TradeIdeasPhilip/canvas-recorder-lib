@@ -95,3 +95,4 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
   - The cause: `#timelineCanvas` has `max-height: 168px`, from when every row was 28 px. Sound rows are 58, so two component rows and two sound rows (191 px) were squeezed to 168, while clicks were measured as if they weren't. Near the bottom, that's about 20 px off, which put the strip inside the last sound row. The clicks now go through `_layoutY()`, which follows the squeeze.
   - Tested in headless Chrome with 1, 2 and 3 sound rows: the last row selects its clip, and both the top and bottom of the strip seek.
   - Not changed: the squeeze itself. With three sound rows the timeline draws 249 px into 168, so everything, the strip included, is about a third shorter. Raising or removing the cap is a one-line change in [canvas-recorder.css](../dev/canvas-recorder.css) if you'd rather it grew.
+  - **Decided 2026-12-11:** the squeeze stays. The user looked: "It's good the way it is."
