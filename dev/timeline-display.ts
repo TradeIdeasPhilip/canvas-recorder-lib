@@ -106,7 +106,11 @@ const SNAP_PX = 8;
 const BLOCK_PAD_CSS = 3; // gap above/below block within its row
 const HANDLE_PX = 8; // pixel zone at block edges that triggers a drag cursor
 const MIN_WINDOW_MS = 50; // smallest zoom window allowed
-const BOTTOM_PAD_CSS = Math.round(ROW_H_CSS / 3); // always-blank seek strip at the bottom
+/**
+ * The always-blank strip at the bottom, so there's somewhere to click or drag
+ * the timeline itself when blocks cover everything above it.
+ */
+const BOTTOM_PAD_CSS = Math.round((ROW_H_CSS * 2) / 3);
 
 // ── TimelineDisplay ───────────────────────────────────────────────────────────
 
@@ -121,6 +125,8 @@ export class TimelineDisplay {
   private _viewEndMs = 1000;
   /** Row layout cached after each draw so hit-testing reuses it without recomputing. */
   private _layout: RowLayout = { rows: [], tops: [], heights: [] };
+  /** The height `_layout` was drawn for, in CSS px, bottom strip included. */
+  private _layoutHeight = 0;
   /** The word under the mouse, shaded in its block. */
   private _hoverWord: { block: TimelineBlock; word: TimelineWord } | undefined;
   /** Where the edge being dragged has snapped to, drawn as a guide line. */
@@ -378,6 +384,7 @@ export class TimelineDisplay {
     const rowsHeight = heights.reduce((sum, h) => sum + h, 0);
     const cssH = Math.max(ROW_H_CSS, rowsHeight) + BOTTOM_PAD_CSS;
     const pxH = Math.round(cssH * dpr);
+    this._layoutHeight = cssH;
 
     if (canvas.width !== pxW || canvas.height !== pxH) {
       canvas.width = pxW;
@@ -607,8 +614,26 @@ export class TimelineDisplay {
 
   /**
    * The word strip at a point, if there is one:  the sound block and the word
-   * whose cut-to-cut span holds `ms`.  `cssY` is relative to the canvas.
+   * whose cut-to-cut span holds `ms`.  `cssY` is from `_layoutY()`.
    */
+  /**
+   * A mouse position's y, in the units `_layout` uses.
+   *
+   * Not just `clientY - rect.top`:  CSS can show the canvas at another height
+   * than it was drawn for, and then the picture is stretched or squeezed.
+   * #timelineCanvas has a max-height, so a tall timeline is squeezed, and the
+   * bottom strip lined up with the last sound row instead of itself.
+   */
+  private _layoutY(clientY: number): number {
+    const { canvas } = this;
+    const top = canvas.getBoundingClientRect().top + canvas.clientTop;
+    const shown = canvas.clientHeight;
+    const y = clientY - top;
+    return shown > 0 && this._layoutHeight > 0
+      ? (y * this._layoutHeight) / shown
+      : y;
+  }
+
   private _wordAt(
     ms: number,
     cssY: number,
@@ -740,7 +765,7 @@ export class TimelineDisplay {
       { block: TimelineBlock; zone: "left" | "right" | "body" } | undefined => {
       const rect = canvas.getBoundingClientRect();
       const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
+      const cy = this._layoutY(e.clientY);
       const ms = this._xToMs(cx, rect.width);
       const viewDur = this._viewEndMs - this._viewStartMs;
       const pxPerMs = viewDur > 0 ? rect.width / viewDur : Infinity;
@@ -869,8 +894,7 @@ export class TimelineDisplay {
         lastClientX = e.clientX;
         lastClientY = e.clientY;
         updateHoverCursor(e);
-        const rect = canvas.getBoundingClientRect();
-        const hover = this._wordAt(toLocalMs(e), e.clientY - rect.top);
+        const hover = this._wordAt(toLocalMs(e), this._layoutY(e.clientY));
         if (hover) canvas.style.cursor = "pointer";
         if (hover?.word !== this._hoverWord?.word) {
           this._hoverWord = hover;
@@ -971,8 +995,7 @@ export class TimelineDisplay {
       }
       if (saved.kind === "potential") {
         const hit = hitTest(e);
-        const rect = canvas.getBoundingClientRect();
-        const wordHit = this._wordAt(toLocalMs(e), e.clientY - rect.top);
+        const wordHit = this._wordAt(toLocalMs(e), this._layoutY(e.clientY));
         if (wordHit) {
           // A word:  select its clip, and put the playhead just before the word.
           this.onBlockClick?.(wordHit.block.id);
