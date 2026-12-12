@@ -96,9 +96,14 @@ export function pickComponent(options: {
     return li;
   });
 
+  /** Names only, also without their spaces, so "multitext" finds Multi Text. */
+  const nameText = choices.map((key) => {
+    const names = `${labelOf(key)} ${key}`;
+    return `${names} ${names.replace(/\s+/g, "")}`.toLowerCase();
+  });
   /** What each choice is searched by:  its name and its description. */
-  const searchText = choices.map((key) =>
-    `${labelOf(key)} ${key} ${componentRegistry.get(key)?.description ?? ""}`.toLowerCase(),
+  const searchText = choices.map((key, i) =>
+    `${nameText[i]} ${componentRegistry.get(key)?.description ?? ""}`.toLowerCase(),
   );
   /** The indices that match the search, in order. */
   let visible = choices.map((_, i) => i);
@@ -149,8 +154,14 @@ export function pickComponent(options: {
       selectedIndex = -1;
       items.forEach((li) => li.classList.remove("selected"));
       description.textContent = "Nothing matches.";
-    } else if (!visible.includes(selectedIndex)) {
-      select(visible[0]);
+    } else {
+      // A name match beats a description match:  "multi text" should pick Multi Text, not Text,
+      // whose description mentions MultiText and which comes first.
+      const byName = visible.find((i) =>
+        terms.every((term) => nameText[i].includes(term)),
+      );
+      if (byName !== undefined && terms.length > 0) select(byName);
+      else if (!visible.includes(selectedIndex)) select(visible[0]);
     }
   }
   search.addEventListener("input", applySearch);
