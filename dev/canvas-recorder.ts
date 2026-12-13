@@ -706,10 +706,25 @@ const repeatRadioButton = querySelector(
 );
 
 /**
+ * The exact time behind {@link playPositionSeconds}, which shows it rounded to ⅒ ms.
+ * Kept until the text changes, by typing, the slider, or anything else.
+ *
+ * Without it, a jump to a keyframe at 717.9487 ms landed on 717.9 ms, just before it:
+ * Step showed 0.99993, not 1, and the next jump found the same keyframe again and went nowhere.
+ * 7-pointed-star's `scratch33()` makes times like that, 84000 ms × n / 117.
+ */
+let exactPlayhead:
+  { readonly text: string; readonly videoMs: number } | undefined;
+
+/**
  * The playhead, measured from the start of the whole video.
- * {@link playPositionSeconds} is the source of truth.
+ * {@link playPositionSeconds} is the source of truth, and {@link exactPlayhead} adds the digits
+ * it rounds off.
  */
 function playheadInVideoMs(): number {
+  if (exactPlayhead?.text === playPositionSeconds.value) {
+    return exactPlayhead.videoMs;
+  }
   const shownMs = playPositionSeconds.valueAsNumber * 1000;
   return playPositionLocal.checked ? shownMs + rootStartMs : shownMs;
 }
@@ -727,11 +742,13 @@ function playheadInRootMs(): number {
  * @param timeInMs The time to display in the number control, measured from the start of the
  * video.  It's shown from the start of the root instead if {@link playPositionLocal} says so.
  * This is *automatically* converted to seconds and rounded to the nearest ⅒ of a millisecond.
+ * The playhead stays at the exact time, though, until the text changes:  {@link exactPlayhead}.
  * We only use milliseconds, not seconds, inside the code.
  */
 function loadPlayPositionSeconds(timeInMs: number) {
   const shownMs = playPositionLocal.checked ? timeInMs - rootStartMs : timeInMs;
   playPositionSeconds.value = (shownMs / 1000).toFixed(4);
+  exactPlayhead = { text: playPositionSeconds.value, videoMs: timeInMs };
 }
 
 /**
@@ -749,7 +766,11 @@ playPositionLocal.addEventListener("input", () => {
   // The same time, shown the other way.  The number still means what the checkbox used to say.
   const shownMs = playPositionSeconds.valueAsNumber * 1000;
   loadPlayPositionSeconds(
-    playPositionLocal.checked ? shownMs : shownMs + rootStartMs,
+    exactPlayhead?.text === playPositionSeconds.value
+      ? exactPlayhead.videoMs
+      : playPositionLocal.checked
+        ? shownMs
+        : shownMs + rootStartMs,
   );
 });
 
@@ -5606,16 +5627,31 @@ function buildScheduleSection(
       ),
     );
     if (info.type === "number" && info.wholeValueSteps) {
-      // Finding the times takes a search, so only when the keyframes change.
-      let cache: { key: string; times: ReturnType<typeof wholeValueTimes> } = {
-        key: "",
-        times: [],
-      };
+      // Finding the times takes a search, so only when the keyframes change.  The easing
+      // counts too, and the menu changes it without rebuilding this panel.
+      let cache:
+        | {
+            keyframes: TimedKeyframe<number>[];
+            times: ReturnType<typeof wholeValueTimes>;
+          }
+        | undefined;
+      const unchanged = (keyframes: readonly TimedKeyframe<number>[]) =>
+        keyframes.length === info.schedule.length &&
+        keyframes.every(({ time, value, easeAfter }, index) => {
+          const now = info.schedule[index]!;
+          return (
+            time === now.time &&
+            value === now.value &&
+            easeAfter === now.easeAfter
+          );
+        });
       jumps.push(
         jumpButtons("whole value", (timeMs, direction) => {
-          const key = JSON.stringify(info.schedule);
-          if (cache.key !== key) {
-            cache = { key, times: wholeValueTimes(info.schedule) };
+          if (!cache || !unchanged(cache.keyframes)) {
+            cache = {
+              keyframes: info.schedule.map((keyframe) => ({ ...keyframe })),
+              times: wholeValueTimes(info.schedule),
+            };
           }
           return nextWholeValueTime(
             info.schedule,

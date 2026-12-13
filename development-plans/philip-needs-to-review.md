@@ -111,3 +111,10 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
   - `canSaveEasing(fn)` is new, for scripts. `easeName()` didn't change, and still says "hold" for an unknown function, because 7ps's `easingProblem()` counts on that. 7ps could switch to `canSaveEasing()`, and to the library's `hold`.
   - Tested in Node (save and load for each kind, one warning across two saves) and in headless Chrome (the menu shows "custom", and easeAndBack chosen from the menu stays).
   - Not done: saving a custom easing as linear instead of hold. Linear is closer for most custom easings, like a zoom's exponential. Your call; it's one line in `serializeSchedules()`.
+
+## Jump buttons (2026-12-13)
+
+- **← → whole value stuck on a fractional time.** The playhead box shows seconds to 4 places, so a jump to 717.9487 ms landed on 717.9: Step 0.99993, not 1, and the next → found the same target and grayed out. 7ps's `scratch33()` makes times like that (84000 × n / 117). Now the playhead keeps the exact time behind the rounded text, until the text changes (`exactPlayhead` in [canvas-recorder.ts](../dev/canvas-recorder.ts)). Go To and ← → keyframe get it too.
+- **Changing an easing left the whole-value times stale.** The menu doesn't rebuild the panel, and the cache key was `JSON.stringify()`, which leaves out functions. The cache now compares the keyframes themselves, easing included.
+- Tested in headless Chrome, in the Simple Video Editor: a Fourier with Step at 84000 × n / 117. Before, → stopped after one jump. Now → lands on Step 1.00000 through 8.00000 and ← back to 0. Then Step 0 to 5 in one segment: switching to "ease" in the menu moves the next whole value from 2000 ms to 1475.84 ms.
+- Still on purpose: a jump stays inside the chosen chapter or range, like Go To. A target past its end lands on the end, and the button then grays out.
