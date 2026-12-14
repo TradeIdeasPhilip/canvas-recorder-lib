@@ -118,3 +118,10 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
 - **Changing an easing left the whole-value times stale.** The menu doesn't rebuild the panel, and the cache key was `JSON.stringify()`, which leaves out functions. The cache now compares the keyframes themselves, easing included.
 - Tested in headless Chrome, in the Simple Video Editor: a Fourier with Step at 84000 × n / 117. Before, → stopped after one jump. Now → lands on Step 1.00000 through 8.00000 and ← back to 0. Then Step 0 to 5 in one segment: switching to "ease" in the menu moves the next whole value from 2000 ms to 1475.84 ms.
 - Still on purpose: a jump stays inside the chosen chapter or range, like Go To. A target past its end lands on the end, and the button then grays out.
+
+## Kerning, a first attempt (2026-12-14)
+
+- **The lab:** test-project's `kerning.html` (port 5176). Every setting is a slider, and everything recomputes as you drag. About 60 ms for all 6,400 pairs of 80 characters. Settings and nudges are saved in this browser.
+- **The video:** `kerning-video.html`, about 100 s of slides: flicker, what the rules see, trouble pairs, the biggest changes, boldness, math, a paragraph. It reads the lab's settings when it loads.
+- **The algorithm:** [auto-kern.ts](../test-project/src/kerning/auto-kern.ts). Its comment lists the rules. [kerning.md](from-previous-project/kerning.md) says how it differs from the plan, and what the first look found (q's tail collides with descenders today).
+- Checked in headless Chrome: screenshots of the lab, the inspector for To, AV, LY and ky, and each slide. Nudging, the override list, and clicking a pair in the text work. Copy as TypeScript wasn't tried, since it needs the clipboard.

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="icon.png" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🔠 Kerning Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111;
+        --panel: #1c1c1c;
+        --line: #333;
+        --text: #ddd;
+        --dim: #999;
+        --accent: #29b6f6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+      }
+      header {
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        display: inline;
+        font-size: 18px;
+        margin: 0 0.5em 0 0;
+      }
+      header p {
+        display: inline;
+        color: var(--dim);
+        margin: 0;
+      }
+      a {
+        color: var(--accent);
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(330px, 440px) 1fr;
+        gap: 12px;
+        padding: 12px 16px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      .column {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+      .sticky {
+        position: sticky;
+        top: 12px;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px 12px;
+        min-width: 0;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0 0 8px 0;
+      }
+      h3 {
+        font-size: 13px;
+        margin: 10px 0 4px 0;
+        color: var(--dim);
+      }
+      .hint {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      #sliders {
+        display: grid;
+        grid-template-columns: auto 1fr 4.5em;
+        gap: 4px 8px;
+        align-items: center;
+      }
+      #sliders output {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      #sliders label {
+        white-space: nowrap;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      input[type="text"] {
+        flex: 1;
+        min-width: 12em;
+        background: #000;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 4px 6px;
+        font: inherit;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        background: #000;
+        border-radius: 4px;
+      }
+      #tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 6px;
+      }
+      .tile {
+        background: #000;
+        border: 2px solid transparent;
+        border-radius: 4px;
+        cursor: pointer;
+        padding: 0 0 3px 0;
+      }
+      .tile.selected {
+        border-color: var(--accent);
+      }
+      .tile canvas {
+        border-radius: 2px;
+      }
+      .tile .caption {
+        display: flex;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 0 5px;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .tag {
+        display: inline-block;
+        width: 0.7em;
+        height: 0.7em;
+        border-radius: 50%;
+        margin-right: 0.3em;
+      }
+      #pairText {
+        font-size: 13px;
+        margin-top: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      #pairText div {
+        margin: 2px 0;
+      }
+      #legend span {
+        white-space: nowrap;
+        margin-right: 0.8em;
+      }
+      pre {
+        background: #000;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 6px;
+        max-height: 12em;
+        overflow: auto;
+        font-size: 12px;
+        margin: 4px 0;
+      }
+      kbd {
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 0 3px;
+        font-size: 12px;
+      }
+    </style>
+    <script type="module" src="/src/kerning/lab.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1>🔠 Kerning lab</h1>
+      <p>
+        A first attempt at automatic kerning for the line font. Change a setting
+        and everything recomputes.
+        <a href="./kerning-video.html">▶ The video</a> plays the same settings.
+        · <a href="./index.html">All pages</a>
+      </p>
+    </header>
+    <main>
+      <div class="column sticky">
+        <section>
+          <h2>Settings</h2>
+          <div id="sliders"></div>
+          <div class="row" style="margin: 8px 0 0 0">
+            <button id="defaultsBtn" type="button">Defaults</button>
+            <span id="timing" class="hint"></span>
+          </div>
+        </section>
+        <section>
+          <h2 id="inspectorTitle">Pair</h2>
+          <canvas id="pairCanvas"></canvas>
+          <div id="pairText"></div>
+          <div class="row" style="margin-top: 8px">
+            <button
+              id="tighterBtn"
+              type="button"
+              title="Shift: 5 times as far.  Or the ← key."
+            >
+              ← Tighter
+            </button>
+            <button
+              id="looserBtn"
+              type="button"
+              title="Shift: 5 times as far.  Or the → key."
+            >
+              Looser →
+            </button>
+            <button id="clearOverrideBtn" type="button">Clear override</button>
+          </div>
+          <div class="hint">
+            <kbd>←</kbd> <kbd>→</kbd> nudge this pair by 0.005 em (with
+            <kbd>Shift</kbd>, 0.025). <kbd>[</kbd> <kbd>]</kbd> the previous or
+            next pair on the sheet. <kbd>F</kbd> flicker on or off.
+          </div>
+          <h3>Overrides</h3>
+          <pre id="overridesText"></pre>
+          <div class="row">
+            <button id="copyBtn" type="button">📋 Copy as TypeScript</button>
+            <button id="clearAllBtn" type="button">Clear all overrides</button>
+            <span id="copyStatus" class="hint"></span>
+          </div>
+        </section>
+      </div>
+      <div class="column">
+        <section>
+          <h2>Text</h2>
+          <div class="row">
+            <input id="textInput" type="text" spellcheck="false" />
+            <select id="sampleSelect" title="Sample texts"></select>
+          </div>
+          <div class="row">
+            <label
+              title="The bottom line switches between today's spacing and the kerned one.  Differences too small to see side by side jump out."
+              ><input id="flickerCheckbox" type="checkbox" checked />
+              Flicker</label
+            >
+            <label
+              title="Under each kerned pair, a bar as wide as the change, in the color of the rule that decided it.  Above the line:  tighter.  Below:  looser."
+              ><input id="marksCheckbox" type="checkbox" checked /> Show
+              changes</label
+            >
+            <span id="legend" class="hint"></span>
+          </div>
+          <canvas id="textCanvas"></canvas>
+          <div class="hint">
+            Click a letter pair in the kerned line to inspect it.
+          </div>
+        </section>
+        <section>
+          <h2>Pairs</h2>
+          <div class="row">
+            <select id="listSelect">
+              <option value="trouble">Classic trouble pairs</option>
+              <option value="biggest">Biggest changes (of about 6,000)</option>
+              <option value="common">Common in English</option>
+              <option value="math">Math</option>
+              <option value="overrides">Your overrides</option>
+            </select>
+            <select id="sortSelect">
+              <option value="list">In list order</option>
+              <option value="kern">Tightest first</option>
+              <option value="loosest">Loosest first</option>
+              <option value="rule">By rule</option>
+            </select>
+            <label
+              title="Show each pair between H's or n's, the way type designers judge them"
+              ><input id="contextCheckbox" type="checkbox" checked /> Context
+              (HTon)</label
+            >
+            <span id="sheetSummary" class="hint"></span>
+          </div>
+          <div class="hint" style="margin-bottom: 6px">
+            Each tile: today (gray, top) and kerned (white, bottom). Click one
+            to inspect it.
+          </div>
+          <div id="tiles"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

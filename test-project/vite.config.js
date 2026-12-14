@@ -26,6 +26,8 @@ export default defineConfig({
           import.meta.dirname,
           "path-parser-test.html",
         ),
+        kerning: resolve(import.meta.dirname, "kerning.html"),
+        "kerning-video": resolve(import.meta.dirname, "kerning-video.html"),
       },
       output: {
         // The Visual Editor writes TypeScript that names each component's class (the "Sync diffs"

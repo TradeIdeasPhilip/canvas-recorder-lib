@@ -1,6 +1,23 @@
 # Kerning
 
-_Ideas and a plan, 10/8/2026. Not scheduled._
+_Ideas and a plan, 10/8/2026._
+
+**A first attempt, built 2026-12-14, for review:** the test project's [kerning lab](../../test-project/kerning.html) and [video](../../test-project/kerning-video.html).
+The algorithm is [test-project/src/kerning/auto-kern.ts](../../test-project/src/kerning/auto-kern.ts), not in the library yet. How it differs from the plan below:
+
+- **Profiles are of the ink,** the centerline thickened by half the stroke width, so a crossbar's thickness counts.
+- **The area model is on by default,** with the depth limit measured from each letter's outermost ink at any height, not just in the zone. That's what keeps To from sliding all the way under the T: the stem counts as `depth` behind the bar's end. The zone is the heights where both letters have ink.
+- **Closing,** as in HT Letterspacer: an overhang's shadow falls at 45°, so the gap under it counts as narrower.
+- **No shared heights means today's spacing.** A box rule pushed a quote after q far to the right, because q's tail reaches past its box on purpose.
+- **Defaults:** depth 0.075 em (15% of the x-height, Letterspacer's usual), min clearance 1 stroke width, target gap 1.5 (HH and nn don't move). That puts AV, To and LT at about −0.11 to −0.14 em.
+
+What the first look found:
+
+- **q's tail collides today** with a comma, semicolon, p, y, j, brackets and parens after it. The floor pushes those apart by 0.2 to 0.27 em.
+- **Many overhang pairs come out the same,** about −0.14 em with an opening on both sides, and −0.11 with one. The depth limit decides them.
+- **The model respaces round letters too:** oo and no tighten by 0.05 em, stopped by the floor. The lab's Ignore below setting leaves out changes that small, so only the trouble pairs move.
+
+Not built yet: weighting the sheet by how often a pair occurs (the corpus is one paragraph, not Norvig's table), recording the pairs a project draws, and the `Font` option.
 
 Per-pair spacing for the stroked fonts: mainly the line font (`src/glib/line-font.ts`), and
 later the Hershey-derived `Font.futuraL()`. `Font.cursive()` is excluded: its letters are
