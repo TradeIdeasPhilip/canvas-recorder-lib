@@ -672,10 +672,14 @@ export function makeLineFontMap(
       add("+", shape, advance);
     }
     {
-      // MARK: - - Minus
+      // MARK: - Hyphen-minus
       const advance = digitWidth * 0.75;
       const shape = PathBuilder.M(left, capitalMiddle).H(advance).pathShape;
       add("-", shape, advance);
+      // I added the unicode minus sign just to be complete.
+      // In practice I usually use the hyphen-minus as a minus sign, as I would in code.
+      // MARK: − Minus sign
+      add("−", shape, advance);
     }
     {
       // Mark: — em dash
@@ -692,6 +696,23 @@ export function makeLineFontMap(
         new LCommand(left, capitalMiddle, left + width, capitalMiddle),
       ]);
       add("—", shape, advance);
+    }
+    {
+      // Mark: – en dash
+      //
+      /**
+       * Between the size of an em dash and a hyphen.
+       */
+      const width = (-capitalTop + digitWidth * 0.75) / 2;
+      /**
+       * The dash should extend past its normal area taking the space between letters.
+       * So if you have two of these in a row, they should touch.
+       */
+      const advance = width - fontMetrics.defaultKerning;
+      const shape = new PathShape([
+        new LCommand(left, capitalMiddle, left + width, capitalMiddle),
+      ]);
+      add("–", shape, advance);
     }
     {
       // MARK: ±
@@ -786,6 +807,15 @@ export function makeLineFontMap(
         .M(left, capitalMiddle + strokeWidth * 1.25)
         .H(advance).pathShape;
       add("=", shape, advance);
+      // MARK: ≠ Not equal
+      const not = new LCommand(
+        advance - strokeWidth / 2,
+        capitalMiddle - strokeWidth * 2.25,
+        strokeWidth / 2,
+        capitalMiddle + strokeWidth * 2.25,
+      );
+      const shape1 = new PathShape([...shape.commands, not]);
+      add("≠", shape1, advance);
     }
     {
       // MARK: _
@@ -2227,13 +2257,22 @@ export function makeLineFontMap(
       .V(capitalTopMiddle - dotHeightReplacement).pathShape;
     add("j", shape, advance);
   }
-  // MARK: .
+  // MARK: . Period
   {
     const advance = 0;
     const shape = PathBuilder.M(left, baseline).V(
       baseline - dotHeightReplacement,
     ).pathShape;
     add(".", shape, advance);
+  }
+  // MARK: · Middle Dot
+  {
+    // U+00B7
+    const advance = 0;
+    const shape = PathBuilder.M(left, capitalMiddle).V(
+      capitalMiddle - dotHeightReplacement,
+    ).pathShape;
+    add("·", shape, advance);
   }
   // MARK: !
   {

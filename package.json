@@ -23,7 +23,8 @@
     "imported-files.txt"
   ],
   "scripts": {
-    "build": "node scripts/check-imports.mjs && tsc && node scripts/copy-assets.mjs && node scripts/check-node.mjs",
+    "build": "node scripts/check-imports.mjs && tsc && node scripts/copy-assets.mjs && node scripts/check-node.mjs && node scripts/internals.mjs",
+    "internals": "node scripts/internals.mjs",
     "watch": "node scripts/copy-assets.mjs && tsc --watch",
     "clean": "rm -rf dist",
     "import": "node scripts/import-from-canvas-recorder.mjs",
@@ -51,6 +52,7 @@
     "mediabunny": "^1.27.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "phil-lib": "^1.8.1",
     "prettier": "3.9.10",
     "typedoc": "^0.28.20",
