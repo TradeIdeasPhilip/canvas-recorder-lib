@@ -3,9 +3,16 @@ import { ColorScheduleInfo, NumberScheduleInfo } from "../schedule-helper.ts";
 import { Showable, ShowOptions } from "../showable.ts";
 import { InParallelComponent } from "./in-parallel.ts";
 import { TimedKeyframe } from "../interpolate.ts";
+import { showError } from "./show-error.ts";
 
 /** At 100% opacity the dot radius reaches this fraction of the half-cell width. */
 const HALFTONE_MAX_RADIUS_FACTOR = 0.9;
+
+/**
+ * The most dots, and so the most pixels in the small canvas.
+ * A period of 0.02 on a 16 × 9 canvas is 360,000.
+ */
+const MAX_CELLS = 1_000_000;
 
 /**
  * Wraps its children with a halftone drop-shadow effect.
@@ -84,11 +91,27 @@ export class HalftoneShadowComponent extends InParallelComponent {
     const cols = Math.ceil(width / period);
     const rows = Math.ceil(height / period);
 
+    /**
+     * A period of 0 is common while the user is typing, say from 0.05 to 0.1.
+     * A tiny one would need a huge small canvas.
+     * Either way, draw the children without the shadow, and say why on the canvas.
+     */
+    const problem = !(period > 0 && Number.isFinite(period))
+      ? `Halftone Shadow:\nPeriod must be above 0.`
+      : cols * rows > MAX_CELLS
+        ? `Halftone Shadow:\nPeriod ${period} is too small.`
+        : undefined;
+
     // Low-power mode or CLI context: skip the halftone pass.
-    if (options.quality === "Low Power" || typeof document === "undefined") {
+    if (
+      problem ||
+      options.quality === "Low Power" ||
+      typeof document === "undefined"
+    ) {
       context.fillStyle = backgroundColor;
       context.fillRect(0, 0, width, height);
       super.show(options);
+      if (problem) showError(context, problem);
       return;
     }
 
