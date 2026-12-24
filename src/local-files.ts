@@ -332,22 +332,21 @@ export async function requestLocalFileAccess(): Promise<void> {
 export async function checkLocalFiles(
   urls: Iterable<string>,
 ): Promise<LocalFileError[]> {
-  const problems: LocalFileError[] = [];
-  const seen = new Set<string>();
-  for (const url of urls) {
-    if (!isLocalFileUrl(url) || seen.has(url)) continue;
-    seen.add(url);
-    try {
-      await getLocalFile(url);
-    } catch (error) {
-      problems.push(
-        error instanceof LocalFileError
+  const localUrls = [...new Set(urls)].filter(isLocalFileUrl);
+  // All at once.  One at a time is slow when the page is busy:  each step waits for its turn.
+  const results = await Promise.all(
+    localUrls.map(async (url) => {
+      try {
+        await getLocalFile(url);
+        return undefined;
+      } catch (error) {
+        return error instanceof LocalFileError
           ? error
-          : new LocalFileError(String(error), localFileName(url), "unreadable"),
-      );
-    }
-  }
-  return problems;
+          : new LocalFileError(String(error), localFileName(url), "unreadable");
+      }
+    }),
+  );
+  return results.filter((problem) => problem !== undefined);
 }
 
 /**

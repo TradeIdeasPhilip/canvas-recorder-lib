@@ -1976,8 +1976,23 @@ saveOkBtn.addEventListener("click", async () => {
   const width = saveWidthInput.valueAsNumber;
   const height = saveHeightInput.valueAsNumber;
   if (saveSizeProblem(width, height)) return;
-  // Quick:  no prompts, just IndexedDB.  The click still counts for the file picker afterward.
-  if (!(await saveDialogLocalFilesReady())) return;
+  // The file picker only opens within about 5 seconds of the click, so the check has to be
+  // quick.  It has no prompts, but it takes a few turns of the event loop for each file.  When
+  // a frame is slow to draw, each turn waits for a frame.  With 124 files that took more than 5
+  // seconds, and the picker never opened.  So stop drawing, as startRecording() will anyway.
+  suspendLiveAnimationLoop = true;
+  saveOkBtn.disabled = true;
+  let starting = false;
+  try {
+    const ready = await saveDialogLocalFilesReady();
+    // Not if the user closed the dialog in the meantime.
+    starting = ready && saveDialog.open;
+  } finally {
+    if (!starting) suspendLiveAnimationLoop = false;
+    // Enables OK again, if everything is still usable.
+    updateSaveSizeNote();
+  }
+  if (!starting) return;
   saveDialog.close();
   startRecording(startMs, endMs, width, height, saveSubtitlesCheckbox.checked);
 });
