@@ -2,13 +2,13 @@
 
 _First assessment 10/8/2026. Updated 2027-01-01 with a new test case, measurements, and the user's design._
 
-**Status (2027-01-01):** Not started. Priority raised. The user: "I'm running into it more now. … It's not urgent, but the next time I'm looking for a fun project, we should take care of this."
+**Status (2027-01-01):** The faster glitch check is built. Derivatives aren't started. Priority raised. The user: "I'm running into it more now. … It's not urgent, but the next time I'm looking for a fun project, we should take care of this."
 
 **In short:**
 
 - Derivatives will fix the long pause when a step begins, and help while many terms arrive at once.
-- They won't fix the steady slowness at the end of Scratch 63. By then, nearly every Fourier sum comes from the cache. Half of the time goes to the glitch check, which has its own, much smaller fix.
-- So do both, the small one first. See [Recommended order](#recommended-order).
+- They won't fix the steady slowness at the end of Scratch 63. By then, nearly every Fourier sum comes from the cache. Half of the time went to the glitch check, which had its own, much smaller fix, now built.
+- What's left: [Recommended order](#recommended-order).
 
 ## Test cases
 
@@ -33,7 +33,7 @@ That's 12 curves per frame, and 5 calls to the parametric function per segment.
 
 ### Measured
 
-2027-01-01, by Claude: Scratch 63's curves in Node, with no canvas and no drawing. **One star, drawn once,** fill and pieces. The real slide does 6 of these per frame. Expect the browser's times to differ. The counts won't.
+2027-01-01, by Claude: Scratch 63's curves in Node, with no canvas and no drawing. **One star, drawn once,** fill and pieces. The real slide does 6 of these per frame. This was before the faster glitch check. Expect the browser's times to differ. The counts won't.
 
 | Part of the animation                     | Cap 344 | Cap 110 | New Fourier sums, per frame (cap 344) |
 | ----------------------------------------- | ------- | ------- | ------------------------------------- |
@@ -53,14 +53,17 @@ Where the time goes:
 
 ## The cheap fix: a faster glitch check
 
-_Claude's suggestion, tried on a copy, not built._
+**Built 2027-01-01,** in `#glitchFreeParametric()` ([path-shape.ts](../src/glib/path-shape.ts)).
 
-`isGood()` asks whether a segment is less than twice as long as a straight line. To find out, it builds a `Bezier` object and computes the exact arc length, for every segment of every frame.
+`isGood()` asks whether a segment is less than twice as long as a straight line. To find out, it used to build a `Bezier` object and compute the exact arc length, for every segment of every frame.
+Now it tries a quick check first.
 
 The curve is never longer than the two straight lines through its control point. If those two lines are already short enough, the segment is good, and there's no need for the exact length.
 
-In Scratch 63 that settled at least 99.7% of the segments. The paths came out **identical**, in all 480 frames compared, and building them took **about a third of the time**.
-A few lines in one place, and every project gets it. No change to what's drawn, so it's a patch.
+- In Scratch 63 that settles at least 99.7% of the segments.
+- In the last steps, after each one's first frame, building the paths takes **a bit over a third of the time** it did. By the numbers above, one star goes from 11 ms to about 4, or from 3 ms to about 1 with the old cap. While terms 26-1019 arrive, it's about three quarters.
+- It doesn't shorten the pause when a step begins. That's all Fourier sums.
+- **The paths are identical.** Checked on 4,042 of them, old code against new: random Fourier sums, 1,459 with glitches to fix, and edge cases like a point, a cusp and a jump.
 
 ## The user's design (2027-01-01)
 
@@ -119,7 +122,7 @@ Together, Scratch 63 would build 3 curves per frame, not 12.
 
 ## Recommended order
 
-1. The faster glitch check. Small, and it helps every frame.
+1. ~~The faster glitch check.~~ Done 2027-01-01.
 2. Derivatives in `path-shape.ts` and the Fourier functions, with the self-check [below](#how-to-measure-in-spite-of-thermal-throttling).
 3. The smart cross fade.
 4. In 7ps: the same for `getFrameRules()`, or move it into the library. Then remember the last frame's paths.
@@ -236,20 +239,20 @@ analytic derivatives won't fix it, and the cache or `isGood()` is the better tar
 
 ## Effort and certainty
 
-| Item                                                              | Effort  | Certainty                                       |
-| ----------------------------------------------------------------- | ------- | ----------------------------------------------- |
-| ~~Measure first: `cacheHealth` counts at the stuttering section~~ | Done    | 2027-01-01                                      |
-| The faster glitch check                                           | Trivial | High: tried, identical paths                    |
-| Port the `path-shape.ts` part                                     | Small   | High                                            |
-| Fourier derivatives, with the product-rule fix                    | Small   | High                                            |
-| The smart cross fade                                              | Small   | High                                            |
-| Self-check against `getDirection()`                               | Small   | High                                            |
-| Interleaved A/B timing                                            | Small   | High                                            |
-| Bound the cache, e.g. per frame, or by key                        | Small   | High                                            |
-| 7ps: derivatives in `getFrameRules()`, or move it here            | Medium  | Medium                                          |
-| 7ps: remember the last frame's paths                              | Small   | Medium: not tried                               |
-| **That derivatives shorten the pause when a step begins**         | —       | **High:** to about 1/4                          |
-| **That derivatives alone fix the steady slowness in Scratch 63**  | —       | **Low:** at most 27% of the time spent on paths |
+| Item                                                              | Effort | Certainty                                       |
+| ----------------------------------------------------------------- | ------ | ----------------------------------------------- |
+| ~~Measure first: `cacheHealth` counts at the stuttering section~~ | Done   | 2027-01-01                                      |
+| ~~The faster glitch check~~                                       | Done   | 2027-01-01                                      |
+| Port the `path-shape.ts` part                                     | Small  | High                                            |
+| Fourier derivatives, with the product-rule fix                    | Small  | High                                            |
+| The smart cross fade                                              | Small  | High                                            |
+| Self-check against `getDirection()`                               | Small  | High                                            |
+| Interleaved A/B timing                                            | Small  | High                                            |
+| Bound the cache, e.g. per frame, or by key                        | Small  | High                                            |
+| 7ps: derivatives in `getFrameRules()`, or move it here            | Medium | Medium                                          |
+| 7ps: remember the last frame's paths                              | Small  | Medium: not tried                               |
+| **That derivatives shorten the pause when a step begins**         | —      | **High:** to about 1/4                          |
+| **That derivatives alone fix the steady slowness in Scratch 63**  | —      | **Low:** at most 27% of the time spent on paths |
 
 Other callers would benefit for free: the showcase's `offset-path.ts` builds a Fourier path with
 `glitchFreeParametric()` too. Once this is ported, `save/` can be deleted.

@@ -49,6 +49,6 @@ A good place to start, if and when this gets a closer look.
 - **The glitch check is a ratio** (a segment more than 2× longer than the straight line between its ends), so it catches the same glitches at any zoom. A curve that's only slightly wrong passes, and the zoom magnifies it.
 - **Giving up draws a straight line,** which a big zoom shows as a corner.
 
-**Update 2027-01-01:** 7ps raised its cap from 110 to 344 for Scratch 62, which helped there and made Scratch 63 slow for nothing. It will probably go back down until it's smarter. See [analytic-derivatives.md](analytic-derivatives.md#scratch-63), which also has a much faster version of the glitch check.
+**Update 2027-01-01:** 7ps raised its cap from 110 to 344 for Scratch 62, which helped there and made Scratch 63 slow for nothing. It will probably go back down until it's smarter. See [analytic-derivatives.md](analytic-derivatives.md#scratch-63), which also has the faster glitch check, built the same day. It finds exactly the same glitches.
 
 **Possible fixes** (speculation): raise the cap, or let the caller pass a count. Cubic Béziers from the same samples ([review-2026-11.md](review-2026-11.md#glitch-free-parametric-paths)). Analytic derivatives ([analytic-derivatives.md](analytic-derivatives.md)).

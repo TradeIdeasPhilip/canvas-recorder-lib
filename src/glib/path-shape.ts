@@ -2099,12 +2099,25 @@ export class PathShape {
       return { command, initialT, finalT };
     });
     let index = 0;
+    /**
+     * Is this segment less than twice as long as a straight line?  If not, it's a glitch.
+     *
+     * This runs for every segment of every frame, and `getLength()` is slow.
+     * So first try a quick check that almost always settles it.
+     */
     const isGood = (command: Command): boolean => {
+      const { x0, y0, x, y } = command;
+      const shortestLength = Math.hypot(x0 - x, y0 - y);
+      if (command instanceof QCommand) {
+        // The curve is never longer than the two lines through its control point.
+        const { x1, y1 } = command;
+        const longestLength =
+          Math.hypot(x1 - x0, y1 - y0) + Math.hypot(x - x1, y - y1);
+        if (longestLength < 2 * shortestLength) {
+          return true;
+        }
+      }
       const actualLength = command.getLength();
-      const shortestLength = Math.hypot(
-        command.x0 - command.x,
-        command.y0 - command.y,
-      );
       const ratio = actualLength / shortestLength;
       // !isFinite(ratio) is because of that silly degenerate case where we get a point, a circle of radius 0.
       return ratio < 2 || !isFinite(ratio);

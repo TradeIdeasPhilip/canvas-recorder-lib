@@ -31,7 +31,7 @@ The hard part is deciding how it should look, so the first step is the design, n
 
 - **New components land off screen in 9 × 16.** Multi Text fixed 2026-12-11 (the quick option); the general fix is still open. A new Multi Text was half off the screen and nearly as wide as it, because its defaults assume 16 × 9. Raised 2026-12-11 from 7ps. [smarter-initial-position.md](development-plans/smarter-initial-position.md#a-real-case-multi-text-in-9--16-2026-12-11) has the cause and options.
 
-**The next fun project** (the user, 2027-01-01): **faster Fourier animations.** Priority raised: "I'm running into it more now." Not urgent. 7ps's Scratch 63 is the test case, at an estimated 15 frames a second near the end, just from building the paths. Two parts, both understood: a faster glitch check, which is a few lines and cuts building the paths to about a third, and exact derivatives for the Fourier functions, which shorten the pause when a step begins to about a quarter. [analytic-derivatives.md](development-plans/analytic-derivatives.md).
+**The next fun project** (the user, 2027-01-01): **faster Fourier animations.** Priority raised: "I'm running into it more now." Not urgent. 7ps's Scratch 63 is the test case. ~~A faster glitch check, for the steady slowness.~~ Done 2027-01-01. Next, exact derivatives for the Fourier functions, which should shorten the pause when a step begins to about a quarter. [analytic-derivatives.md](development-plans/analytic-derivatives.md).
 
 **Waiting in 7-pointed-star** (its `development-plans/library-issues.md` and `todo.md`, "Waiting on the library", checked 2026-12-02). The numbers are that file's:
 
