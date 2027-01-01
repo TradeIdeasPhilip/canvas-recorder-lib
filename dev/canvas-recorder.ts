@@ -171,6 +171,11 @@ import { buildFourierPanel } from "./fourier-panel.ts";
 import { HandwritingEffectComponent } from "../src/slide-components/handwriting-effect.ts";
 import { buildHandwritingPanel } from "./handwriting-panel.ts";
 import { buildCharacterPanel, CharacterPanel } from "./character-panel.ts";
+import {
+  PanelPosition,
+  setRowTime,
+  setSectionProperty,
+} from "./panel-position.ts";
 import { SingleImageComponent } from "../src/slide-components/image.ts";
 import { buildStaticImagePanel } from "./static-image-panel.ts";
 import { InSeriesComponent } from "../src/slide-components/in-series.ts";
@@ -2181,6 +2186,11 @@ const componentsEditorFieldset = getById(
   HTMLFieldSetElement,
 );
 const scheduleEditorFieldset = getById("scheduleEditor", HTMLFieldSetElement);
+/** Keeps your place in the properties when {@link updateScheduleEditor} rebuilds them. */
+const scheduleEditorPosition = new PanelPosition(
+  getById("bottom-right", HTMLDivElement),
+  scheduleEditorFieldset,
+);
 
 /**
  * The slide child currently being edited in the schedule editor.
@@ -2433,6 +2443,14 @@ const soundClipSyncCallbacks: Array<() => void> = [];
  * {@link updateScheduleEditor} reads it and runs during startup.
  */
 let selectedSoundClip: SoundClip | undefined;
+/**
+ * A sound clip the user just picked, added or moved.  The next {@link updateScheduleEditor}
+ * brings its card into sight, rather than whatever was there before.  See
+ * {@link pickSoundClip}.
+ */
+let soundClipToShow: SoundClip | undefined;
+/** The card for {@link soundClipToShow}, once buildSoundClipSection() has made it. */
+let soundCardToShow: HTMLElement | undefined;
 /**
  * The last answer timelineWords() gave for each clip.  Up here for the same
  * reason as {@link selectedSoundClip}:  the timeline draws during startup.
@@ -2865,7 +2883,7 @@ transcriptView = new TranscriptView({
       for (const piece of pieces) piece.notes = clipText(piece) || undefined;
     }
     clips.splice(index, 1, ...pieces);
-    selectedSoundClip = pieces[0];
+    pickSoundClip(pieces[0]);
     markDirty();
     soundtrack.request();
     // Show the owner's Sound Clips, with the remaining piece highlighted.
@@ -2970,7 +2988,7 @@ timelineDisplay.onBlockClick = (id) => {
   // A sound clip:  select its owner, which shows the clip in its Sound Clips list.
   const soundOwner = ownerOf(soundOwners(selectable), id as SoundClip);
   if (soundOwner) {
-    selectedSoundClip = id as SoundClip;
+    pickSoundClip(id as SoundClip);
     selectInChapter(soundOwner.owner);
     return;
   }
@@ -5366,6 +5384,7 @@ function buildScheduleSection(
 ): HTMLElement {
   const showableDescription = selectable.description;
   const section = document.createElement("fieldset");
+  setSectionProperty(section, info.description);
   type Kf = (typeof info.schedule)[number];
   const schedule = info.schedule as Kf[];
   const showDurations =
@@ -5833,6 +5852,8 @@ function buildScheduleSection(
   for (let i = 0; i < info.schedule.length; i++) {
     const kf = info.schedule[i];
     const row = tbody.insertRow();
+    // With editDurations, `time` is how long the row lasts.  Then the best match is by position.
+    setRowTime(row, () => (info.editDurations ? i : kf.time));
 
     if (showDurations) {
       const cell = row.insertCell();
@@ -6843,7 +6864,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
     const clip: SoundClip = { source: "", startMsIntoScene: playheadInOwner() };
     ensureList();
     clips.push(clip);
-    selectedSoundClip = clip;
+    pickSoundClip(clip);
     afterStructureChange();
   });
   const pasteBtn = document.createElement("button");
@@ -6869,7 +6890,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
     }
     ensureList();
     clips.push(...pasted);
-    selectedSoundClip = pasted[0];
+    pickSoundClip(pasted[0]);
     afterStructureChange();
   });
   header.append(addBtn, pasteBtn);
@@ -6878,6 +6899,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
   for (let i = 0; i < clips.length; i++) {
     const clip = clips[i]!;
     const card = document.createElement("div");
+    setRowTime(card, () => clip.startMsIntoScene);
     const drawHighlight = () => {
       const selected = clip === selectedSoundClip;
       card.style.cssText =
@@ -6915,6 +6937,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
     upBtn.disabled = i === 0;
     upBtn.addEventListener("click", () => {
       [clips[i - 1], clips[i]] = [clips[i]!, clips[i - 1]!];
+      pickSoundClip(clip);
       afterStructureChange();
     });
 
@@ -6925,6 +6948,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
     downBtn.disabled = i === clips.length - 1;
     downBtn.addEventListener("click", () => {
       [clips[i + 1], clips[i]] = [clips[i]!, clips[i + 1]!];
+      pickSoundClip(clip);
       afterStructureChange();
     });
 
@@ -7067,7 +7091,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
             ? [first]
             : [second];
       clips.splice(index, 1, ...kept);
-      selectedSoundClip = kept[0];
+      pickSoundClip(kept[0]);
       afterStructureChange();
     });
 
@@ -7217,7 +7241,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
       const to = owners[Number(ownerSelect.value)];
       if (!self || !to) return;
       rehomeSoundClip(clip, self, to);
-      selectedSoundClip = clip;
+      pickSoundClip(clip);
       markDirty();
       soundtrack.request();
       const chapter = currentRoot();
@@ -7248,9 +7272,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
 
     card.append(row1, row2, problemLine, row3, row4);
     section.append(card);
-    if (clip === selectedSoundClip) {
-      requestAnimationFrame(() => card.scrollIntoView({ block: "nearest" }));
-    }
+    if (clip === soundClipToShow) soundCardToShow = card;
   }
 
   return section;
@@ -7300,7 +7322,15 @@ function buildNameSection(selectable: Showable): HTMLElement {
   return section;
 }
 
+/** Highlight a sound clip, and bring its card into sight when its owner's properties are rebuilt. */
+function pickSoundClip(clip: SoundClip | undefined): void {
+  selectedSoundClip = clip;
+  soundClipToShow = clip;
+}
+
+/** Rebuild the properties, in the bottom right quadrant, for `selectable`. */
 function updateScheduleEditor(selectable: Showable) {
+  const restorePosition = scheduleEditorPosition.remember();
   suspendEditorPanels();
   scheduleEditorFieldset.replaceChildren();
   editingRectKf = null;
@@ -7530,6 +7560,12 @@ function updateScheduleEditor(selectable: Showable) {
     scheduleEditorFieldset.append(characterPanel.palette);
   }
   scheduleEditorFieldset.append(buildSoundClipSection(selectable));
+
+  // Focusing a field in another card would select that card's clip instead.
+  restorePosition({ focus: !soundCardToShow });
+  soundCardToShow?.scrollIntoView({ block: "nearest" });
+  soundCardToShow = undefined;
+  soundClipToShow = undefined;
 }
 
 /**

@@ -5,7 +5,7 @@ import { canvasRecorder } from "../lib/main-control.ts";
 /**
  * The opposite of `Readonly<>`.
  * Each readonly property becomes not read only.
- * 
+ *
  * Often I create a type where everything is readonly.
  * It is convenient to use immutable objects.
  * But sometimes we need the type to type to be mutable when we are building the object.

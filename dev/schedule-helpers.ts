@@ -14,6 +14,7 @@ import {
 } from "../src/showable.ts";
 import { openColorPickerDialog } from "./color-picker.ts";
 import { setSwatchColor } from "./color-utils.ts";
+import { setSectionProperty } from "./panel-position.ts";
 
 /** Assigns a random name to unnamed form elements to suppress Chrome warnings. */
 export function addName<T extends { name: string }>(element: T): T {
@@ -244,6 +245,7 @@ export function buildScalarSection(
 ): HTMLElement {
   const section = document.createElement("fieldset");
   section.style.cssText = "margin-bottom:0.4em";
+  setSectionProperty(section, info.description);
   const legend = document.createElement("legend");
   legend.textContent = propertyLabel(info);
   section.append(legend);

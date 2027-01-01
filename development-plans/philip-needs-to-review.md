@@ -125,3 +125,12 @@ Items 1–7 of the list from 2026-12-04. #42 was dropped: the user couldn't repr
 - **The video:** `kerning-video.html`, about 100 s of slides: flicker, what the rules see, trouble pairs, the biggest changes, boldness, math, a paragraph. It reads the lab's settings when it loads.
 - **The algorithm:** [auto-kern.ts](../test-project/src/kerning/auto-kern.ts). Its comment lists the rules. [kerning.md](from-previous-project/kerning.md) says how it differs from the plan, and what the first look found (q's tail collides with descenders today).
 - Checked in headless Chrome: screenshots of the lab, the inspector for To, AV, LY and ky, and each slide. Nudging, the override list, and clicking a pair in the text work. Copy as TypeScript wasn't tried, since it needs the clipboard.
+
+## The properties keep their place (2026-12-31)
+
+- **Selecting another component no longer scrolls the properties to the top.** [panel-position.ts](../dev/panel-position.ts). If you were in a field, the same property's field gets the focus, at the same height on the screen: in a schedule, the row closest in time and the same column. A textarea keeps its height. Otherwise the property nearest the top of the window stays put. No match: the top, as before.
+- **"The same" is by saved name.** Panels go by their legend, ignoring numbers, so "At the playhead: 1.25 s" matches at any time.
+- **A click takes the focus away before the rebuild,** so it remembers the field from just before a click outside the properties. A click on a button inside them leaves the focus alone, and only keeps the scroll position. It never takes the focus from a text field elsewhere.
+- **Cmd+Z:** with the focus back in a text field, it undoes typing there rather than opening Load, as it always has in a text field.
+- **Sound clips:** a clip you pick on the timeline, add, split or move still scrolls to its card, and that wins. A clip that's merely still highlighted no longer pulls the panel to it on every rebuild.
+- Tested in headless Chrome on the showcase's Path slide: 17 checks. Not tried with 7ps's own panels.

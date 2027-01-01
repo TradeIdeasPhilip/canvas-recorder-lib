@@ -2,7 +2,7 @@
 
 The whole list. The recommended order is at the end. Each plan is in [development-plans/](development-plans/).
 
-**Last updated 2026-12-12.**
+**Last updated 2026-12-31.**
 
 **Done:** item 30, the bug that lost work, shipped in 0.7.4. `samplesToFourier()` leaving out the center shipped in 0.8.0.
 
@@ -22,6 +22,10 @@ The hard part is deciding how it should look, so the first step is the design, n
 - ~~**Path component, version 1.1:** our first attempt at the `strokeColors()` effect in a component. A small task, right after version 1. About half a day. [path-component.md](development-plans/path-component.md#version-11).~~ Done 2026-12-04.
 
 **For the next round of fixes** (the user, 2026-12-05):
+
+- **Transcripts go wrong around 30 seconds in.** Reasonably high priority (the user, 2026-12-31). Whole sentences come out twice. The cause is known, and there are two fixes. First, a small one: cut the recording into pieces that fit Whisper's window. Then a button to do a selected part again, which also tells the model where the sentences begin and end. Both ideas worked on the test case, Scratch 62. [transcript-seams.md](development-plans/transcript-seams.md). The first fix should cover most of the pain (the user).
+
+- **Better breaks in the subtitles.** Low priority (the user, 2026-12-31). A block can end with the first two words of the next thought, and a line can hold a single word. [saturday-afternoon.md](development-plans/saturday-afternoon.md#better-breaks-in-the-subtitles).
 
 - **Two kinds of "Record" in the bottom-left quadrant.** 🎙 Record mode (`#recordModeBtn`, the voice recorder's button and panel) sits just above Record and Save Video, Stop Recording and Record Just Sound (`#startRecording`, `#cancelRecording`, `#recordJustSound` in [dev/player-body.ts](dev/player-body.ts)), which save the video and have nothing to do with it. Rename one group or the other. The new names aren't decided yet. Small once they are.
 

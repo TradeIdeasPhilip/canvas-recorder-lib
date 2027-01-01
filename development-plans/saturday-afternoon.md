@@ -371,7 +371,7 @@ If the gui is displaying the root as selected, then this property should return 
 - **💾 Files** replaces everything after "units". Its new **Sync transcripts to file** writes every transcript the video uses, for Claude to check.
 - **The Save dialog's Subtitles checkbox** adds a WebVTT track to the MP4 ([subtitles.ts](../dev/subtitles.ts)). Standard pop-on captions since 2026-11-30: a block of up to two lines appears whole. Word by word was tried first, and jumped around on YouTube.
 - **YouTube ignores the track inside the file,** and so does QuickTime (the user tested it, 2026-11-30). So the Save dialog's **Save .vtt…** writes the same subtitles as a file of their own, for the dialog's start and end, to upload in YouTube Studio. It works (the user, 2026-11-30).
-- **The timing trouble every 30 seconds isn't fixed.** Whisper works in 30-second windows. The editor can fix the words at the seams.
+- **The timing trouble every 30 seconds isn't fixed.** Whisper works in 30-second windows. The editor can fix the words at the seams. The cause and two fixes: [transcript-seams.md](transcript-seams.md) (2026-12-31).
 
 It would be trivial to add a subtitles track to the output.
 However, YouTube already does that.
@@ -434,3 +434,27 @@ K.I.S.S.
 Once we have the editor we should go ahead and include the subtitle track in the file.
 Add a checkbox to the dialog box that use we for saving that will allow someone to disable that.
 It will be checked by default.
+
+# Better Breaks in the Subtitles
+
+_Raised 2026-12-31. Low priority. Not built._
+
+> Sometimes it seems like the last two words from one block are part of a new sentence and there was plenty of room for that in the next block. […] I want complete accuracy and useable formatting.
+
+Scratch 62's subtitles have an example, with "so I":
+
+```
+Well, I was working on something bigger,
+but this one just looked too cool, so I
+
+had to record what I had right now.
+```
+
+**The cause:** `toLines()` in [subtitles.ts](../dev/subtitles.ts) puts as many words as fit on each line, and never looks ahead. A new sentence does start a new block, but only after a `.`, `?` or `!`. Here Whisper wrote a comma. If it writes nothing at all, the start of a real sentence is stranded the same way.
+
+**The fix:** look at everything up to the next sentence end or long pause, and choose all its breaks together:
+
+- Break after a comma when there is one nearby, most of all between blocks. Above, "so I" moves to the next block.
+- Keep the two lines of a block about the same length. In the same file, 4 of the 11 blocks end with one word on its own line, like "by / three."
+
+The words and their times don't change, only where the lines and blocks break. Missing punctuation is a transcript problem: [transcript-seams.md](transcript-seams.md).

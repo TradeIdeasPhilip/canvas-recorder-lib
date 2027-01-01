@@ -79,6 +79,7 @@ lib/index.ts          ← what `import … from "canvas-recorder-lib"` gets
 dev/                  ← the player GUI and Visual Editor (the folder name is historical)
 dev/canvas-recorder.ts← the player:  one big module, loaded by canvasRecorder.start()
 dev/player-body.ts    ← the player's HTML, which start() puts in the page
+dev/panel-position.ts ← keeps the focus and scroll position when the properties (bottom right) are rebuilt
 dev/soundtrack.ts     ← live sound:  one node per sound clip; soundtrack.request() after any edit.  Tested by test-project/sound-test.html
 dev/voice/            ← the voice recorder (🎙 Record mode):  mic, chirp, one WAV per clip.  Forked from riemann-surfaces-3d.  See development-plans/voice-recording.md
 src/                  ← Showable, components, interpolation, glib…
