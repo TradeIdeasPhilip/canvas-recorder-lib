@@ -10,7 +10,7 @@ import {
   ShowableParent,
   ShowOptions,
 } from "../showable.ts";
-import { Mutable, removeIf } from "../utility.ts";
+import { Mutable, removeIf } from "phil-lib/misc";
 // Type-only: registry.ts imports this module, so a runtime import would be circular.
 import type { ComponentRegistryEntry } from "./registry.ts";
 

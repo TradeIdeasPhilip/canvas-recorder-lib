@@ -9,6 +9,7 @@ import {
   makeBoundedLinear,
   makeLinear,
   parseFloatX,
+  philDebug,
   polarToRectangular,
   positiveModulo,
   radiansPerDegree,
@@ -23,7 +24,7 @@ import {
 } from "./svg-path-parser.ts";
 
 import { Bezier, MinMax } from "bezier-js";
-import { mapEachPair, philDebug } from "../utility.ts";
+import { mapEachPair } from "../utility.ts";
 
 const formatForSvg = new Intl.NumberFormat("en-US", {
   maximumSignificantDigits: 8,

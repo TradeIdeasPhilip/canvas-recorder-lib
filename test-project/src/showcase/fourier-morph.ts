@@ -26,8 +26,12 @@ import {
   parseTermGroups,
 } from "canvas-recorder-lib/src/slide-components/fourier";
 import { ParallelChildInfo } from "canvas-recorder-lib/src/slide-components/in-parallel";
-import { Mutable } from "canvas-recorder-lib/src/utility";
-import { initializedArray, makeBoundedLinear, makeLinear } from "phil-lib/misc";
+import {
+  initializedArray,
+  makeBoundedLinear,
+  makeLinear,
+  Mutable,
+} from "phil-lib/misc";
 import { sum } from "../utility.ts";
 import {
   DEFAULT_POST_ROLL_MS,

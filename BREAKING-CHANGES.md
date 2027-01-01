@@ -6,6 +6,25 @@ This is not a full list of changes: new features and fixes aren't here.
 While the version is 0.x, every breaking change comes with a new minor version (0.5 → 0.6), and nothing else does.
 A project that depends on `"^0.5.0"` gets 0.5.x updates but never 0.6.0, so it only meets these changes when someone installs the new version on purpose.
 
+## Unreleased
+
+**Upgrade phil-lib and this library at the same time.** In each project:
+
+```bash
+npm install canvas-recorder-lib@0.9.0 phil-lib@1.9.0
+```
+
+`philDebug` moved from this library to phil-lib. Upgrade only phil-lib, and there can be two different `philDebug` objects, while the console sees only one of them, as `window.philDebug`. Upgrade only this library, and it won't load, because it needs the new phil-lib.
+
+- **These are gone from `canvas-recorder-lib/src/utility`,** because phil-lib 1.9.0 has them:
+  - `ArrayMap`, `assign()`, `lerp5()`, `Mutable`, `philDebug`, `Random`, `RandomFunction` and `removeIf()`: import them from `phil-lib/misc`.
+    `Random` gives the same numbers for the same seed. `Random.selfTest()` is gone; phil-lib has its own tests.
+  - `downloadBlob()`: use `download()` from `phil-lib/client-misc`. It takes the same arguments.
+
+  Everything else in that file is still there, like `blackBackground` and `distribute()`.
+
+- **This library needs phil-lib 1.9.0 or later,** which has a few changes of its own. See [its release notes](https://github.com/TradeIdeasPhilip/phil-lib#release-notes). The one to look for: `parseIntX()` and `parseFloatX()` return `undefined` for a blank string. They used to return 0, and TypeScript won't point out the difference.
+
 ## 0.8.0 (2026-11-12)
 
 - **`samplesToFourier()` leaves out the frequency 0 term,** the center, unless you pass `{ keepCenter: true }`.

@@ -1,4 +1,4 @@
-import { philDebug } from "../src/utility.ts";
+import { philDebug } from "phil-lib/misc";
 
 const SW_URL = "./delay-files-sw.js";
 

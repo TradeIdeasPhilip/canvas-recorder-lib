@@ -4,10 +4,12 @@ import {
   assertNonNullable,
   FIGURE_SPACE,
   parseFloatX,
+  philDebug,
   ReadOnlyRect,
 } from "phil-lib/misc";
 import {
   AnimationLoop,
+  download,
   getById,
   querySelector,
   querySelectorAll,
@@ -73,7 +75,6 @@ import {
   SNAPSHOT_FORMAT_VERSION,
   VideoSnapshot,
 } from "../src/snapshot.ts";
-import { downloadBlob, philDebug } from "../src/utility.ts";
 import { debugLog, getNewDebugLogEntries } from "../src/debug-log.ts";
 import { collectSoundClips, SAMPLE_RATE, Soundtrack } from "./soundtrack.ts";
 import { openVoicePanel, type VoicePanel } from "./voice/voice-panel.ts";
@@ -7004,7 +7005,7 @@ function buildSoundClipSection(selectable: Showable): HTMLElement {
         startsInVideoMs: selfStartMs + clip.startMsIntoScene,
         lengthMs: soundClipLengthMs(clip),
       });
-      downloadBlob(
+      download(
         transcriptFileName(clip.source),
         new Blob([json], { type: "application/json" }),
       );
@@ -9019,7 +9020,7 @@ getById("recordJustSound", HTMLButtonElement).addEventListener(
       return;
     }
     infoDiv.innerHTML = before;
-    downloadBlob("sound_file.wav", soundtrack.mix(0, toShow.duration).toBlob());
+    download("sound_file.wav", soundtrack.mix(0, toShow.duration).toBlob());
   },
 );
 

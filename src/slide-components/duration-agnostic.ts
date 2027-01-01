@@ -1,5 +1,5 @@
 import { ComponentOptions, readComponentOptions, Scalar } from "../showable.ts";
-import { Mutable } from "../utility.ts";
+import { Mutable } from "phil-lib/misc";
 import { InParallelComponent, ParallelChildInfo } from "./in-parallel.ts";
 
 /**

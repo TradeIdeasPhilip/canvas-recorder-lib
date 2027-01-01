@@ -1,7 +1,6 @@
 import { myRainbow } from "canvas-recorder-lib/src/glib/my-rainbow";
 import { Showable, ShowOptions } from "canvas-recorder-lib/src/showable";
-import { philDebug } from "canvas-recorder-lib/src/utility";
-import { positiveModulo } from "phil-lib/misc";
+import { philDebug, positiveModulo } from "phil-lib/misc";
 
 import { NumberScheduleInfo } from "canvas-recorder-lib/src/schedule-helper";
 import { ComponentWithLiveDuration } from "canvas-recorder-lib/src/slide-components/live-duration";

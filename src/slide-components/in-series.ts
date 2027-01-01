@@ -15,7 +15,7 @@
 // then.
 
 import { Showable, ShowOptions } from "../showable.ts";
-import { Mutable } from "../utility.ts";
+import { Mutable } from "phil-lib/misc";
 import {
   InParallelComponent,
   ParallelChildInfo,
