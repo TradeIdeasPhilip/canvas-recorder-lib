@@ -6,6 +6,9 @@
  * @module
  */
 
+// Only for the links in the documentation comments.
+import type { svgPathSegments } from "./svg-path-parser.ts";
+
 /** One cubic Bézier curve.  It starts where the previous one ended. */
 export type CubicCurve = {
   readonly x1: number;

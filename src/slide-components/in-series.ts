@@ -24,6 +24,8 @@ import {
 } from "./in-parallel.ts";
 // Type-only: registry.ts imports this module, so a runtime import would be circular.
 import type { ComponentRegistryEntry } from "./registry.ts";
+// Only for the links in the documentation comments.
+import type { MakeShowableInSeries, ShowableParent } from "../showable.ts";
 
 /**
  * Each of the children is displayed one after the next.

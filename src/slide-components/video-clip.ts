@@ -19,6 +19,8 @@ import { SlowImage } from "../slow-image-sources.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 import { debugLog } from "../debug-log.ts";
 import { readVideoInfo, VideoInfo } from "./video-info.ts";
+// Only for the links in the documentation comments.
+import type { Showable } from "../showable.ts";
 
 // MARK: Streaming Frame Sources
 

@@ -1,5 +1,8 @@
 import { ComponentOptions, readComponentOptions } from "../showable.ts";
 import { InParallelComponent, ParallelChildInfo } from "./in-parallel.ts";
+// These are only for the links in the documentation comments.
+import type { DurationAgnosticComponent } from "./duration-agnostic.ts";
+import type { ComponentWithLiveDuration } from "./live-duration.ts";
 
 /**
  * This is a convenient base class for any component that wants to have children.

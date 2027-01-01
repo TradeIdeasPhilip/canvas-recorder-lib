@@ -22,6 +22,8 @@ import { SlideComponent } from "./slide-component.ts";
 import { SlideLeftTransition } from "./slide-left.ts";
 import { TraditionalTextComponent } from "./traditional-text.ts";
 import { VideoClipComponent } from "./video-clip.ts";
+// Only for the links in the documentation comments.
+import type { Transition } from "./in-series.ts";
 
 export type ComponentRegistryEntry = {
   /**

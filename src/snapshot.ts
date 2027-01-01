@@ -17,7 +17,7 @@ import {
 } from "./slide-components/serialize.ts";
 
 /**
- * Serialized state of one {@link Showable.fixedComponents} item.
+ * Serialized state of one fixed child:  one of {@link Showable.children} that isn't `replaceable`.
  * Matched by `description` on restore (no `registryKey` needed — the object
  * already exists in TypeScript; only its editable state is persisted).
  */
@@ -43,7 +43,7 @@ export type JsonFileEntry = {
   schedules?: SerializedSchedule[];
   scalars?: SerializedScalar[];
   components?: SerializedChild[];
-  /** Editable state of {@link Showable.fixedComponents} items, matched by description. */
+  /** Editable state of the fixed children, matched by description. */
   fixedComponents?: SerializedFixedChild[];
   userEditableDescription?: string;
   duration?: number;
@@ -168,7 +168,7 @@ export function counterparts<
   });
 }
 
-/** Serializes {@link Showable.fixedComponents} — TypeScript-defined items whose
+/** Serializes the fixed children ({@link getFixedComponents}) — TypeScript-defined items whose
  *  structure is fixed but whose editable state (schedules, scalars, sub-components)
  *  should be persisted and restored by matching on `description`. */
 export function serializeFixedComponents(

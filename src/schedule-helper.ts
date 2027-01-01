@@ -12,6 +12,8 @@ import {
 import { ReadOnlyRect } from "phil-lib/misc";
 import { Point } from "./glib/path-shape.ts";
 import { Lattice, LatticeValue } from "./lattice.ts";
+// Only for the links in the documentation comments.
+import type { progressAxisLabel, Showable } from "./showable.ts";
 
 // This code is often used to create schedules for Showable.schedules.
 // This interface makes it easier for the TypeScript programmer to access the data.
@@ -50,7 +52,7 @@ export class StringScheduleInfo {
   /**
    * @param description Human-readable label shown in the visual editor.
    * Also serves as the sub-key that identifies this schedule within its
-   * parent {@link VisuallyEditable}'s database record.
+   * parent {@link Showable}'s database record.
    * @param schedule Initial keyframes. The array is explicitly mutable and
    * will be modified by the Visual Editor at runtime.
    */
@@ -161,7 +163,7 @@ export class ColorScheduleInfo {
   /**
    * @param description Human-readable label shown in the visual editor.
    * Also serves as the sub-key that identifies this schedule within its
-   * parent {@link VisuallyEditable}'s database record.
+   * parent {@link Showable}'s database record.
    *
    * This is mutable for one specific reason.
    * Often a Showable does not want to expose its subcomponents to the user.
@@ -215,7 +217,7 @@ export class NumberScheduleInfo {
   /**
    * @param description Human-readable label shown in the visual editor.
    * Also serves as the sub-key that identifies this schedule within its
-   * parent {@link VisuallyEditable}'s database record.
+   * parent {@link Showable}'s database record.
    * @param schedule Initial keyframes. The array is explicitly mutable and
    * will be modified by the Visual Editor at runtime.
    * @param timeAxisLabel Override the "Time (ms)" column header.
@@ -246,7 +248,7 @@ export class NumberDurationScheduleInfo {
   /**
    * @param description Human-readable label shown in the visual editor.
    * Also serves as the sub-key that identifies this schedule within its
-   * parent {@link VisuallyEditable}'s database record.
+   * parent {@link Showable}'s database record.
    * @param schedule Initial keyframes. The array is explicitly mutable and
    * will be modified by the Visual Editor at runtime.
    */
@@ -281,7 +283,7 @@ export class RectangleScheduleInfo {
   /**
    * @param description Human-readable label shown in the visual editor.
    * Also serves as the sub-key that identifies this schedule within its
-   * parent {@link VisuallyEditable}'s database record.
+   * parent {@link Showable}'s database record.
    * @param schedule Initial keyframes. The array is explicitly mutable and
    * will be modified by the Visual Editor at runtime.
    */
@@ -325,7 +327,7 @@ export class LatticeScheduleInfo {
   /**
    * @param description Human-readable label shown in the visual editor.
    * Also serves as the sub-key that identifies this schedule within its
-   * parent {@link VisuallyEditable}'s database record.
+   * parent {@link Showable}'s database record.
    * @param schedule Initial keyframes. The array is explicitly mutable and
    * will be modified by the Visual Editor at runtime.
    */
@@ -408,7 +410,7 @@ export class PointScheduleInfo {
   /**
    * @param description Human-readable label shown in the visual editor.
    * Also serves as the sub-key that identifies this schedule within its
-   * parent {@link VisuallyEditable}'s database record.
+   * parent {@link Showable}'s database record.
    * @param schedule Initial keyframes. The array is explicitly mutable and
    * will be modified by the Visual Editor at runtime.
    * This constructor always creates a new array.

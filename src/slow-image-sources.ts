@@ -97,7 +97,7 @@ export abstract class SlowImage {
    * This true after the file has been decoded and there is *something* available to be copied from the buffer.
    * If this is false, consider using {@link showError}() to notify the user, and continue with the rest of the processing.
    * In the case of a video, you might not be on the right frame.
-   * Use {@link getPromise}() if you need an exact frame, like when you are saving the video result.
+   * Use {@link SingleImage.getPromise}() if you need an exact frame, like when you are saving the video result.
    * In realtime mode just use what's there and assume it's close.
    */
   abstract readonly somethingIsAvailable: boolean;

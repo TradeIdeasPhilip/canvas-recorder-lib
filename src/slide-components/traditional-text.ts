@@ -10,6 +10,10 @@ import {
 import { firstWords, ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
 import { TimedKeyframe } from "../interpolate.ts";
+// Only for the links in the documentation comments.
+import type { Showable } from "../showable.ts";
+import type { SlowImage } from "../slow-image-sources.ts";
+import type { TextComponent } from "./simple-text.ts";
 
 /**
  * `document.fonts.check()`/`.load()` only know about `FontFace` objects that
@@ -120,7 +124,7 @@ export class TraditionalTextComponent extends DurationAgnosticComponent {
   ]);
   /**
    * The outline is stroked using this color.
-   * See {@link outlineWidth} if you want to disable the outline.
+   * See {@link outlineWidthSchedule} if you want to disable the outline.
    *
    * Note that the outline is stroked *before* it is filled.
    * That is the opposite of SVG.
@@ -167,7 +171,7 @@ export class TraditionalTextComponent extends DurationAgnosticComponent {
   /**
    * The font family name (e.g. "Life Savers", "Times New Roman").
    *
-   * The {@link choices} array is populated asynchronously from
+   * The {@link StringScheduleInfo.choices} array is populated asynchronously from
    * `document.fonts` once fonts have loaded, enabling the Visual Editor to
    * offer an autocomplete combo box.  Until then the field accepts free text.
    *

@@ -1,5 +1,7 @@
 import { ComponentOptions, readComponentOptions } from "../showable.ts";
 import { InParallelComponent, ParallelChildInfo } from "./in-parallel.ts";
+// Only for the links in the documentation comments.
+import type { ComponentWithFixedDuration } from "./fixed-duration.ts";
 
 /**
  * This is a convenient base class for any component that wants to have children.

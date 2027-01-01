@@ -16,6 +16,8 @@ import {
   Point,
 } from "./path-shape.ts";
 import { Line } from "bezier-js";
+// Only for the links in the documentation comments.
+import type { ParagraphLayout } from "./paragraph-layout.ts";
 
 const dEast = 0;
 const dSouthEast = Math.PI / 4; // 45°

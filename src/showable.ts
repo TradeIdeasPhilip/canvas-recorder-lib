@@ -4,6 +4,8 @@ import { Point } from "./glib/path-shape.ts";
 import { LatticeValue } from "./lattice.ts";
 // Type-only, so it is erased at runtime: registry.ts imports this module.
 import type { ComponentRegistryEntry } from "./slide-components/registry.ts";
+// Only for the links in the documentation comments.
+import type { nextWholeValueTime } from "./schedule-helper.ts";
 
 /**
  * The content shouldn't know much about the Visual Editor.
@@ -928,7 +930,7 @@ export type ShowOptions = {
    * It uses `await` if you want to go to a specific frame.
    *
    * When we are saving to a file we first call {@link Showable.getFramePromises}() to set up the frame.
-   * Then we call {@link Showable.show}() with {@link Showable.playSpeed} set to "exact".
+   * Then we call {@link Showable.show}() with {@link ShowOptions.playSpeed} set to "exact".
    * When we are in live/preview/development mode, then we ask the video clip to play at a specific speed.
    * The frames might not be an exact match but they will be good enough.
    * 1 means realtime playback, 0 means paused.

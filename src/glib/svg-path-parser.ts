@@ -18,6 +18,8 @@
  */
 
 import { arcToCubics } from "./svg-arc.ts";
+// Only for the links in the documentation comments.
+import type { PathShape } from "./path-shape.ts";
 
 /** One step of a path.  Always absolute.  Each starts where the previous one ended. */
 export type SvgPathSegment =

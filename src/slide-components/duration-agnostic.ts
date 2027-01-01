@@ -1,6 +1,8 @@
 import { ComponentOptions, readComponentOptions, Scalar } from "../showable.ts";
 import { Mutable } from "phil-lib/misc";
 import { InParallelComponent, ParallelChildInfo } from "./in-parallel.ts";
+// Only for the links in the documentation comments.
+import type { PaddingComponent } from "./in-parallel.ts";
 
 /**
  * I like this as a base class for a lot of generic containers.
@@ -14,7 +16,7 @@ import { InParallelComponent, ParallelChildInfo } from "./in-parallel.ts";
  * And we might as well take care of that here, in a base class aimed at duration-agnostic components like these.
  * The minDuration property is a nice generic way to allow children to request time or to let the Visual Editor change this.
  * I can see minDuration as something that the Visual Editor eventually looks for and automatically adds a marker on the timeline so the user can drag it.
- * Consider adding {@link Padding} as a parent because it will allow the Visual Editor to change the start time using the timeline.
+ * Consider adding {@link PaddingComponent} as a parent because it will allow the Visual Editor to change the start time using the timeline.
  */
 export class DurationAgnosticComponent extends InParallelComponent {
   readonly minDurationScalar: Scalar<"number">;

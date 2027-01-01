@@ -4,6 +4,8 @@ import { ShowOptions, Showable } from "../showable.ts";
 import { Transition, InSeriesComponent } from "./in-series.ts";
 import { ComponentWithLiveDuration } from "./live-duration.ts";
 import { showError } from "./show-error.ts";
+// Only for the links in the documentation comments.
+import type { PaddingComponent } from "./in-parallel.ts";
 
 /**
  * Display and hold the opening frame of the next component.

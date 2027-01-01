@@ -14,7 +14,7 @@ import { TimedKeyframe } from "../interpolate.ts";
  * filled triangular head.  Uses a single filled {@link Path2D} so partially
  * transparent colors don't double-blend where the head overlaps the shaft.
  *
- * Both endpoints are {@link PointScheduleInfo} schedules, so the Visual Editor
+ * Both endpoints are in one {@link ArrowScheduleInfo} schedule, so the Visual Editor
  * renders them as draggable circles directly on the canvas.
  */
 export class ArrowComponent extends DurationAgnosticComponent {

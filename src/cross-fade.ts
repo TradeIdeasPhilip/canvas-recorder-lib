@@ -2,6 +2,8 @@ import { makeBoundedLinear } from "phil-lib/misc";
 import { PathShape, Point } from "./glib/path-shape.ts";
 import { interpolatePoint } from "./interpolate.ts";
 import { PathShapeSplitter } from "./glib/path-shape-splitter.ts";
+// Only for the links in the documentation comments.
+import type { ease } from "./interpolate.ts";
 
 /**
  * @param pathShape An arbitrary path.

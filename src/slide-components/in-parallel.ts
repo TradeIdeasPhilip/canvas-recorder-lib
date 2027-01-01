@@ -13,6 +13,11 @@ import {
 import { Mutable, removeIf } from "phil-lib/misc";
 // Type-only: registry.ts imports this module, so a runtime import would be circular.
 import type { ComponentRegistryEntry } from "./registry.ts";
+// These are only for the links in the documentation comments.
+import type { DurationAgnosticComponent } from "./duration-agnostic.ts";
+import type { ComponentWithFixedDuration } from "./fixed-duration.ts";
+import type { ComponentWithLiveDuration } from "./live-duration.ts";
+import type { MakeShowableInParallel } from "../showable.ts";
 
 // MARK:  In Parallel
 
@@ -66,7 +71,7 @@ export type ShowChildInfo = {
  *
  * The container's duration is the minimum required to allow all of its children to complete.
  * This is a reasonable default, but it can be overridden by subclasses.
- * See {@link DurationAgnosticComponent}, {@link ComponentWithLiveDuration}, and {@link ComponentWithLiveDuration} as
+ * See {@link DurationAgnosticComponent}, {@link ComponentWithFixedDuration}, and {@link ComponentWithLiveDuration} as
  * reasonable base classes with different ways to handle the duration.
  * See {@link PaddingComponent} for an example a subclass implementing duration in a different way.
  *

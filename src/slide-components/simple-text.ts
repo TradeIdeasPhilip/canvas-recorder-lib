@@ -23,6 +23,8 @@ import { firstWords, ShowOptions } from "../showable.ts";
 import { DurationAgnosticComponent } from "./duration-agnostic.ts";
 import { TimedKeyframe } from "../interpolate.ts";
 import { Font } from "../glib/letters-base.ts";
+// Only for the links in the documentation comments.
+import type { Showable } from "../showable.ts";
 
 type CachedFont = {
   readonly font: Font;
