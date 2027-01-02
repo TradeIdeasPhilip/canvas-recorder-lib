@@ -32,6 +32,7 @@ import { latticeProperty } from "./lattice.ts";
 import { lissajousArrow } from "./lissajous-arrow.ts";
 import { lissajousSpirals } from "./lissajous-spirals.ts";
 import { morphingText } from "./morphing-text.ts";
+import { multiText2 } from "./multi-text-2.ts";
 import { multiTextAlignment } from "./multi-text-alignment.ts";
 import { multiTextAutoSize } from "./multi-text-auto-size.ts";
 import { multiTextFitABox } from "./multi-text-fit-a-box.ts";
@@ -133,6 +134,7 @@ export const showcaseSlides: (() => Showable)[] = [
   multiTextFonts,
   multiTextCharacters,
   multiTextPleaseCheck,
+  multiText2,
 ];
 
 /** The whole showcase:  a black background, and the slides one after another. */

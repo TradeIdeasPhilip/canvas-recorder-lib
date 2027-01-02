@@ -2,13 +2,43 @@
 
 Replace one piece of a Multi Text with another, the way an algebra or arithmetic step does: the old piece leaves, the new one arrives, the pieces around them slide to make room, and anything that survives travels to its new spot.
 
-**Status (2026-11-15):** An idea with a first design, nothing built. **Not urgent, but don't lose it.** Not before 1.0 (the user).
-The rough sketch is below, and parts of it are speculation.
-The first step, a prototype with today's features, costs almost nothing and would show how far we already are.
+**Status (2027-01-01):** A first version is built: **Multi Text 2** ([multi-text-2.ts](../src/slide-components/multi-text-2.ts)), with a showcase slide. The user is trying it out.
+It doesn't use the design below (Font Width 0 as a hole, and a traveler). See the next section.
+The rest of this file is the plan from 2026-11-15, kept for the ideas that are still open.
+
+## Multi Text 2, the first version
+
+A new class and not an option on Multi Text, so we can be bold without breaking old videos. **Multi Text is frozen**; new work goes in Multi Text 2.
+
+Easing between two values of a Text Span's Content morphs one into the other, and `hold` jumps. The comment at the top of the file says how it works. In short:
+
+- **A change** is one schedule on its way from one keyframe to the next: some text, a font size, a boldness, the width of the frame.
+- **A stage** is an ordinary layout where each change is either finished or not started. With n changes at once there are n + 1 stages, in the order the changes are getting done.
+- **Every letter's position is a weighted average of the stages.** So each change can have its own timing, nothing is rewrapped frame by frame, and nothing jumps when a change starts or ends. Changes with the same timing merge by themselves. On one line, still and morphing text can't run into its neighbors.
+- **Each Text Span morphs by itself**, with `matchShapes(fixCorners(a), fixCorners(b))`, like the custom components in 7-pointed-star. Text that was empty writes itself. Text that becomes empty is erased from its beginning.
+- **Text effects still work.** The morph decides what the paths are, and then the effect decides how much of them to draw. To an effect, a span that's morphing is one big letter.
+
+**Tried and dropped:** adding up how far each change moves a letter. When a format shrank while its number grew, the text landed on its neighbor.
+
+**Known limits:**
+
+- Words that move to another line fly straight there, and can cross other words on the way.
+- Text being written or erased can brush its neighbor: about 0.1 units on average, and 0.57 at worst in the random tests.
+- If a span's text and its style change at different but overlapping times, the shape can jump. That's a morph of a morph. Rare.
+- ✎ Edit Text… gives an animated span a single value if you edit its text. It warns first. The same as Multi Text.
+- A character that's missing from the font has no shape, so it can't morph.
+- In Line Font, a span that starts with a space gets a gap that's too wide, because the kerning is added twice. The same in Multi Text. Put the space at the end of the span before it.
+
+**Ideas for next,** none started:
+
+- A smarter flight for words that change lines: arcs, or leaving and arriving at the edges.
+- Keep the letters that two values share still, and morph only the rest ("1024" → "1025").
+- Pair pieces by tag, so a piece can travel from one span to another (see "Building the spans").
+- A helper for staggering. Staggering by hand already works, one schedule at a time.
 
 ## The problem
 
-Today a Multi Text can't morph, and the layout is what makes it hard.
+A Multi Text can't morph, and the layout is what makes it hard.
 If "2 + 2" turns into "S(S(0)) + S(S(0))", everything after the change has to move, and the viewer has to follow which old piece became which new piece.
 Moving things by hand means working out each position yourself, and the number of pieces grows fast.
 
@@ -42,7 +72,7 @@ Checked in the code on 2026-11-15, not run:
   Handwriting is the first effect. Only one effect works at a time.
 - **Word wrap** also comes from the layout, so a piece growing can change where a line breaks.
 
-## The design (speculation)
+## The earlier design (speculation, not what was built)
 
 Everything that will ever be on screen is in one Multi Text, each piece in its own Text Span with its own Text Format.
 
@@ -72,10 +102,12 @@ This is the same problem as "lay out both ends independently, then pair the piec
 ## Not now
 
 - **Better word wrap animation** than jumping to the next line. The user has thought about it and it never seemed worth it. The usual advice is to avoid wrapping during a morph.
-- **Morphing letter shapes** into other letter shapes (an "a" into a "b").
+- ~~**Morphing letter shapes** into other letter shapes (an "a" into a "b").~~ Multi Text 2 does this.
 - **TeX.** Equations come from the separate [tex-component.md](tex-component.md). Morphing between two of them needs tagged parts and is a follow-up there.
 
 ## Prototype first
+
+_Skipped: Multi Text 2 was built instead._
 
 On a showcase slide, with only today's features: a Multi Text of spans whose Font Width and Alpha are animated, and no new code.
 It answers the questions that decide the design:
@@ -85,7 +117,7 @@ It answers the questions that decide the design:
 - Does a collapsing piece move a line break?
 - How many animated Text Formats can it draw per frame? Each one whose width is animating rebuilds its font every frame. The letters are transformed only when asked for, but the font copies its letter table each time, so a Peano-sized step might be slow. Measure.
 
-## Effort (rough guesses, nothing built)
+## Effort (rough guesses from 2026-11-15, for the design above)
 
 | Step                                                          | Effort     |
 | ------------------------------------------------------------- | ---------- |

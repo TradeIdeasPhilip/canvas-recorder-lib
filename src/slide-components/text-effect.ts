@@ -5,6 +5,7 @@ import { Showable, ShowOptions } from "../showable.ts";
 import type { PlacedText } from "./multi-text.ts";
 // Only for the links in the documentation comments.
 import type { MultiTextComponent } from "./multi-text.ts";
+import type { MultiText2Component } from "./multi-text-2.ts";
 
 /**
  * A {@link MultiTextComponent} child with this key changes how the text is
@@ -28,6 +29,9 @@ export const TEXT_EFFECT = Symbol("Text Effect");
  *
  * Every character the font knows is included, even one with nothing to draw.
  * Check `untranslatedShape.isEmpty` to skip those.
+ *
+ * In a {@link MultiText2Component}, a span that's turning into other text is one
+ * letter, whatever it says.
  */
 export type EffectLetter = {
   /**

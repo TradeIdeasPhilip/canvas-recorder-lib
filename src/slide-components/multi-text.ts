@@ -49,6 +49,8 @@ import {
 import { TimedKeyframe } from "../interpolate.ts";
 // Type-only: registry.ts imports this module, so a runtime import would be circular.
 import type { ComponentRegistryEntry } from "./registry.ts";
+// Only for the links in the documentation comments.  It extends MultiTextComponent, so a runtime import would be circular.
+import type { MultiText2Component } from "./multi-text-2.ts";
 
 /**
  * This is needed as a default in some places but should never actually be used.
@@ -100,6 +102,71 @@ function setTextFormatList(
   textFormatList: readonly TextFormatComponent[],
 ) {
   return { ...options, [TEXT_FORMAT_LIST]: textFormatList };
+}
+
+// MARK: Reading schedules
+
+/**
+ * Reads a schedule's value.  Usually that's its value at one time,
+ * `(schedule) => schedule.at(timeInMs)`.
+ *
+ * Multi Text 2 also lays the text out the way it will be after one change and before the next.
+ * When changes overlap, that isn't what the schedules say at any one time.
+ */
+export type ScheduleReader = <T>(schedule: { at(timeInMs: number): T }) => T;
+
+// MARK: Stroking
+
+/** How to stroke some text, once its path is known. */
+export type TextLook = {
+  readonly color: string;
+  readonly strokeWidth: number;
+  readonly alpha: number;
+};
+
+/**
+ * A function that strokes a path with this look.
+ * A Multi Text uses these as tags:  see {@link EffectLetter.tag}.
+ */
+export function strokeWith({ color, strokeWidth, alpha }: TextLook) {
+  return ({ context }: ShowOptions, pathShape: PathShape): void => {
+    context.strokeStyle = color;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.lineWidth = strokeWidth;
+    context.globalAlpha = alpha;
+    context.stroke(pathShape.canvasPath);
+    context.globalAlpha = 1;
+  };
+}
+
+/** The fonts used most recently, by everything that makes them different.  The last one is the newest. */
+const recentFonts = new Map<string, Font>();
+/** Enough for a `shrink font` search, or for both ends of a few changes at once. */
+const MAX_RECENT_FONTS = 50;
+/**
+ * {@link makeFontByName}, remembering the last few.  The Line Font takes most of a millisecond
+ * to build, and one frame can need several sizes.
+ */
+function recentFont(
+  name: FontName,
+  options: {
+    readonly size: number;
+    readonly width: number;
+    readonly boldness: number;
+    readonly obliqueness: number;
+  },
+): Font {
+  const { size, width, boldness, obliqueness } = options;
+  const key = [name, size, width, boldness, obliqueness].join("|");
+  const font = recentFonts.get(key) ?? makeFontByName(name, options);
+  // Move it to the end.
+  recentFonts.delete(key);
+  recentFonts.set(key, font);
+  if (recentFonts.size > MAX_RECENT_FONTS) {
+    recentFonts.delete(recentFonts.keys().next().value!);
+  }
+  return font;
 }
 
 // MARK: Format strings
@@ -227,6 +294,15 @@ export type PlacedText = {
   readonly box: ReadOnlyRect;
 };
 
+/** What a Multi Text is about to stroke.  See {@link MultiTextComponent.textToDraw}. */
+export type TextToDraw = {
+  readonly placed: PlacedText;
+  /** Every letter, for a text effect. */
+  letters(): readonly EffectLetter[];
+  /** What to stroke when there's no text effect, by tag. */
+  paths(): Map<unknown, PathShape>;
+};
+
 // MARK: Rotation
 
 /**
@@ -290,6 +366,10 @@ const ANCHOR_FRACTION = {
 
 /**
  * Use this to combine multiple formats into one paragraph.
+ *
+ * **Frozen (2027-01-01).**  Existing videos count on what this draws, so it doesn't change.
+ * New features go in {@link MultiText2Component}, which does everything this does, and morphs.
+ * That class extends this one, for the frame, the sizing, the spans and the Visual Editor's panels.
  *
  * This contains a sequence of TextSpanComponent objects with the text to display.
  * And a sequence of TextFormatComponent objects with formatting instructions.
@@ -514,6 +594,25 @@ export class MultiTextComponent extends DurationAgnosticComponent {
   formatInScope(name: string): TextFormatComponent | undefined {
     return getFormat(name, this.#formatsInScope());
   }
+  /** Like {@link formatInScope}, but the way {@link show} does it, from its options. */
+  protected formatWhileDrawing(
+    name: string,
+    options: ShowOptions,
+  ): TextFormatComponent | undefined {
+    return getFormat(
+      name,
+      extractTextFormatList(options, this.#ownFormatters()),
+    );
+  }
+  /** Every span, in order:  the Text Span children, then the spans from {@link addText}. */
+  protected allSpans(): TextSpanComponent[] {
+    return [
+      ...this.children.flatMap(({ child }) =>
+        child instanceof TextSpanComponent ? [child] : [],
+      ),
+      ...this.#programText,
+    ];
+  }
   /**
    * Characters in this text that its fonts can't draw.  They're left out of
    * the layout, so they never reach the canvas.  For the Visual Editor's
@@ -526,12 +625,7 @@ export class MultiTextComponent extends DurationAgnosticComponent {
    */
   missingCharacters(): MissingCharacters[] {
     const formats = this.#formatsInScope();
-    const spans = [
-      ...this.children.flatMap(({ child }) =>
-        child instanceof TextSpanComponent ? [child] : [],
-      ),
-      ...this.#programText,
-    ];
+    const spans = this.allSpans();
     const times = [
       ...spans.flatMap((span) => [
         ...span.contentSchedule.schedule,
@@ -817,8 +911,9 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     options: ShowOptions,
     wrapWidth: number,
     sizeMultiplier: number,
+    valueOf: ScheduleReader,
   ): Pick<PlacedText, "laidOut" | "spanIndexOf"> {
-    const { context, timeInMs } = options;
+    const { context } = options;
     const spanIndexOf = new Map<WordInPlace["wordInfo"], number>();
     const allFormatters = extractTextFormatList(options, this.#ownFormatters());
     const paragraphLayout = new ParagraphLayout((baseFont ??= Font.cursive(1)));
@@ -826,19 +921,14 @@ export class MultiTextComponent extends DurationAgnosticComponent {
       string,
       ReturnType<TextFormatComponent["freeze"]> | undefined
     >();
-    const sources = [
-      ...this.children.flatMap(({ child }) =>
-        child instanceof TextSpanComponent ? [child] : [],
-      ),
-      ...this.#programText,
-    ];
-    sources.forEach((source, spanIndex) => {
-      const { content, style } = source.get(timeInMs);
+    this.allSpans().forEach((source, spanIndex) => {
+      const content = valueOf(source.contentSchedule);
+      const style = valueOf(source.styleSchedule);
       const initializedFormatter = initializedFormatters.getOrInsertComputed(
         style,
         (style) => {
           const formatter = getFormat(style, allFormatters);
-          return formatter?.freeze(timeInMs, sizeMultiplier);
+          return formatter?.freezeWith(valueOf, sizeMultiplier);
         },
       );
       if (!initializedFormatter) {
@@ -857,8 +947,8 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     // TODO fix it.
     const laidOut = paragraphLayout.align(
       wrapWidth,
-      this.alignmentSchedule.at(timeInMs),
-      this.additionalLineHeightSchedule.at(timeInMs) * sizeMultiplier,
+      valueOf(this.alignmentSchedule),
+      valueOf(this.additionalLineHeightSchedule) * sizeMultiplier,
     );
     return { laidOut, spanIndexOf };
   }
@@ -878,9 +968,10 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     wrapWidth: number,
     frameHeight: number,
     mayGrow: boolean,
+    valueOf: ScheduleReader,
   ): number {
     const fits = (multiplier: number) =>
-      this.#layOut(options, wrapWidth, multiplier).laidOut.height <=
+      this.#layOut(options, wrapWidth, multiplier, valueOf).laidOut.height <=
       frameHeight;
     let hi = mayGrow
       ? MultiTextComponent.MAX_FONT_MULTIPLIER
@@ -925,11 +1016,19 @@ export class MultiTextComponent extends DurationAgnosticComponent {
    * problem in practice.
    */
   layoutAt(options: ShowOptions): PlacedText {
-    const { timeInMs } = options;
+    return this.layOutWith(options, (schedule) =>
+      schedule.at(options.timeInMs),
+    );
+  }
+  /** {@link layoutAt}, with every schedule read by `valueOf`. */
+  protected layOutWith(
+    options: ShowOptions,
+    valueOf: ScheduleReader,
+  ): PlacedText {
     const widthMode = this.widthModeScalar.value;
     const heightMode = this.heightModeScalar.value;
-    const frameWidth = this.widthSchedule.at(timeInMs);
-    const frameHeight = this.heightSchedule.at(timeInMs);
+    const frameWidth = valueOf(this.widthSchedule);
+    const frameHeight = valueOf(this.heightSchedule);
     const wraps = widthMode === "wrap" || widthMode === "wrap, then scale";
     // Step 1.
     const wrapWidth = wraps ? frameWidth : Infinity;
@@ -946,12 +1045,19 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     if (heightMode === "shrink font") {
       sizeMultiplier = useBaked
         ? baked
-        : this.#searchFontMultiplier(options, wrapWidth, frameHeight, mayGrow);
+        : this.#searchFontMultiplier(
+            options,
+            wrapWidth,
+            frameHeight,
+            mayGrow,
+            valueOf,
+          );
     }
     const { laidOut, spanIndexOf } = this.#layOut(
       options,
       wrapWidth,
       sizeMultiplier,
+      valueOf,
     );
     // align() reports the width we *asked* for, so the only way to notice an
     // unbreakable word poking out past it is to look at the individual rows.
@@ -1012,12 +1118,12 @@ export class MultiTextComponent extends DurationAgnosticComponent {
       laidOut.width,
       ...laidOut.words.map((word) => word.x + word.wordInfo.width),
     );
-    const position = this.positionSchedule.at(timeInMs);
+    const position = valueOf(this.positionSchedule);
     const blockLeft = inkLeft * scale;
     const blockWidth = (inkRight - inkLeft) * scale;
     const blockHeight = laidOut.height * scale;
-    const anchorX = ANCHOR_FRACTION[this.anchorXSchedule.at(timeInMs)];
-    const anchorY = ANCHOR_FRACTION[this.textBaselineSchedule.at(timeInMs)];
+    const anchorX = ANCHOR_FRACTION[valueOf(this.anchorXSchedule)];
+    const anchorY = ANCHOR_FRACTION[valueOf(this.textBaselineSchedule)];
     // Everything above is in the text's own directions.  The turn happens
     // last, about Position, so none of the sizing logic knows the angle.
     const quarterTurns = this.quarterTurns;
@@ -1165,6 +1271,18 @@ export class MultiTextComponent extends DurationAgnosticComponent {
     });
     return result;
   }
+  /**
+   * What {@link show} strokes, and where:  the text, before any text effect.
+   * {@link MultiText2Component} overrides this to morph.
+   */
+  protected textToDraw(options: ShowOptions): TextToDraw {
+    const placed = this.layoutAt(options);
+    return {
+      placed,
+      letters: () => MultiTextComponent.effectLetters(placed),
+      paths: () => placed.laidOut.pathShapeByTag(),
+    };
+  }
   override show(options: ShowOptions): void {
     const { context } = options;
     // Children that are neither spans nor formats draw normally, before the
@@ -1193,19 +1311,16 @@ export class MultiTextComponent extends DurationAgnosticComponent {
         child.show(childOptions);
       }
     });
-    const placed = this.layoutAt(options);
-    const { laidOut, offset, scale, quarterTurns, pivot } = placed;
+    const text = this.textToDraw(options);
+    const { placed } = text;
+    const { offset, scale, quarterTurns, pivot } = placed;
     // Sizing and placement above came from the complete text.  An effect only
     // changes what gets stroked, so the text doesn't move while, say,
     // handwriting fills it in.
     const toStroke =
       effects.length == 1
-        ? effects[0][TEXT_EFFECT](
-            MultiTextComponent.effectLetters(placed),
-            options,
-            placed,
-          )
-        : laidOut.pathShapeByTag();
+        ? effects[0][TEXT_EFFECT](text.letters(), options, placed)
+        : text.paths();
     // The scale goes on the context rather than the path, so the stroke width
     // scales with the letters.  Scaling the PathShape alone would leave the
     // pen the same size, and small text would come out looking too heavy.
@@ -1279,15 +1394,6 @@ export class TextSpanComponent implements Showable {
 }
 
 // MARK: Text Format
-
-type CachedFont = {
-  readonly font: Font;
-  readonly fontName: FontName;
-  readonly size: number;
-  readonly fontWidth: number;
-  readonly boldness: number;
-  readonly obliqueness: number;
-};
 
 export class TextFormatComponent implements Showable {
   readonly registryKey: string;
@@ -1376,7 +1482,33 @@ export class TextFormatComponent implements Showable {
       "TextFormatComponent\nshould be a child of\nMultiTextComponent",
     );
   }
-  #cachedFont: undefined | CachedFont;
+  /**
+   * The font and the look, with each schedule read by `valueOf`.
+   * @param sizeMultiplier See {@link freeze}.
+   */
+  lookWith(
+    valueOf: ScheduleReader,
+    sizeMultiplier = 1,
+  ): TextLook & { readonly font: Font } {
+    const font = recentFont(valueOf(this.fontSchedule), {
+      // 0 or less can't be drawn.  Too small to see is the closest thing.
+      size: Math.max(
+        MIN_FONT_SIZE,
+        valueOf(this.sizeSchedule) * sizeMultiplier || 0,
+      ),
+      // 0 or less can't be drawn.  As thin as it goes is the closest thing.
+      width: Math.max(MIN_FONT_WIDTH, valueOf(this.fontWidthSchedule) || 0),
+      // 0 or less would hang the font builder.  As thin as it goes is the closest thing.
+      boldness: Math.max(MIN_BOLDNESS, valueOf(this.boldnessSchedule) || 0),
+      obliqueness: valueOf(this.obliquenessSchedule),
+    });
+    return {
+      font,
+      color: valueOf(this.colorSchedule),
+      strokeWidth: font.strokeWidth,
+      alpha: valueOf(this.alphaSchedule),
+    };
+  }
   /**
    * @param sizeMultiplier Scales Font Size.  This is how
    * {@link MultiTextComponent}'s `shrink font` mode makes the whole paragraph
@@ -1384,61 +1516,15 @@ export class TextFormatComponent implements Showable {
    * other — a big word stays bigger than a small one.
    */
   freeze(timeInMs: number, sizeMultiplier = 1) {
-    const color = this.colorSchedule.at(timeInMs);
-    const fontName = this.fontSchedule.at(timeInMs);
-    // 0 or less can't be drawn.  Too small to see is the closest thing.
-    const size = Math.max(
-      MIN_FONT_SIZE,
-      this.sizeSchedule.at(timeInMs) * sizeMultiplier || 0,
-    );
-    // 0 or less can't be drawn.  As thin as it goes is the closest thing.
-    const fontWidth = Math.max(
-      MIN_FONT_WIDTH,
-      this.fontWidthSchedule.at(timeInMs) || 0,
-    );
-    // 0 or less would hang the font builder.  As thin as it goes is the closest thing.
-    const boldness = Math.max(
-      MIN_BOLDNESS,
-      this.boldnessSchedule.at(timeInMs) || 0,
-    );
-    const obliqueness = this.obliquenessSchedule.at(timeInMs);
-    const alpha = this.alphaSchedule.at(timeInMs);
-    if (
-      !this.#cachedFont ||
-      this.#cachedFont.fontName != fontName ||
-      this.#cachedFont.size != size ||
-      this.#cachedFont.fontWidth != fontWidth ||
-      this.#cachedFont.boldness != boldness ||
-      this.#cachedFont.obliqueness != obliqueness
-    ) {
-      const font = makeFontByName(fontName, {
-        size,
-        width: fontWidth,
-        boldness,
-        obliqueness,
-      });
-      this.#cachedFont = {
-        font,
-        fontName,
-        size,
-        fontWidth,
-        boldness,
-        obliqueness,
-      };
-    }
-    const font = this.#cachedFont.font;
-    function drawText({ context }: ShowOptions, pathShape: PathShape): void {
-      context.strokeStyle = color;
-      context.lineCap = "round";
-      context.lineJoin = "round";
-      context.lineWidth = font.strokeWidth;
-      context.globalAlpha = alpha;
-      context.stroke(pathShape.canvasPath);
-      context.globalAlpha = 1;
-    }
+    return this.freezeWith((schedule) => schedule.at(timeInMs), sizeMultiplier);
+  }
+  /** {@link freeze}, with each schedule read by `valueOf`. */
+  freezeWith(valueOf: ScheduleReader, sizeMultiplier = 1) {
+    const look = this.lookWith(valueOf, sizeMultiplier);
+    const drawText = strokeWith(look);
     /** @returns The words it added, so they can be traced back to `content`. */
     function addText(content: string, paragraphLayout: ParagraphLayout) {
-      return paragraphLayout.addText(content, font, drawText);
+      return paragraphLayout.addText(content, look.font, drawText);
     }
     return addText;
   }

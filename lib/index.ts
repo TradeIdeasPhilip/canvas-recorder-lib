@@ -38,6 +38,7 @@ export * from "../src/slide-components/slide-component.ts";
 export * from "../src/slide-components/rectangle.ts";
 export * from "../src/slide-components/image.ts";
 export * from "../src/slide-components/multi-text.ts";
+export * from "../src/slide-components/multi-text-2.ts";
 export * from "../src/slide-components/traditional-text.ts";
 export * from "../src/slide-components/handwriting-effect.ts";
 export * from "../src/slide-components/text-effect.ts";

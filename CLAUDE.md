@@ -84,6 +84,7 @@ dev/soundtrack.ts     ← live sound:  one node per sound clip; soundtrack.reque
 dev/voice/            ← the voice recorder (🎙 Record mode):  mic, chirp, one WAV per clip.  Forked from riemann-surfaces-3d.  See development-plans/voice-recording.md
 src/                  ← Showable, components, interpolation, glib…
 src/slide-components/ ← everything the Visual Editor can create; registry.ts lists them
+src/slide-components/multi-text-2.ts ← Multi Text 2, which morphs.  New text work goes here:  multi-text.ts is frozen, but multi-text-2.ts is built on it.
 src/local-files.ts    ← `local:<name>` URLs for files on the user's computer; fetchMedia()
 simple-video-editor/  ← a small app in this repo; .github/workflows/docs.yml builds and publishes it
 test-project/         ← the showcase, and test pages; built and published the same way.  A new feature gets a slide here.

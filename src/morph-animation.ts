@@ -11,6 +11,23 @@ export const ALMOST_STRAIGHT = radiansPerDegree / 2; // **Bad Math**
  */
 const vertexCommands = new WeakSet<Command>();
 /**
+ * A length to compare with other lengths, for deciding what to split.
+ *
+ * Many strokes have the same length, like the two lines of an "=".  Round off error makes them
+ * look different, and that changes if you move the path a little.  A moving path would flicker,
+ * because each frame would split a different one.  Dropping the last few digits makes them equal
+ * again.  Then the first one wins every time.
+ */
+function comparableLength(path: Command | PathShape): number {
+  return Math.fround(path.getLength());
+}
+/**
+ * Two ways to match the ends of a path are equally good if they are this close.
+ * See {@link comparableLength}.  This is much too small to see.
+ */
+const SAME_DISTANCE = 0.000001; // **Bad Math**
+
+/**
  * Convert to QCommand.
  * * QCommand inputs are returned as is.
  * * LCommand inputs are converted to QCommands.
@@ -43,7 +60,7 @@ function addCommands(desiredLength: number, commands: QCommand[]) {
       // Do not modify this under any circumstances.
       length = -Infinity;
     } else {
-      length = command.getLength();
+      length = comparableLength(command);
       if (
         vertexCommands.has(array[index - 1]) ||
         vertexCommands.has(array[index + 1])
@@ -231,7 +248,7 @@ export function matchShapes(a: PathShape, b: PathShape) {
         return;
       }
       const pathShapeInfo = makeLonger.map((pathShape, index) => {
-        const length = pathShape.getLength();
+        const length = comparableLength(pathShape);
         const maxPieces = pathShape.commands.length;
         return {
           pathShape,
@@ -355,7 +372,7 @@ export function matchShapes(a: PathShape, b: PathShape) {
     const reversedDistance =
       Math.hypot(pieceA.startX - bEndX, pieceA.startY - bEndY) +
       Math.hypot(pieceA.endX - bStartX, pieceA.endY - bStartY);
-    if (reversedDistance < currentDistance) {
+    if (reversedDistance + SAME_DISTANCE < currentDistance) {
       return pieceB.reverse();
     } else {
       return pieceB;

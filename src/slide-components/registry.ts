@@ -16,6 +16,7 @@ import {
   TextSpanComponent,
   TextFormatComponent,
 } from "./multi-text.ts";
+import { MultiText2Component } from "./multi-text-2.ts";
 import { RectangleComponent } from "./rectangle.ts";
 import { TextComponent } from "./simple-text.ts";
 import { SlideComponent } from "./slide-component.ts";
@@ -315,6 +316,21 @@ export const componentRegistry = new Map<string, ComponentRegistryEntry>([
     },
   ],
   [
+    "Multi Text 2",
+    {
+      create() {
+        return new MultiText2Component();
+      },
+      description:
+        "Multi Text, but changes are animated.  " +
+        "Give a Text Span two keyframes, and the first text morphs into the second while the text around it makes room.  " +
+        "An easing of hold jumps instead.  " +
+        "New.  Please try to break it.",
+      isGoodForWrapping: true,
+      howToGenerate: { type: "class", class: MultiText2Component },
+    },
+  ],
+  [
     "Text Span",
     {
       create() {
@@ -405,6 +421,7 @@ if (false) {
   new SingleImageComponent(options);
   new VideoClipComponent(options);
   new MultiTextComponent(options);
+  new MultiText2Component(options);
   new TextSpanComponent(options);
   new TextFormatComponent(options);
   new HandwritingEffectComponent(options);
